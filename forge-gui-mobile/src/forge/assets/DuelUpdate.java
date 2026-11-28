@@ -17,9 +17,8 @@ import forge.util.FileUtil;
  *
  * Forge Duel is a personal build of Forge (Adventure Duel mode). Its app updates and its
  * card/resource pack come from the "duel-latest" release on the Forge Duel fork instead of
- * the official Forge downloads. Each release is built from the latest official Forge code
- * with the Duel changes applied on top, so updates bring new cards and fixes without
- * removing the Duel changes. See forge-duel/README.md.
+ * the official Forge downloads, so official Forge updates never replace it. Forge Duel moves
+ * to a newer Forge only when its owner chooses to. See forge-duel/README.md.
  */
 public final class DuelUpdate {
     public static final String RELEASE_URL = "https://github.com/Emeraldarchive-ai/forge/releases/download/duel-latest/";
@@ -68,7 +67,7 @@ public final class DuelUpdate {
             Forge.getSplashScreen().prepareForDialogs();
             String message = "A new version of Forge Duel is available.\n(built " + latestText.trim() + ")\n"
                     + "You have the build from " + buildTxt.readString().trim() + ".\n"
-                    + "It has the latest Forge cards and fixes, and keeps Adventure Duel.\n"
+                    + "It has the latest Forge Duel changes; your saves are kept.\n"
                     + "Would you like to update now?";
             if (!Forge.getDeviceAdapter().isConnectedToWifi()) {
                 message += " If so, you may want to connect to wifi first.";
