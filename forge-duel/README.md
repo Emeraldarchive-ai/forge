@@ -48,3 +48,9 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Opening sound `forge-gui-android/assets/emerald/opening.mp3` plays once when the startup screen
   appears (Forge's music on/off and volume apply) and fades out over 2 s when it closes
   (`Forge.clearSplashScreen` -> `EmeraldSplash.onSplashClosed`).
+- Classic/Adventure picker (`EmeraldMenu.java`): mana-symbol background `assets/emerald/menu_bg.jpg`
+  with a confetti video over it (`confetti.bin`: 15 fps JPEG frames, additive blending so black is
+  see-through; fitted to width and repeated down tall screens) and the looping menu song
+  `menu.mp3`, which takes over from the opening sound. Both fade out when a mode is picked.
+  Confetti source: Pinterest pin 231583605830313483 (640x360 stream), last second faded to black
+  so it loops cleanly.

@@ -193,7 +193,10 @@ public class SplashScreen extends FContainer {
                     //bg
                     drawTransition(g, openAdventure, percentage);
                     g.setAlphaComposite(1 - percentage);
-                    if (EmeraldSplash.isOn()) {
+                    if (EmeraldSplash.isOn() && EmeraldMenu.isOn()) {
+                        EmeraldMenu.drawBackground(g, getWidth(), getHeight());
+                        EmeraldMenu.drawConfetti(g, getWidth(), getHeight(), 1 - percentage);
+                    } else if (EmeraldSplash.isOn()) {
                         EmeraldSplash.drawBackground(g, getWidth(), getHeight());
                     } else {
                         g.drawImage(FSkinTexture.BG_TEXTURE, 0, 0, getWidth(), getHeight());
@@ -287,7 +290,13 @@ public class SplashScreen extends FContainer {
         }
         g.fillRect(Color.BLACK, 0, 0, Forge.getScreenWidth(), Forge.getScreenHeight());
         final boolean emerald = EmeraldSplash.isOn();
-        if (emerald) {
+        if (emerald && EmeraldMenu.isOn()) {
+            //Emerald's Forge menu: mana-symbol background, confetti video over it, menu song
+            EmeraldMenu.startMusic();
+            EmeraldMenu.updateMusicVolume();
+            EmeraldMenu.drawBackground(g, getWidth(), getHeight());
+            EmeraldMenu.drawConfetti(g, getWidth(), getHeight(), alpha);
+        } else if (emerald) {
             EmeraldSplash.drawBackground(g, getWidth(), getHeight());
         } else {
             g.drawImage(FSkinTexture.BG_TEXTURE, 0, 0, getWidth(), getHeight());

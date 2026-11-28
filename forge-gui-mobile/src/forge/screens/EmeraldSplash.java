@@ -79,7 +79,7 @@ public final class EmeraldSplash {
     }
 
     /** Forge's music setting (on/off and volume); full volume until the settings have loaded. */
-    private static float musicVolume() {
+    static float musicVolume() {
         try {
             final ForgePreferences prefs = FModel.getPreferences();
             if (prefs != null) {
@@ -105,11 +105,22 @@ public final class EmeraldSplash {
         }
     }
 
-    /** Called when the startup screen closes: frees the images and fades the opening sound out. */
+    /** Called when the startup screens close: frees the images and fades the opening sound and menu song out. */
     public static void onSplashClosed() {
         disposeImages();
+        fadeOutOpening();
+        EmeraldMenu.close();
+    }
+
+    /** Fades the opening sound out (when the menu song takes over, or the startup screen closes). */
+    static void fadeOutOpening() {
         final Music music = opening;
         opening = null;
+        fadeOut(music);
+    }
+
+    /** Fades a sound out over FADE_SECONDS, then frees it. */
+    static void fadeOut(final Music music) {
         if (music == null) {
             return;
         }
