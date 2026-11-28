@@ -330,8 +330,16 @@ public class SplashScreen extends FContainer {
 
         if (!init) {
             init = true;
-            btnAdventure = new FButton(Forge.getLocalizer().getMessageorUseDefault("lblAdventureMode", "Adventure Mode"));
-            btnHome = new FButton(Forge.getLocalizer().getMessageorUseDefault("lblClassicMode", "Classic Mode"));
+            final String adventureText = Forge.getLocalizer().getMessageorUseDefault("lblAdventureMode", "Adventure Mode");
+            final String classicText = Forge.getLocalizer().getMessageorUseDefault("lblClassicMode", "Classic Mode");
+            if (emerald && EmeraldMenu.isOn()) {
+                //Emerald's Forge: the Stars of Ruin scenario panels (cyan Campaign, violet Custom Star)
+                btnAdventure = new EmeraldGlowButton(adventureText, EmeraldGlowButton.Style.CAMPAIGN);
+                btnHome = new EmeraldGlowButton(classicText, EmeraldGlowButton.Style.NEBULA);
+            } else {
+                btnAdventure = new FButton(adventureText);
+                btnHome = new FButton(classicText);
+            }
             btnAdventure.setCommand(e -> {
                 EmeraldMenu.playSelectSound(); //Emerald's Forge select sound
                 if (FSkin.getLogo() == null) {

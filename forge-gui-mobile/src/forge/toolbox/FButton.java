@@ -94,6 +94,11 @@ public class FButton extends FDisplayObject implements IButton {
         text = text0;
     }
 
+    /** True while the button is held down (used by Emerald's Forge's animated buttons). */
+    public boolean isPressed() {
+        return pressed;
+    }
+
     public FSkinFont getFont() {
         return font;
     }
