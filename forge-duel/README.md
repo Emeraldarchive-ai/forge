@@ -37,6 +37,11 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `emerald-version.txt` + 1, written into the APK as `assets/emerald/version.txt` and shown at the
   bottom of the loading screen and in the update pop-up. Failed builds don't use up a number.
 
+## App icon
+
+- The emerald gem on white: adaptive icon (`res/mipmap-*/ic_launcher_foreground.png`, white
+  `ic_launcher_background`, themed `ic_launcher_monochrome.png`) plus legacy `ic_launcher*.png`.
+
 ## Startup screen
 
 - Android launch screen: `forge-gui-android/res/layout/main.xml` (emerald background
