@@ -33,6 +33,9 @@ Android treat it as a different app and break updates), the `-duel` version suff
   (`AdventureDuel.java`, `DuelUpdate.java`), so moving to a newer Forge rarely conflicts.
 - Custom cards or Adventure content added under `forge-gui/res/` ship in the Duel card pack.
 - Both players should be on the same Emerald's Forge build for online duels.
+- Update numbers (V.1, V.2, ...) are automatic: each published build is the previous release's
+  `emerald-version.txt` + 1, written into the APK as `assets/emerald/version.txt` and shown at the
+  bottom of the loading screen and in the update pop-up. Failed builds don't use up a number.
 
 ## Startup screen
 

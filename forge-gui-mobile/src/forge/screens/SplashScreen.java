@@ -170,7 +170,10 @@ public class SplashScreen extends FContainer {
             float w2 = Forge.isLandscapeMode() ? Forge.getScreenWidth() / 2f : Forge.getScreenHeight() / 2f;
             float h2 = 57f / 450f * (w2/2);
 
-            String version = "v." + Forge.getDeviceAdapter().getVersionString();
+            String version = forge.assets.DuelUpdate.emeraldVersion();
+            if (version == null) {
+                version = "v." + Forge.getDeviceAdapter().getVersionString();
+            }
             g.drawText(version, disclaimerFont, FProgressBar.SEL_FORE_COLOR, x, getHeight() - disclaimerHeight, w, disclaimerHeight, false, Align.center, true);
             progressBar.setBounds((Forge.getScreenWidth() - w2)/2, Forge.getScreenHeight() - h2 * 2f, w2, h2);
             drawModernBar(g, (Forge.getScreenWidth() - w2 * 0.8f)/2, Forge.getScreenHeight() - h2 * 2f + h2 * 0.25f, w2 * 0.8f, h2 * 0.5f);
@@ -410,7 +413,10 @@ public class SplashScreen extends FContainer {
         drawModernBar(g, (sw - barW) / 2, barY + (pbHeight - barH) / 2, barW, barH);
 
         final float versionH = unit * 0.06f;
-        String version = "v." + Forge.getDeviceAdapter().getVersionString();
+        String version = forge.assets.DuelUpdate.emeraldVersion();
+        if (version == null) {
+            version = "v." + Forge.getDeviceAdapter().getVersionString();
+        }
         g.drawText(version, disclaimerFont, FProgressBar.SEL_FORE_COLOR, 0, sh - versionH, sw, versionH, false, Align.center, true);
     }
 

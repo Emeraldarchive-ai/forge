@@ -25,7 +25,32 @@ public final class DuelUpdate {
     public static final String APK_FILE = "emeralds-forge.apk";
     public static final String ASSETS_URL = RELEASE_URL + "assets.zip";
 
+    private static final String VERSION_FILE = "emerald/version.txt";
+    private static String emeraldVersion;
+
     private DuelUpdate() { }
+
+    /**
+     * Emerald's Forge update number shown to players ("V.1", "V.2", ...), or null for builds
+     * without one. The build workflow writes it into the APK (assets/emerald/version.txt),
+     * counting up by one for every published update.
+     */
+    public static String emeraldVersion() {
+        if (emeraldVersion == null) {
+            try {
+                final FileHandle f = com.badlogic.gdx.Gdx.files.internal(VERSION_FILE);
+                emeraldVersion = f.exists() ? formatVersion(f.readString()) : "";
+            } catch (final Exception e) {
+                emeraldVersion = "";
+            }
+        }
+        return emeraldVersion.isEmpty() ? null : emeraldVersion;
+    }
+
+    private static String formatVersion(final String number) {
+        final String n = number == null ? "" : number.trim();
+        return n.isEmpty() ? "" : "V." + n;
+    }
 
     /** Emerald's Forge's version name ends in "-duel" (set in forge-gui-android/pom.xml, android-dev-build profile). */
     public static boolean isDuelBuild(final String versionString) {
@@ -65,9 +90,17 @@ public final class DuelUpdate {
             }
 
             Forge.getSplashScreen().prepareForDialogs();
-            String message = "A new version of Emerald's Forge is available.\n(built " + latestText.trim() + ")\n"
-                    + "You have the build from " + buildTxt.readString().trim() + ".\n"
-                    + "It has the latest Emerald's Forge changes; your saves are kept.\n"
+            final String latestVersion = formatVersion(FileUtil.readFileToString(new URL(RELEASE_URL + "emerald-version.txt")));
+            final String installedVersion = emeraldVersion();
+            String message;
+            if (!latestVersion.isEmpty() && installedVersion != null) {
+                message = "Emerald's Forge " + latestVersion + " is available.\n"
+                        + "You have " + installedVersion + ".\n";
+            } else {
+                message = "A new version of Emerald's Forge is available.\n(built " + latestText.trim() + ")\n"
+                        + "You have the build from " + buildTxt.readString().trim() + ".\n";
+            }
+            message += "Your saves are kept.\n"
                     + "Would you like to update now?";
             if (!Forge.getDeviceAdapter().isConnectedToWifi()) {
                 message += " If so, you may want to connect to wifi first.";
