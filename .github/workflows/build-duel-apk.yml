@@ -1,6 +1,6 @@
-name: Build Emeralds Forge APK
+name: Build Emerald's Forge APK
 
-# Builds the personal "Emeralds Forge" Android app (Adventure Duel mode) exactly as it is on the
+# Builds the personal "Emerald's Forge" Android app (Adventure Duel mode) exactly as it is on the
 # adventure-duel branch and publishes it to the "duel-latest" release, where the app checks
 # for updates (app + card pack).
 #
@@ -27,7 +27,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: duel-latest
     steps:
-      - name: Check out Emeralds Forge
+      - name: Check out Emerald's Forge
         uses: actions/checkout@v4
         with:
           ref: adventure-duel
@@ -103,14 +103,14 @@ jobs:
           OUT="$RUNNER_TEMP/release"
           gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target adventure-duel \
-              --title "Emeralds Forge (latest)" --notes "Latest Emeralds Forge build."
+              --title "Emerald's Forge (latest)" --notes "Latest Emerald's Forge build."
           # APK and card pack first; build.txt last, because the app treats it as "update ready"
           gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/emeralds-forge.apk" "$OUT/forge-duel.apk" "$OUT/assets.zip"
           gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/build.txt" "$OUT/source.txt"
-          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Emeralds Forge (latest)" --notes "Emeralds Forge built $(cat "$OUT/build.txt") UTC on official Forge ${{ steps.merge.outputs.up }} with Duel changes ${{ steps.merge.outputs.mod }}.
+          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Emerald's Forge (latest)" --notes "Emerald's Forge built $(cat "$OUT/build.txt") UTC on official Forge ${{ steps.merge.outputs.up }} with Duel changes ${{ steps.merge.outputs.mod }}.
 
           Install emeralds-forge.apk on your phone. After that, the app offers each new build by itself."
-          echo "Published Emeralds Forge $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published Emerald's Forge $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK as a build artifact too
         uses: actions/upload-artifact@v4

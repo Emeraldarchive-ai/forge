@@ -124,7 +124,11 @@ public class SplashScreen extends FContainer {
             }
             g.fillRect(Color.BLACK, 0, 0, Forge.getScreenWidth(), Forge.getScreenHeight());
             g.setAlphaComposite(percentage);
-            g.drawRepeatingImage(splashBGTexture, 0, 0, Forge.getScreenWidth(), Forge.getScreenHeight());
+            if (EmeraldSplash.isOn()) {
+                EmeraldSplash.drawBackground(g, Forge.getScreenWidth(), Forge.getScreenHeight());
+            } else {
+                g.drawRepeatingImage(splashBGTexture, 0, 0, Forge.getScreenWidth(), Forge.getScreenHeight());
+            }
             g.setAlphaComposite(oldAlpha);
 
             float x, y, w, h;
@@ -143,7 +147,11 @@ public class SplashScreen extends FContainer {
             }
             float hmod = Forge.isLandscapeMode() ? 1f : 1.3f;
             float ymod = 2.6f;
-            g.drawImage(splashTexture, Forge.getScreenWidth()/2f - (w*percentage*hmod)/2 , Forge.getScreenHeight()/2f - (h*percentage*hmod)/ymod, (w*percentage)*hmod, (h*percentage)*hmod);
+            if (EmeraldSplash.isOn()) {
+                EmeraldSplash.drawLogo(g, Forge.getScreenWidth(), Forge.getScreenHeight() * 0.06f, Forge.getScreenHeight() * 0.62f, percentage);
+            } else {
+                g.drawImage(splashTexture, Forge.getScreenWidth()/2f - (w*percentage*hmod)/2 , Forge.getScreenHeight()/2f - (h*percentage*hmod)/ymod, (w*percentage)*hmod, (h*percentage)*hmod);
+            }
 
             y += h * 295f / 450f;
             if (disclaimerFont == null) {
@@ -182,13 +190,21 @@ public class SplashScreen extends FContainer {
                     //bg
                     drawTransition(g, openAdventure, percentage);
                     g.setAlphaComposite(1 - percentage);
-                    g.drawImage(FSkinTexture.BG_TEXTURE, 0, 0, getWidth(), getHeight());
+                    if (EmeraldSplash.isOn()) {
+                        EmeraldSplash.drawBackground(g, getWidth(), getHeight());
+                    } else {
+                        g.drawImage(FSkinTexture.BG_TEXTURE, 0, 0, getWidth(), getHeight());
+                    }
                     g.setAlphaComposite(oldAlpha);
                     //logo
                     g.setAlphaComposite(oldAlpha - percentage);
-                    float xmod = Forge.getScreenHeight() > 1000 ? 1.5f : Forge.getScreenHeight() > 800 ? 1.3f : 1f;
-                    xmod += 10 * percentage;
-                    g.drawImage(FSkin.getLogo(), getWidth() / 2 - (FSkin.getLogo().getWidth() * xmod) / 2, getHeight() / 2 - (FSkin.getLogo().getHeight() * xmod) / 1.5f, FSkin.getLogo().getWidth() * xmod, FSkin.getLogo().getHeight() * xmod);
+                    if (EmeraldSplash.isOn()) {
+                        EmeraldSplash.drawLogo(g, getWidth(), getHeight() * 0.06f, emeraldLogoBottom > 0 ? emeraldLogoBottom : getHeight() * 0.62f, 1 + 8 * percentage);
+                    } else {
+                        float xmod = Forge.getScreenHeight() > 1000 ? 1.5f : Forge.getScreenHeight() > 800 ? 1.3f : 1f;
+                        xmod += 10 * percentage;
+                        g.drawImage(FSkin.getLogo(), getWidth() / 2 - (FSkin.getLogo().getWidth() * xmod) / 2, getHeight() / 2 - (FSkin.getLogo().getHeight() * xmod) / 1.5f, FSkin.getLogo().getWidth() * xmod, FSkin.getLogo().getHeight() * xmod);
+                    }
                     g.setAlphaComposite(oldAlpha);
                 } else {
                     g.setAlphaComposite(hideBG ? 1 - percentage : 1);
@@ -231,6 +247,7 @@ public class SplashScreen extends FContainer {
                 else
                     Forge.openHomeDefault();
                 Forge.clearSplashScreen();
+                EmeraldSplash.dispose();
                 Forge.maybePromptForBulkCdnSync();
             }
         }
@@ -267,7 +284,12 @@ public class SplashScreen extends FContainer {
             return;
         }
         g.fillRect(Color.BLACK, 0, 0, Forge.getScreenWidth(), Forge.getScreenHeight());
-        g.drawImage(FSkinTexture.BG_TEXTURE, 0, 0, getWidth(), getHeight());
+        final boolean emerald = EmeraldSplash.isOn();
+        if (emerald) {
+            EmeraldSplash.drawBackground(g, getWidth(), getHeight());
+        } else {
+            g.drawImage(FSkinTexture.BG_TEXTURE, 0, 0, getWidth(), getHeight());
+        }
 
         float x, y, w, h;
         float backgroundRatio = (float) splashTexture.getRegionWidth() / splashTexture.getRegionHeight();
@@ -283,7 +305,9 @@ public class SplashScreen extends FContainer {
             w = getHeight() / backgroundRatio;
             x = (getWidth() - w) / 2;
         }
-        if (FSkin.getLogo() != null) {
+        if (emerald) {
+            //drawn below, once the buttons exist, so the logo fits above them
+        } else if (FSkin.getLogo() != null) {
             float xmod = Forge.getScreenHeight() > 1000 ? 1.5f : Forge.getScreenHeight() > 800 ? 1.3f : 1f;
             g.drawImage(FSkin.getLogo(), getWidth() / 2 - (FSkin.getLogo().getWidth() * xmod) / 2, getHeight() / 2 - (FSkin.getLogo().getHeight() * xmod) / 1.5f, FSkin.getLogo().getWidth() * xmod, FSkin.getLogo().getHeight() * xmod);
         } else {
@@ -337,6 +361,10 @@ public class SplashScreen extends FContainer {
             btnAdventure.setBounds(btn_x, btn_y + height + padding + mody / 1.4f, btn_w, height);
             add(btnAdventure);
         }
+        if (emerald) {
+            emeraldLogoBottom = Math.min(btnHome.getTop(), btnAdventure.getTop()) - getHeight() * 0.03f;
+            EmeraldSplash.drawLogo(g, getWidth(), getHeight() * 0.06f, emeraldLogoBottom, 1f);
+        }
     }
 
     private void showSplash(Graphics g, float alpha) {
@@ -344,6 +372,46 @@ public class SplashScreen extends FContainer {
         g.setAlphaComposite(alpha);
         drawDisclaimer(g);
         g.setAlphaComposite(oldAlpha);
+    }
+
+    private float emeraldLogoBottom = -1;
+
+    //Emerald's Forge loading screen: emerald background, logo, notice, progress bar and version
+    private void drawEmeraldDisclaimer(Graphics g) {
+        final float sw = getWidth(), sh = getHeight();
+        if (emeraldLogoBottom < 0) {
+            emeraldLogoBottom = sh * 0.62f;
+        }
+        g.fillRect(Color.BLACK, 0, 0, sw, sh);
+        EmeraldSplash.drawBackground(g, sw, sh);
+        final Color clearColor = new Color(0f, 0f, 0f, 0f);
+        g.fillGradientRect(clearColor, new Color(0f, 0f, 0f, 0.6f), true, 0, sh * 0.55f, sw, sh * 0.45f);
+        final float logoBottom = EmeraldSplash.drawLogo(g, sw, sh * 0.06f, sh * 0.62f, 1f);
+
+        if (disclaimerFont == null) {
+            disclaimerFont = FSkinFont.get(9);
+        }
+        if (Forge.forcedEnglishonCJKMissing && !clear) {
+            clear = true;
+            FSkinFont.preloadAll("");
+            disclaimerFont = FSkinFont.get(9);
+        }
+        final float unit = Math.min(sw, sh);
+        final float textH = unit * 0.1f;
+        String disclaimer = "Emerald's Forge is a personal build of Forge.\n"
+                + "Forge is not affiliated in any way with Wizards of the Coast.\n"
+                + "Forge is open source software, released under the GNU General Public License.";
+        g.drawText(disclaimer, disclaimerFont, TEXT_SOFT, sw * 0.05f, logoBottom + unit * 0.02f, sw * 0.9f, textH, true, Align.center, true);
+
+        final float pbHeight = unit * 0.1f;
+        final float barY = Math.max(logoBottom + unit * 0.02f + textH, sh * 0.78f);
+        progressBar.setBounds(sw * 0.1f, barY, sw * 0.8f, pbHeight);
+        final float barW = sw * (Forge.isLandscapeMode() ? 0.5f : 0.8f), barH = pbHeight * 0.45f;
+        drawModernBar(g, (sw - barW) / 2, barY + (pbHeight - barH) / 2, barW, barH);
+
+        final float versionH = unit * 0.06f;
+        String version = "v." + Forge.getDeviceAdapter().getVersionString();
+        g.drawText(version, disclaimerFont, FProgressBar.SEL_FORE_COLOR, 0, sh - versionH, sw, versionH, false, Align.center, true);
     }
 
     private float shownFraction;
@@ -393,6 +461,10 @@ public class SplashScreen extends FContainer {
 
     void drawDisclaimer(Graphics g) {
         if (splashTexture == null) {
+            return;
+        }
+        if (EmeraldSplash.isOn()) {
+            drawEmeraldDisclaimer(g);
             return;
         }
         g.fillRect(Color.BLACK, 0, 0, Forge.getScreenWidth(), Forge.getScreenHeight());

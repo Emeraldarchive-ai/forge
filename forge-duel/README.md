@@ -1,8 +1,8 @@
-# Emeralds Forge
+# Emerald's Forge
 
-Emeralds Forge (internally "Forge Duel") is a personal Android build of Forge with **Adventure Duel**: online duels with your Adventure decks
+Emerald's Forge (internally "Forge Duel") is a personal Android build of Forge with **Adventure Duel**: online duels with your Adventure decks
 that pay Adventure coins (winner 500, loser 100). Installs next to official Forge as
-"Emeralds Forge". Internal names stay `forge.app.duel` (package id: changing it would make
+"Emerald's Forge". Internal names stay `forge.app.duel` (package id: changing it would make
 Android treat it as a different app and break updates), the `-duel` version suffix, the
 `adventure-duel` branch and the `duel-latest` release.
 
@@ -10,7 +10,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 
 - The `adventure-duel` branch is the whole app: official Forge at the commit in
   `forge-duel/UPSTREAM_BASE`, plus our Duel changes on top.
-- **Official Forge never updates Emeralds Forge by itself.** Only our own changes go out. We move to a
+- **Official Forge never updates Emerald's Forge by itself.** Only our own changes go out. We move to a
   newer Forge only when the owner asks for it.
 - `.github/workflows/build-duel-apk.yml` runs on every push to `adventure-duel` (and by hand from
   the Actions tab). It builds the branch as-is and publishes to the `duel-latest` release:
@@ -32,4 +32,13 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Keep edits to official Forge files small; put new logic in new files
   (`AdventureDuel.java`, `DuelUpdate.java`), so moving to a newer Forge rarely conflicts.
 - Custom cards or Adventure content added under `forge-gui/res/` ship in the Duel card pack.
-- Both players should be on the same Emeralds Forge build for online duels.
+- Both players should be on the same Emerald's Forge build for online duels.
+
+## Startup screen
+
+- Android launch screen: `forge-gui-android/res/layout/main.xml` (emerald background
+  `res/drawable-nodpi/emerald_splash_bg.jpg`, logo `res/drawable-nodpi/logo.png`).
+- In-game startup (loading bar, Classic/Adventure picker, Adventure intro):
+  `forge-gui-mobile/src/forge/screens/EmeraldSplash.java`, hooked into `SplashScreen`; images in
+  `forge-gui-android/assets/emerald/` (`logo.png`, `splash_bg.jpg`). Builds without these
+  images fall back to the normal Forge splash.
