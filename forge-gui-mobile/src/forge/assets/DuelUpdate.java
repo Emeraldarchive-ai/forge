@@ -1,0 +1,94 @@
+package forge.assets;
+
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import com.badlogic.gdx.files.FileHandle;
+import com.google.common.collect.ImmutableList;
+
+import forge.Forge;
+import forge.gui.download.GuiDownloadZipService;
+import forge.gui.util.SOptionPane;
+import forge.util.FileUtil;
+
+/**
+ * Forge Duel updates.
+ *
+ * Forge Duel is a personal build of Forge (Adventure Duel mode). Its app updates and its
+ * card/resource pack come from the "duel-latest" release on the Forge Duel fork instead of
+ * the official Forge downloads. Each release is built from the latest official Forge code
+ * with the Duel changes applied on top, so updates bring new cards and fixes without
+ * removing the Duel changes. See forge-duel/README.md.
+ */
+public final class DuelUpdate {
+    public static final String RELEASE_URL = "https://github.com/Emeraldarchive-ai/forge/releases/download/duel-latest/";
+    public static final String APK_FILE = "forge-duel.apk";
+    public static final String ASSETS_URL = RELEASE_URL + "assets.zip";
+
+    private DuelUpdate() { }
+
+    /** Forge Duel's version name ends in "-duel" (set in forge-gui-android/pom.xml, android-dev-build profile). */
+    public static boolean isDuelBuild(final String versionString) {
+        return versionString != null && versionString.endsWith("-duel");
+    }
+
+    /**
+     * Key saved in version.txt once the resource pack is downloaded. It includes the build
+     * date so that every new Forge Duel build fetches its own matching card pack, even when
+     * two builds share a version name.
+     */
+    public static String assetsKey(final String versionString, final FileHandle buildTxt) {
+        if (buildTxt == null || !buildTxt.exists()) {
+            return versionString;
+        }
+        return versionString + " " + buildTxt.readString().trim();
+    }
+
+    /**
+     * Offers the newest Forge Duel build if it is newer than this one.
+     * @return true if the app is closing to install the update.
+     */
+    public static boolean checkForAppUpdate(final FileHandle buildTxt) {
+        try {
+            if (buildTxt == null || !buildTxt.exists()) {
+                return false;
+            }
+            final SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            final Date installed = format.parse(buildTxt.readString().trim());
+            final String latestText = FileUtil.readFileToString(new URL(RELEASE_URL + "build.txt"));
+            if (latestText == null || latestText.trim().isEmpty()) {
+                return false;
+            }
+            final Date latest = format.parse(latestText.trim());
+            if (!latest.after(installed)) {
+                return false;
+            }
+
+            Forge.getSplashScreen().prepareForDialogs();
+            String message = "A new version of Forge Duel is available.\n(built " + latestText.trim() + ")\n"
+                    + "You have the build from " + buildTxt.readString().trim() + ".\n"
+                    + "It has the latest Forge cards and fixes, and keeps Adventure Duel.\n"
+                    + "Would you like to update now?";
+            if (!Forge.getDeviceAdapter().isConnectedToWifi()) {
+                message += " If so, you may want to connect to wifi first.";
+            }
+            if (!SOptionPane.showConfirmDialog(message, "Forge Duel Update", "Update Now", "Update Later", true, true)) {
+                return false;
+            }
+            final String installer = new GuiDownloadZipService("", "update", RELEASE_URL + APK_FILE,
+                    Forge.getDeviceAdapter().getDownloadsDir(), null, Forge.getSplashScreen().getProgressBar()).download(APK_FILE);
+            if (installer != null) {
+                Forge.getDeviceAdapter().openFile(installer);
+                Forge.isMobileAdventureMode = Forge.advStartup;
+                Forge.exitAnimation(false);
+                return true;
+            }
+            SOptionPane.showOptionDialog("Could not download the Forge Duel update. Press OK to continue without it.",
+                    "Update Failed", null, ImmutableList.of("Ok"));
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+}

@@ -67,7 +67,12 @@ public class AssetsDownloader {
 
         String message;
         boolean connectedToInternet = Forge.getDeviceAdapter().isConnectedToInternet();
-        if (connectedToInternet) {
+        // Forge Duel: app updates come from the Forge Duel release, not official Forge
+        final boolean isDuel = DuelUpdate.isDuelBuild(versionString);
+        if (connectedToInternet && isDuel) {
+            if (DuelUpdate.checkForAppUpdate(buildTxtFileHandle))
+                return;
+        } else if (connectedToInternet) {
             //currently for desktop/mobile-dev release on github
             final String releaseTag = Forge.getDeviceAdapter().getReleaseTag(GITHUB_RELEASES_ATOM);
             try {
@@ -168,6 +173,8 @@ public class AssetsDownloader {
         }
         // Android assets fallback
         String build = "";
+        // Forge Duel: each build has its own resource pack, so remember which build it came from
+        final String assetsVersion = isDuel ? DuelUpdate.assetsKey(versionString, buildTxtFileHandle) : versionString;
 
         //see if assets need updating
         FileHandle advBG = Gdx.files.absolute(DEFAULT_SKINS_DIR).child(ADV_TEXTURE_BG_FILE);
@@ -190,7 +197,7 @@ public class AssetsDownloader {
                 Forge.exitAnimation(false); //can't continue if this fails
                 return;
             }
-        } else if (versionString.equals(FileUtil.readFileToString(versionFile.file())) && FSkin.getSkinDir() != null) {
+        } else if (assetsVersion.equals(FileUtil.readFileToString(versionFile.file())) && FSkin.getSkinDir() != null) {
             run(runnable);
             return; //if version matches what had been previously saved and FSkin isn't requesting assets download, no need to download assets
         }
@@ -203,7 +210,7 @@ public class AssetsDownloader {
                 Date buildDate = format.parse(buildString);
                 Date targetDate = format.parse(target);
                 // if res folder has same build date then continue loading assets
-                if (buildDate.equals(targetDate) && versionString.equals(FileUtil.readFileToString(versionFile.file()))) {
+                if (buildDate.equals(targetDate) && assetsVersion.equals(FileUtil.readFileToString(versionFile.file()))) {
                     run(runnable);
                     return;
                 }
@@ -274,7 +281,7 @@ public class AssetsDownloader {
 
         //allow deletion on Android 10 or if using app-specific directory
         boolean allowDeletion = Forge.androidVersion < 30 || GuiBase.isUsingAppDirectory();
-        String assetURL = isSnapshots ? snapsURL + "assets.zip" : releaseURL + versionString + "/" + "assets.zip";
+        String assetURL = isDuel ? DuelUpdate.ASSETS_URL : isSnapshots ? snapsURL + "assets.zip" : releaseURL + versionString + "/" + "assets.zip";
         new GuiDownloadZipService("", "resource files", assetURL,
                 ASSETS_DIR, RES_DIR, Forge.getSplashScreen().getProgressBar(), allowDeletion).downloadAndUnzip();
 
@@ -291,7 +298,7 @@ public class AssetsDownloader {
         //so they don't need to be re-downloaded until you upgrade again
         if (connectedToInternet) {
             if (versionFile.exists())
-                FileUtil.writeFile(versionFile.file(), versionString);
+                FileUtil.writeFile(versionFile.file(), assetsVersion);
         }
         //final check if temp.zip exists then extraction is not complete...
         FileHandle check = assetsDir.child("temp.zip");

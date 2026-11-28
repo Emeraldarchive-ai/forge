@@ -1,30 +1,90 @@
 name: Build Forge Duel APK
 
-# Builds the personal "Forge Duel" Android app (Adventure Duel mode).
-# Run it from the Actions tab (Run workflow), or push to the adventure-duel branch.
-# The APK is attached to the run as a downloadable artifact named "forge-duel-apk".
+# Builds the personal "Forge Duel" Android app (Adventure Duel mode) from the LATEST official
+# Forge code with the Duel changes applied on top, then publishes it to the "duel-latest"
+# release, where the app checks for updates (app + card pack).
+#
+# - The adventure-duel branch only holds the Duel changes. Official Forge is merged in at
+#   build time and never pushed back, so official updates can't overwrite the Duel changes.
+# - If an official change touches the same lines as a Duel change, the build stops (red X,
+#   GitHub emails you) and the old release stays in place until the mod is updated.
+# - Runs daily, on every push to adventure-duel, and from the Actions tab (Run workflow).
+# See forge-duel/README.md.
 
 on:
-  workflow_dispatch:
-    inputs:
-      profile:
-        description: 'Maven profile: android-dev-build installs next to official Forge as "Forge Duel"; android-test-build replaces it'
-        required: false
-        default: 'android-dev-build'
+  schedule:
+    - cron: '23 10 * * *'   # daily, 10:23 UTC
   push:
     branches: [ adventure-duel ]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Build even if nothing changed since the last release'
+        type: boolean
+        default: false
+
+concurrency:
+  group: forge-duel-build
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     env:
-      PROFILE: ${{ github.event.inputs.profile || 'android-dev-build' }}
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: duel-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the Duel changes
+        uses: actions/checkout@v4
+        with:
+          ref: adventure-duel
+          fetch-depth: 1
+
+      - name: Apply the Duel changes to the latest official Forge
+        id: merge
+        run: |
+          set -euo pipefail
+          git config user.name "Forge Duel build"
+          git config user.email "forge-duel@users.noreply.github.com"
+          MOD_SHA=$(git rev-parse HEAD)
+          BASE=$(tr -d '[:space:]' < forge-duel/UPSTREAM_BASE)
+          git remote add upstream https://github.com/Card-Forge/forge.git
+          git fetch -q --no-tags --depth=1 upstream "$BASE"
+          git fetch -q --no-tags --depth=1 upstream master
+          UP_SHA=$(git rev-parse FETCH_HEAD)
+          git diff --binary "$BASE" "$MOD_SHA" > "$RUNNER_TEMP/duel.patch"
+          git checkout -q --detach "$UP_SHA"
+          if ! git apply --3way "$RUNNER_TEMP/duel.patch"; then
+            {
+              echo "## Official Forge changed the same code as the Duel mod"
+              echo "Nothing was published; the previous Forge Duel release is still available."
+              echo "Ask Claude to update the mod onto the latest Forge. Conflicting files:"
+              git diff --name-only --diff-filter=U | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+          git commit -q -m "Forge Duel build: Forge ${UP_SHA:0:9} + Duel ${MOD_SHA:0:9}"
+          echo "source=forge=$UP_SHA duel=$MOD_SHA" >> "$GITHUB_OUTPUT"
+          echo "up=${UP_SHA:0:9}" >> "$GITHUB_OUTPUT"
+          echo "mod=${MOD_SHA:0:9}" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if nothing changed
+        id: check
+        run: |
+          LAST=""
+          if gh release download "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" -p source.txt -D "$RUNNER_TEMP/last" 2>/dev/null; then
+            LAST=$(cat "$RUNNER_TEMP/last/source.txt")
+          fi
+          if [ "$LAST" = "${{ steps.merge.outputs.source }}" ] && [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Already published this exact build; skipping." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up JDK 17
+        if: steps.check.outputs.skip != 'true'
         uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -32,31 +92,75 @@ jobs:
           cache: 'maven'
 
       - name: Set up Android tools
+        if: steps.check.outputs.skip != 'true'
         run: |
           ${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_SDK_ROOT --install "build-tools;35.0.0" "platform-tools" "platforms;android-35"
 
       - name: Install Android maven plugin
+        if: steps.check.outputs.skip != 'true'
         run: |
           mkdir -p ~/.m2/repository/com/simpligility/maven/plugins/android-maven-plugin/4.6.2
           cd ~/.m2/repository/com/simpligility/maven/plugins/android-maven-plugin/4.6.2
-          curl -L -o android-maven-plugin-4.6.2.jar https://github.com/Card-Forge/android-maven-plugin/releases/download/4.6.2/android-maven-plugin-4.6.2.jar
-          curl -L -o android-maven-plugin-4.6.2.pom https://github.com/Card-Forge/android-maven-plugin/releases/download/4.6.2/android-maven-plugin-4.6.2.pom
+          curl -fL -o android-maven-plugin-4.6.2.jar https://github.com/Card-Forge/android-maven-plugin/releases/download/4.6.2/android-maven-plugin-4.6.2.jar
+          curl -fL -o android-maven-plugin-4.6.2.pom https://github.com/Card-Forge/android-maven-plugin/releases/download/4.6.2/android-maven-plugin-4.6.2.pom
           cd -
           mvn -B install -Dmaven.test.skip=true
 
       - name: Install virtual framebuffer (if not available)
+        if: steps.check.outputs.skip != 'true'
         run: command -v Xvfb >/dev/null 2>&1 || { sudo apt update && sudo apt install -y xvfb; }
 
       - name: Build APK
+        if: steps.check.outputs.skip != 'true'
         run: |
           export DISPLAY=":1"
           Xvfb :1 -screen 0 800x600x8 &
-          mvn -U -B -P "$PROFILE" verify -e -T 1C -Dandroid.sdk.path=$ANDROID_SDK_ROOT -Dandroid.buildToolsVersion=35.0.0 -Dmaven.test.skip=true
+          mvn -U -B -P android-dev-build verify -e -T 1C -Dandroid.sdk.path=$ANDROID_SDK_ROOT -Dandroid.buildToolsVersion=35.0.0 -Dmaven.test.skip=true
           ls -la forge-gui-android/target/*.apk
 
-      - name: Upload APK
+      - name: Package APK and card pack
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/release"; STAGE="$RUNNER_TEMP/assets"
+          mkdir -p "$OUT" "$STAGE/res/cardsfolder"
+          # uber-apk-signer writes the installable copy as *-debugSigned.apk
+          APK=$(ls forge-gui-android/target/*debugSigned*.apk 2>/dev/null | head -1 || true)
+          [ -n "$APK" ] || APK=$(ls -S forge-gui-android/target/*.apk | head -1)
+          echo "Using $APK"
+          cp "$APK" "$OUT/forge-duel.apk"
+          BUILD_TXT=forge-gui-android/target/classes/assets/build.txt
+          test -s "$BUILD_TXT"
+          # Card pack laid out like the official assets.zip: res/ with cards zipped inside
+          rsync -a --exclude '/cardsfolder' --exclude '*.xcf' forge-gui/res/ "$STAGE/res/"
+          cp "$BUILD_TXT" "$STAGE/res/build.txt"
+          (cd forge-gui/res/cardsfolder && zip -q -1 -r "$STAGE/res/cardsfolder/cardsfolder.zip" .)
+          cp forge-gui/LICENSE.txt "$STAGE/" 2>/dev/null || true
+          (cd "$STAGE" && zip -q -1 -r "$OUT/assets.zip" .)
+          cp "$BUILD_TXT" "$OUT/build.txt"
+          echo "${{ steps.merge.outputs.source }}" > "$OUT/source.txt"
+          ls -la "$OUT"
+
+      - name: Publish to the duel-latest release
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/release"
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target adventure-duel \
+              --title "Forge Duel (latest)" --notes "Latest Forge Duel build."
+          # APK and card pack first; build.txt last, because the app treats it as "update ready"
+          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/forge-duel.apk" "$OUT/assets.zip"
+          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/build.txt" "$OUT/source.txt"
+          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --notes "Forge Duel built $(cat "$OUT/build.txt") UTC from official Forge ${{ steps.merge.outputs.up }} + Duel changes ${{ steps.merge.outputs.mod }}.
+
+          Install forge-duel.apk on your phone. After that, the app offers each new build by itself."
+          echo "Published Forge Duel $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK as a build artifact too
+        if: steps.check.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: forge-duel-apk
-          path: forge-gui-android/target/*.apk
+          path: ${{ runner.temp }}/release/forge-duel.apk
           if-no-files-found: error
