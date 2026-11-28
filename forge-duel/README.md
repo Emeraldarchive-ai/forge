@@ -54,3 +54,5 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `menu.mp3`, which takes over from the opening sound. Both fade out when a mode is picked.
   Confetti source: Pinterest pin 231583605830313483 (640x360 stream), last second faded to black
   so it loops cleanly.
+- Pressing Classic Mode / Adventure Mode plays `assets/emerald/select.mp3` once (Forge's
+  sound-effects on/off and volume apply).

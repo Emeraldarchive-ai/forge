@@ -333,6 +333,7 @@ public class SplashScreen extends FContainer {
             btnAdventure = new FButton(Forge.getLocalizer().getMessageorUseDefault("lblAdventureMode", "Adventure Mode"));
             btnHome = new FButton(Forge.getLocalizer().getMessageorUseDefault("lblClassicMode", "Classic Mode"));
             btnAdventure.setCommand(e -> {
+                EmeraldMenu.playSelectSound(); //Emerald's Forge select sound
                 if (FSkin.getLogo() == null) {
                     hideBG = true;
                     hideBtn = true;
@@ -346,6 +347,7 @@ public class SplashScreen extends FContainer {
                 }
             });
             btnHome.setCommand(e -> {
+                EmeraldMenu.playSelectSound(); //Emerald's Forge select sound
                 if (FSkin.getLogo() == null) {
                     hideBG = true;
                     hideBtn = true;

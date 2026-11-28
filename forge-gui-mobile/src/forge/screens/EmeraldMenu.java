@@ -13,6 +13,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import forge.Graphics;
+import forge.localinstance.properties.ForgePreferences;
+import forge.model.FModel;
 
 /**
  * Emerald's Forge Classic/Adventure menu: the mana-symbol background with the confetti video
@@ -26,6 +28,7 @@ public final class EmeraldMenu {
     private static final String BG_FILE = "emerald/menu_bg.jpg";
     private static final String CONFETTI_FILE = "emerald/confetti.bin";
     private static final String MUSIC_FILE = "emerald/menu.mp3";
+    private static final String SELECT_FILE = "emerald/select.mp3";
 
     private static boolean checked, available;
     private static Texture background;
@@ -39,6 +42,7 @@ public final class EmeraldMenu {
 
     private static Music music;
     private static boolean musicStarted;
+    private static Music selectSound;
 
     private EmeraldMenu() { }
 
@@ -53,6 +57,7 @@ public final class EmeraldMenu {
                     background.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
                     available = true;
                     loadConfetti();
+                    loadSelectSound();
                 }
             } catch (final Exception e) {
                 e.printStackTrace();
@@ -80,6 +85,57 @@ public final class EmeraldMenu {
             e.printStackTrace();
             frames = null;
         }
+    }
+
+    private static void loadSelectSound() {
+        try {
+            final FileHandle file = Gdx.files.internal(SELECT_FILE);
+            if (file.exists()) {
+                selectSound = Gdx.audio.newMusic(file);
+                selectSound.setLooping(false);
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+            selectSound = null;
+        }
+    }
+
+    /** Plays the select sound once (Classic Mode / Adventure Mode pressed), at Forge's sound-effects volume. */
+    static void playSelectSound() {
+        final Music sound = selectSound;
+        if (sound == null) {
+            return;
+        }
+        selectSound = null; //plays once; frees itself when done
+        try {
+            final float volume = soundEffectsVolume();
+            if (volume <= 0f) {
+                sound.dispose();
+                return;
+            }
+            sound.setVolume(volume);
+            sound.setOnCompletionListener(m -> m.dispose());
+            sound.play();
+        } catch (final Exception e) {
+            e.printStackTrace();
+            sound.dispose();
+        }
+    }
+
+    /** Forge's sound-effects setting (on/off and volume); full volume until the settings have loaded. */
+    private static float soundEffectsVolume() {
+        try {
+            final ForgePreferences prefs = FModel.getPreferences();
+            if (prefs != null) {
+                if (!prefs.getPrefBoolean(ForgePreferences.FPref.UI_ENABLE_SOUNDS)) {
+                    return 0f;
+                }
+                return Math.max(0f, Math.min(1f, prefs.getPrefInt(ForgePreferences.FPref.UI_VOL_SOUNDS) / 100f));
+            }
+        } catch (final Exception ignored) {
+            //settings not loaded yet
+        }
+        return 1f;
     }
 
     /** Starts the menu song (once per app start) and fades out the opening sound. */
@@ -193,6 +249,10 @@ public final class EmeraldMenu {
         final Music song = music;
         music = null;
         EmeraldSplash.fadeOut(song);
+        if (selectSound != null) { //never played
+            selectSound.dispose();
+            selectSound = null;
+        }
         if (background != null) {
             background.dispose();
             background = null;
