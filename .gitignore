@@ -58,6 +58,9 @@ forge-gui-android/res/*/*
 !forge-gui-android/res/*/ic_launcher.png
 !forge-gui-android/res/*/ic_launcher*.png
 !forge-gui-android/res/layout/main.xml
+# Emerald's Forge launch screen images
+!forge-gui-android/res/drawable-nodpi/emerald_splash_bg.jpg
+!forge-gui-android/res/drawable-nodpi/logo.png
 # iOS app-icon asset catalog; the negation outranks any contributor-global
 # '*.png' excludes rule that would otherwise silently drop the icons
 !forge-gui-ios/resources/**
