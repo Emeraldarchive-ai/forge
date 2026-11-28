@@ -45,3 +45,6 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `forge-gui-mobile/src/forge/screens/EmeraldSplash.java`, hooked into `SplashScreen`; images in
   `forge-gui-android/assets/emerald/` (`logo.png`, `splash_bg.jpg`). Builds without these
   images fall back to the normal Forge splash.
+- Opening sound `forge-gui-android/assets/emerald/opening.mp3` plays once when the startup screen
+  appears (Forge's music on/off and volume apply) and fades out over 2 s when it closes
+  (`Forge.clearSplashScreen` -> `EmeraldSplash.onSplashClosed`).

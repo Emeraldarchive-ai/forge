@@ -250,7 +250,6 @@ public class SplashScreen extends FContainer {
                 else
                     Forge.openHomeDefault();
                 Forge.clearSplashScreen();
-                EmeraldSplash.dispose();
                 Forge.maybePromptForBulkCdnSync();
             }
         }

@@ -1,24 +1,34 @@
 package forge.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.Timer;
 
 import forge.Graphics;
+import forge.localinstance.properties.ForgePreferences;
+import forge.model.FModel;
 
 /**
  * Emerald's Forge startup screen: the Emerald's Forge logo on the emerald background,
- * drawn by SplashScreen in place of the Forge splash art and logo.
+ * drawn by SplashScreen in place of the Forge splash art and logo, with the opening sound.
+ * The sound follows Forge's music setting and fades out when the startup screen closes.
  *
  * The images ship inside the Emerald's Forge APK (forge-gui-android/assets/emerald/).
  * Builds without them (official Forge, desktop) keep the normal Forge splash.
  */
-final class EmeraldSplash {
+public final class EmeraldSplash {
     private static final String BG_FILE = "emerald/splash_bg.jpg";
     private static final String LOGO_FILE = "emerald/logo.png";
+    private static final String SOUND_FILE = "emerald/opening.mp3";
+    private static final float FADE_SECONDS = 2f;
 
     private static Texture background, logo;
     private static boolean checked, available;
+    private static Music opening;
+    private static boolean soundPlayed; //only once per app start
+    private static float soundVolume = 1f;
 
     private EmeraldSplash() { }
 
@@ -35,13 +45,106 @@ final class EmeraldSplash {
                     logo = new Texture(logoFile, true);
                     logo.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
                     available = true;
+                    startSound();
                 }
             } catch (final Exception e) {
                 e.printStackTrace();
                 dispose();
             }
         }
+        if (available) {
+            updateSoundVolume();
+        }
         return available;
+    }
+
+    private static void startSound() {
+        if (soundPlayed) {
+            return;
+        }
+        soundPlayed = true;
+        try {
+            final FileHandle soundFile = Gdx.files.internal(SOUND_FILE);
+            if (!soundFile.exists()) {
+                return;
+            }
+            opening = Gdx.audio.newMusic(soundFile);
+            opening.setLooping(false);
+            opening.setVolume(musicVolume());
+            opening.play();
+        } catch (final Exception e) {
+            e.printStackTrace();
+            stopSound();
+        }
+    }
+
+    /** Forge's music setting (on/off and volume); full volume until the settings have loaded. */
+    private static float musicVolume() {
+        try {
+            final ForgePreferences prefs = FModel.getPreferences();
+            if (prefs != null) {
+                if (!prefs.getPrefBoolean(ForgePreferences.FPref.UI_ENABLE_MUSIC)) {
+                    return 0f;
+                }
+                return Math.max(0f, Math.min(1f, prefs.getPrefInt(ForgePreferences.FPref.UI_VOL_MUSIC) / 100f));
+            }
+        } catch (final Exception ignored) {
+            //settings not loaded yet
+        }
+        return 1f;
+    }
+
+    private static void updateSoundVolume() {
+        if (opening == null) {
+            return;
+        }
+        final float volume = musicVolume();
+        if (volume != soundVolume) {
+            soundVolume = volume;
+            opening.setVolume(volume);
+        }
+    }
+
+    /** Called when the startup screen closes: frees the images and fades the opening sound out. */
+    public static void onSplashClosed() {
+        disposeImages();
+        final Music music = opening;
+        opening = null;
+        if (music == null) {
+            return;
+        }
+        if (!music.isPlaying()) {
+            music.dispose();
+            return;
+        }
+        final float startVolume = music.getVolume();
+        final int steps = 20;
+        Timer.schedule(new Timer.Task() {
+            private int step = 0;
+            @Override
+            public void run() {
+                step++;
+                if (step >= steps) {
+                    music.stop();
+                    music.dispose();
+                    cancel();
+                } else {
+                    music.setVolume(startVolume * (1f - (float) step / steps));
+                }
+            }
+        }, 0f, FADE_SECONDS / steps, steps);
+    }
+
+    private static void stopSound() {
+        if (opening != null) {
+            try {
+                opening.stop();
+                opening.dispose();
+            } catch (final Exception ignored) {
+                //already gone
+            }
+            opening = null;
+        }
     }
 
     /** Fills the screen with the emerald background, cropped to keep its shape. */
@@ -72,8 +175,12 @@ final class EmeraldSplash {
         return centreY + h / 2;
     }
 
-    /** Frees the images once the startup screen is gone. */
     static void dispose() {
+        disposeImages();
+        stopSound();
+    }
+
+    private static void disposeImages() {
         if (background != null) {
             background.dispose();
             background = null;

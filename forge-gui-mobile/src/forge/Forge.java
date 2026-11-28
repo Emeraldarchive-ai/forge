@@ -977,6 +977,7 @@ public class Forge implements ApplicationListener {
 
     public static void clearSplashScreen() {
         splashScreen = null;
+        forge.screens.EmeraldSplash.onSplashClosed(); //Emerald's Forge: free startup images, fade out opening sound
     }
 
     private static void setCurrentScreen(FScreen screen0) {
