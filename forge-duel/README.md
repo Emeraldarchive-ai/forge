@@ -1,18 +1,20 @@
-# Forge Duel
+# Emeralds Forge
 
-A personal Android build of Forge with **Adventure Duel**: online duels with your Adventure decks
+Emeralds Forge (internally "Forge Duel") is a personal Android build of Forge with **Adventure Duel**: online duels with your Adventure decks
 that pay Adventure coins (winner 500, loser 100). Installs next to official Forge as
-"Forge Duel" (package `forge.app.duel`).
+"Emeralds Forge". Internal names stay `forge.app.duel` (package id: changing it would make
+Android treat it as a different app and break updates), the `-duel` version suffix, the
+`adventure-duel` branch and the `duel-latest` release.
 
 ## How updates work
 
 - The `adventure-duel` branch is the whole app: official Forge at the commit in
   `forge-duel/UPSTREAM_BASE`, plus our Duel changes on top.
-- **Official Forge never updates Forge Duel by itself.** Only our own changes go out. We move to a
+- **Official Forge never updates Emeralds Forge by itself.** Only our own changes go out. We move to a
   newer Forge only when the owner asks for it.
 - `.github/workflows/build-duel-apk.yml` runs on every push to `adventure-duel` (and by hand from
   the Actions tab). It builds the branch as-is and publishes to the `duel-latest` release:
-  `forge-duel.apk`, a matching card pack `assets.zip`, `build.txt` and `source.txt`.
+  `emeralds-forge.apk` (also as `forge-duel.apk` for pre-rename installs), a matching card pack `assets.zip`, `build.txt` and `source.txt`.
 - The app (`forge-gui-mobile/src/forge/assets/DuelUpdate.java`, hooked into `AssetsDownloader`)
   checks `duel-latest/build.txt` at startup instead of official Forge, offers the new APK, and
   downloads the matching card pack. Every build is signed with the same key (uber-apk-signer's
@@ -30,4 +32,4 @@ that pay Adventure coins (winner 500, loser 100). Installs next to official Forg
 - Keep edits to official Forge files small; put new logic in new files
   (`AdventureDuel.java`, `DuelUpdate.java`), so moving to a newer Forge rarely conflicts.
 - Custom cards or Adventure content added under `forge-gui/res/` ship in the Duel card pack.
-- Both players should be on the same Forge Duel build for online duels.
+- Both players should be on the same Emeralds Forge build for online duels.

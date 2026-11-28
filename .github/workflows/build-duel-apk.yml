@@ -1,6 +1,6 @@
-name: Build Forge Duel APK
+name: Build Emeralds Forge APK
 
-# Builds the personal "Forge Duel" Android app (Adventure Duel mode) exactly as it is on the
+# Builds the personal "Emeralds Forge" Android app (Adventure Duel mode) exactly as it is on the
 # adventure-duel branch and publishes it to the "duel-latest" release, where the app checks
 # for updates (app + card pack).
 #
@@ -27,7 +27,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: duel-latest
     steps:
-      - name: Check out Forge Duel
+      - name: Check out Emeralds Forge
         uses: actions/checkout@v4
         with:
           ref: adventure-duel
@@ -82,6 +82,8 @@ jobs:
           APK=$(ls forge-gui-android/target/*debugSigned*.apk 2>/dev/null | head -1 || true)
           [ -n "$APK" ] || APK=$(ls -S forge-gui-android/target/*.apk | head -1)
           echo "Using $APK"
+          cp "$APK" "$OUT/emeralds-forge.apk"
+          # same file under the old name, for copies installed before the rename
           cp "$APK" "$OUT/forge-duel.apk"
           BUILD_TXT=forge-gui-android/target/classes/assets/build.txt
           test -s "$BUILD_TXT"
@@ -101,18 +103,18 @@ jobs:
           OUT="$RUNNER_TEMP/release"
           gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target adventure-duel \
-              --title "Forge Duel (latest)" --notes "Latest Forge Duel build."
+              --title "Emeralds Forge (latest)" --notes "Latest Emeralds Forge build."
           # APK and card pack first; build.txt last, because the app treats it as "update ready"
-          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/forge-duel.apk" "$OUT/assets.zip"
+          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/emeralds-forge.apk" "$OUT/forge-duel.apk" "$OUT/assets.zip"
           gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/build.txt" "$OUT/source.txt"
-          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --notes "Forge Duel built $(cat "$OUT/build.txt") UTC on official Forge ${{ steps.merge.outputs.up }} with Duel changes ${{ steps.merge.outputs.mod }}.
+          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Emeralds Forge (latest)" --notes "Emeralds Forge built $(cat "$OUT/build.txt") UTC on official Forge ${{ steps.merge.outputs.up }} with Duel changes ${{ steps.merge.outputs.mod }}.
 
-          Install forge-duel.apk on your phone. After that, the app offers each new build by itself."
-          echo "Published Forge Duel $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
+          Install emeralds-forge.apk on your phone. After that, the app offers each new build by itself."
+          echo "Published Emeralds Forge $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK as a build artifact too
         uses: actions/upload-artifact@v4
         with:
-          name: forge-duel-apk
-          path: ${{ runner.temp }}/release/forge-duel.apk
+          name: emeralds-forge-apk
+          path: ${{ runner.temp }}/release/emeralds-forge.apk
           if-no-files-found: error

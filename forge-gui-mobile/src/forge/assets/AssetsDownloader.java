@@ -67,7 +67,7 @@ public class AssetsDownloader {
 
         String message;
         boolean connectedToInternet = Forge.getDeviceAdapter().isConnectedToInternet();
-        // Forge Duel: app updates come from the Forge Duel release, not official Forge
+        // Emeralds Forge: app updates come from its own release, not official Forge
         final boolean isDuel = DuelUpdate.isDuelBuild(versionString);
         if (connectedToInternet && isDuel) {
             if (DuelUpdate.checkForAppUpdate(buildTxtFileHandle))
@@ -173,7 +173,7 @@ public class AssetsDownloader {
         }
         // Android assets fallback
         String build = "";
-        // Forge Duel: each build has its own resource pack, so remember which build it came from
+        // Emeralds Forge: each build has its own resource pack, so remember which build it came from
         final String assetsVersion = isDuel ? DuelUpdate.assetsKey(versionString, buildTxtFileHandle) : versionString;
 
         //see if assets need updating

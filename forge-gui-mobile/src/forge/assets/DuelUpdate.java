@@ -13,28 +13,28 @@ import forge.gui.util.SOptionPane;
 import forge.util.FileUtil;
 
 /**
- * Forge Duel updates.
+ * Emeralds Forge updates.
  *
- * Forge Duel is a personal build of Forge (Adventure Duel mode). Its app updates and its
- * card/resource pack come from the "duel-latest" release on the Forge Duel fork instead of
- * the official Forge downloads, so official Forge updates never replace it. Forge Duel moves
+ * Emeralds Forge (internally "Forge Duel") is a personal build of Forge with Adventure Duel mode. Its app updates and its
+ * card/resource pack come from the "duel-latest" release on the fork instead of
+ * the official Forge downloads, so official Forge updates never replace it. Emeralds Forge moves
  * to a newer Forge only when its owner chooses to. See forge-duel/README.md.
  */
 public final class DuelUpdate {
     public static final String RELEASE_URL = "https://github.com/Emeraldarchive-ai/forge/releases/download/duel-latest/";
-    public static final String APK_FILE = "forge-duel.apk";
+    public static final String APK_FILE = "emeralds-forge.apk";
     public static final String ASSETS_URL = RELEASE_URL + "assets.zip";
 
     private DuelUpdate() { }
 
-    /** Forge Duel's version name ends in "-duel" (set in forge-gui-android/pom.xml, android-dev-build profile). */
+    /** Emeralds Forge's version name ends in "-duel" (set in forge-gui-android/pom.xml, android-dev-build profile). */
     public static boolean isDuelBuild(final String versionString) {
         return versionString != null && versionString.endsWith("-duel");
     }
 
     /**
      * Key saved in version.txt once the resource pack is downloaded. It includes the build
-     * date so that every new Forge Duel build fetches its own matching card pack, even when
+     * date so that every new Emeralds Forge build fetches its own matching card pack, even when
      * two builds share a version name.
      */
     public static String assetsKey(final String versionString, final FileHandle buildTxt) {
@@ -45,7 +45,7 @@ public final class DuelUpdate {
     }
 
     /**
-     * Offers the newest Forge Duel build if it is newer than this one.
+     * Offers the newest Emeralds Forge build if it is newer than this one.
      * @return true if the app is closing to install the update.
      */
     public static boolean checkForAppUpdate(final FileHandle buildTxt) {
@@ -65,14 +65,14 @@ public final class DuelUpdate {
             }
 
             Forge.getSplashScreen().prepareForDialogs();
-            String message = "A new version of Forge Duel is available.\n(built " + latestText.trim() + ")\n"
+            String message = "A new version of Emeralds Forge is available.\n(built " + latestText.trim() + ")\n"
                     + "You have the build from " + buildTxt.readString().trim() + ".\n"
-                    + "It has the latest Forge Duel changes; your saves are kept.\n"
+                    + "It has the latest Emeralds Forge changes; your saves are kept.\n"
                     + "Would you like to update now?";
             if (!Forge.getDeviceAdapter().isConnectedToWifi()) {
                 message += " If so, you may want to connect to wifi first.";
             }
-            if (!SOptionPane.showConfirmDialog(message, "Forge Duel Update", "Update Now", "Update Later", true, true)) {
+            if (!SOptionPane.showConfirmDialog(message, "Emeralds Forge Update", "Update Now", "Update Later", true, true)) {
                 return false;
             }
             final String installer = new GuiDownloadZipService("", "update", RELEASE_URL + APK_FILE,
@@ -83,7 +83,7 @@ public final class DuelUpdate {
                 Forge.exitAnimation(false);
                 return true;
             }
-            SOptionPane.showOptionDialog("Could not download the Forge Duel update. Press OK to continue without it.",
+            SOptionPane.showOptionDialog("Could not download the Emeralds Forge update. Press OK to continue without it.",
                     "Update Failed", null, ImmutableList.of("Ok"));
         } catch (final Exception e) {
             e.printStackTrace();

@@ -716,7 +716,7 @@
             </properties>
             <build>
                 <!-- append generated snapshot-version property -->
-                <finalName>forge-duel-android-${snapshot-version}</finalName>
+                <finalName>emeralds-forge-android-${snapshot-version}</finalName>
                 <plugins>
                     <plugin>
                         <artifactId>exec-maven-plugin</artifactId>
@@ -825,7 +825,7 @@
                                 </goals>
                                 <configuration>
                                     <versionCodeUpdateFromVersion>false</versionCodeUpdateFromVersion>
-                                    <manifestApplicationLabel>Forge Duel</manifestApplicationLabel>
+                                    <manifestApplicationLabel>Emeralds Forge</manifestApplicationLabel>
                                     <manifestProviderAuthorities>
                                         <io.sentry.android.core.SentryInitProvider>${app.id.dev}.SentryInitProvider</io.sentry.android.core.SentryInitProvider>
                                         <io.sentry.android.core.SentryPerformanceProvider>${app.id.dev}.SentryPerformanceProvider</io.sentry.android.core.SentryPerformanceProvider>
