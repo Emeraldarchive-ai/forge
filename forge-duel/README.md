@@ -15,6 +15,10 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - `.github/workflows/build-duel-apk.yml` runs on every push to `adventure-duel` (and by hand from
   the Actions tab). It builds the branch as-is and publishes to the `duel-latest` release:
   `emeralds-forge.apk` (also as `forge-duel.apk` for pre-rename installs), a matching card pack `assets.zip`, `build.txt` and `source.txt`.
+- The app recognises itself as Emerald's Forge by its `assets/emerald/` files (`DuelUpdate.isDuelBuild`):
+  its Android version name is the plain Forge one (`2.0.17-SNAPSHOT`), the pom's `-duel` suffix isn't
+  applied. `Main.openFile` falls back to `<app id>.publicfileprovider` (the dev profile renames the
+  provider), so the downloaded update can be opened. Both bugs kept V.1/V.2 from updating themselves.
 - The app (`forge-gui-mobile/src/forge/assets/DuelUpdate.java`, hooked into `AssetsDownloader`)
   checks `duel-latest/build.txt` at startup instead of official Forge, offers the new APK, and
   downloads the matching card pack. Every build is signed with the same key (uber-apk-signer's

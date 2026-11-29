@@ -52,9 +52,26 @@ public final class DuelUpdate {
         return n.isEmpty() ? "" : "V." + n;
     }
 
-    /** Emerald's Forge's version name ends in "-duel" (set in forge-gui-android/pom.xml, android-dev-build profile). */
+    private static Boolean duelBuild;
+
+    /**
+     * True in Emerald's Forge. It is recognised by the Emerald files it carries inside the APK
+     * (assets/emerald/...), because its Android version name is the plain Forge one
+     * (e.g. "2.0.17-SNAPSHOT"): the "-duel" suffix in the pom is not applied by the build.
+     */
     public static boolean isDuelBuild(final String versionString) {
-        return versionString != null && versionString.endsWith("-duel");
+        if (versionString != null && versionString.endsWith("-duel")) {
+            return true;
+        }
+        if (duelBuild == null) {
+            try {
+                duelBuild = com.badlogic.gdx.Gdx.files.internal(VERSION_FILE).exists()
+                        || com.badlogic.gdx.Gdx.files.internal("emerald/logo.png").exists();
+            } catch (final Exception e) {
+                duelBuild = false;
+            }
+        }
+        return duelBuild;
     }
 
     /**
@@ -110,11 +127,16 @@ public final class DuelUpdate {
             }
             final String installer = new GuiDownloadZipService("", "update", RELEASE_URL + APK_FILE,
                     Forge.getDeviceAdapter().getDownloadsDir(), null, Forge.getSplashScreen().getProgressBar()).download(APK_FILE);
-            if (installer != null) {
-                Forge.getDeviceAdapter().openFile(installer);
+            if (installer != null && Forge.getDeviceAdapter().openFile(installer)) {
                 Forge.isMobileAdventureMode = Forge.advStartup;
                 Forge.exitAnimation(false);
                 return true;
+            }
+            if (installer != null) {
+                SOptionPane.showOptionDialog("The update was downloaded but couldn't be opened.\n"
+                        + "You can install it from your Downloads folder (" + APK_FILE + ").\n"
+                        + "Press OK to continue without it.", "Update Not Opened", null, ImmutableList.of("Ok"));
+                return false;
             }
             SOptionPane.showOptionDialog("Could not download the Emerald's Forge update. Press OK to continue without it.",
                     "Update Failed", null, ImmutableList.of("Ok"));

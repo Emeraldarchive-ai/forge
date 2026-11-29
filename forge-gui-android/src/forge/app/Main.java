@@ -807,7 +807,14 @@ public class Main extends AndroidApplication {
                     return true;
                 } else {
                     Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-                    intent.setData(PublicFileProvider.getUriForFile(getContext(), "com.mydomain.publicfileprovider", new File(filename)));
+                    Uri apkUri;
+                    try {
+                        apkUri = PublicFileProvider.getUriForFile(getContext(), "com.mydomain.publicfileprovider", new File(filename));
+                    } catch (IllegalArgumentException | NullPointerException e) {
+                        //builds with their own app id (e.g. Emerald's Forge, forge.app.duel) rename the provider to <app id>.publicfileprovider
+                        apkUri = PublicFileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".publicfileprovider", new File(filename));
+                    }
+                    intent.setData(apkUri);
                     intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(intent);
                     return true;
