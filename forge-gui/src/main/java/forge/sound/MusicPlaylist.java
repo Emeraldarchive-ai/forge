@@ -5,7 +5,7 @@ import forge.util.MyRandom;
 import java.io.File;
 
 public enum MusicPlaylist {
-    BLACK       ("black/"),
+    BLACK       ("emerald_black/"), //Emerald's Forge: its own black-zone overworld music (adventure/common/music/emerald_black)
     BLUE        ("blue/"),
     RED         ("red/"),
     GREEN       ("green/"),

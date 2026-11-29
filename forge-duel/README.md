@@ -82,6 +82,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Exploring caves, dungeons and side-boss lairs: `adventure/common/music/emerald_cave/` (cave_explore_1-2);
   `MusicPlaylist.CAVE` points there (only Adventure uses it).
 - cave_shared_1-5 are in both emerald_cave and emerald_battle_cave (they play while exploring and in fights).
+- Overworld exploring, black zone (swamps): `adventure/common/music/emerald_black/` (black_explore_1-6);
+  `MusicPlaylist.BLACK` points there (only Adventure uses it).
 - Boss fights: `adventure/common/music/emerald_boss/` (boss_01-11); `MusicPlaylist.BOSS` points there (only Adventure
   uses it), so Forge's old boss tracks left on phones never play.
   `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from
