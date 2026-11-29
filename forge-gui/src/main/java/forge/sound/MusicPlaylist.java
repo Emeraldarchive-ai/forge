@@ -6,7 +6,7 @@ import java.io.File;
 
 public enum MusicPlaylist {
     BLACK       ("emerald_black/"), //Emerald's Forge: its own black-zone overworld music (adventure/common/music/emerald_black)
-    BLUE        ("blue/"),
+    BLUE        ("emerald_blue/"), //Emerald's Forge: its own blue-zone overworld music (adventure/common/music/emerald_blue)
     RED         ("red/"),
     GREEN       ("green/"),
     WHITE       ("white/"),

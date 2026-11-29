@@ -86,6 +86,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `MusicPlaylist.BLACK` points there (only Adventure uses it).
 - Overworld exploring, colorless wastes: `adventure/common/music/emerald_colorless/` (colorless_explore_1-4);
   `MusicPlaylist.COLORLESS` points there.
+- Overworld exploring, blue zone (islands): `adventure/common/music/emerald_blue/` (blue_explore_1-3, Destiny Islands
+  versions); `MusicPlaylist.BLUE` points there.
 - Boss fights: `adventure/common/music/emerald_boss/` (boss_01-11); `MusicPlaylist.BOSS` points there (only Adventure
   uses it), so Forge's old boss tracks left on phones never play.
   `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from
