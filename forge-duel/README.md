@@ -57,6 +57,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Left out on purpose: ukinami-yuzuha-bikini.
 - The Adventure menu's buttons are see-through glass (`forge.adventure.util.EmeraldGlass`, applied once in
   `StartScene.enter`): dark emerald glass, thin mint edge, top sheen; pressed = emerald, selected = brighter edge.
+  Pressing them plays `assets/emerald/menu_click.mp3` (Forge's sound-effects volume) instead of the default
+  click, via `Controls.TextButtonFix.clickSound`.
 
 - Deck-building music: `forge-gui/res/music/emerald_deckbuilding/` (11 tracks), playlist
   `MusicPlaylist.DECKBUILDING`. `EmeraldDeckMusic` starts it when a deck editor (`FDeckEditor`, Classic or

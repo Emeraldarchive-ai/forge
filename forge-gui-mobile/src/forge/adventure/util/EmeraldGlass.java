@@ -1,5 +1,8 @@
 package forge.adventure.util;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -11,12 +14,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.github.tommyettinger.textra.TextraButton;
 
+import forge.localinstance.properties.ForgePreferences;
+import forge.model.FModel;
+
 /**
  * Emerald's Forge glass buttons for the Adventure menu: see-through dark emerald glass with a thin glowing
  * mint edge and a soft sheen along the top, so the moving backgrounds show through. Pressed buttons light
  * up emerald, the selected one (gamepad / hover) gets a brighter edge, disabled ones fade.
  *
  * The button images are drawn here at 4x and scaled down, so the rounded corners stay smooth.
+ * Pressing one of these buttons plays the Emerald's Forge menu click (assets/emerald/menu_click.mp3)
+ * instead of the default button sound, at Forge's sound-effects volume.
  */
 public final class EmeraldGlass {
     private static final int SIZE = 64, RADIUS = 26, BORDER = 4, PATCH = 30;
@@ -24,6 +32,9 @@ public final class EmeraldGlass {
 
     private static Texture upTex, overTex, downTex, disabledTex;
     private static NinePatchDrawable up, over, down, disabled;
+    private static final String CLICK_FILE = "emerald/menu_click.mp3";
+    private static Sound click;
+    private static boolean clickLoaded;
 
     private EmeraldGlass() { }
 
@@ -33,6 +44,7 @@ public final class EmeraldGlass {
             return;
         }
         ensureDrawables();
+        loadClick();
         for (final Actor a : root.getChildren()) {
             if (a instanceof TextraButton) {
                 style((TextraButton) a);
@@ -56,10 +68,53 @@ public final class EmeraldGlass {
         s.overFontColor = Color.WHITE;
         s.downFontColor = Color.WHITE;
         s.disabledFontColor = new Color(0.7f, 0.75f, 0.72f, 0.6f);
+        if (button instanceof Controls.TextButtonFix) {
+            ((Controls.TextButtonFix) button).clickSound = EmeraldGlass::playClick;
+        }
         final String text = button.getText();
         button.setStyle(s);
         if (text != null) {
             button.setText(text); //lay the label out again with the restored font
+        }
+    }
+
+    /** The Emerald's Forge menu click, at Forge's sound-effects volume (silent when sound effects are off). */
+    public static void playClick() {
+        try {
+            loadClick();
+            if (click == null) {
+                return;
+            }
+            float volume = 1f;
+            final ForgePreferences prefs = FModel.getPreferences();
+            if (prefs != null) {
+                if (!prefs.getPrefBoolean(ForgePreferences.FPref.UI_ENABLE_SOUNDS)) {
+                    return;
+                }
+                volume = Math.max(0f, Math.min(1f, prefs.getPrefInt(ForgePreferences.FPref.UI_VOL_SOUNDS) / 100f));
+            }
+            if (volume > 0f) {
+                click.play(volume);
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    //loaded with the menu, so the first press already has the sound ready (Android loads short sounds asynchronously)
+    private static void loadClick() {
+        if (clickLoaded) {
+            return;
+        }
+        clickLoaded = true;
+        try {
+            final FileHandle f = Gdx.files.internal(CLICK_FILE);
+            if (f.exists()) {
+                click = Gdx.audio.newSound(f);
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+            click = null;
         }
     }
 

@@ -65,13 +65,20 @@ public class Controls {
     }
 
     static class TextButtonFix extends TextraButton {
+        /** Emerald's Forge: a button's own click sound, played instead of the default button press. */
+        Runnable clickSound;
+
         public TextButtonFix(@Null String text) {
             super(text == null ? "NULL" : text, Controls.getSkin(), Controls.getTextraFont());
             addListener(new ClickListener(){
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     super.clicked(event, x, y);
-                    SoundSystem.instance.play(SoundEffectType.ButtonPress, false);
+                    if (clickSound != null) {
+                        clickSound.run();
+                    } else {
+                        SoundSystem.instance.play(SoundEffectType.ButtonPress, false);
+                    }
                 }
             });
         }
