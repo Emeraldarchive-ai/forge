@@ -99,13 +99,25 @@ public final class EmeraldEmoteShop {
             return;
         }
         EmeraldCosmetics.checkUnlocks(); //anything earned since last time
-        open = new EmeraldEmoteShop(host, stage);
+        final EmeraldEmoteShop shop;
+        try {
+            shop = new EmeraldEmoteShop(host, stage);
+        } catch (final Exception e) {
+            e.printStackTrace();
+            return;
+        }
+        open = shop;
         stage.addActor(open.root);
         startMusic();
         forge.screens.EmeraldAdventureBackground.setOverride(forge.localinstance.properties.ForgeConstants.ADVENTURE_COMMON_DIR
                 + "emerald_shop_background.mp4"); //the arcade behind the shop
-        open.show(Tab.EMOTES);
-        stage.setScrollFocus(open.scroll);
+        try {
+            open.show(Tab.EMOTES);
+            stage.setScrollFocus(open.scroll);
+        } catch (final Exception e) {
+            e.printStackTrace();
+            close(); //never leave a broken shop on screen
+        }
     }
 
     /** Closes the shop. @return whether it was open */

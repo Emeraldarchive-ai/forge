@@ -231,7 +231,7 @@ public final class EmeraldCosmetics {
 
     /** Adds to a counter and unlocks anything it earns. */
     public static void count(final Goal g) {
-        if (Current.player() == null) {
+        if (!EmeraldEmotes.hasPlayer()) {
             return;
         }
         counters.merge(g.name(), 1, Integer::sum);
@@ -246,7 +246,7 @@ public final class EmeraldCosmetics {
     /** Unlocks every earned title or frame whose goal is met. @return the names unlocked now */
     public static List<String> checkUnlocks() {
         final List<String> unlocked = new ArrayList<>();
-        if (Current.player() == null) {
+        if (!EmeraldEmotes.hasPlayer()) {
             return unlocked;
         }
         for (final Item i : catalog.values()) {

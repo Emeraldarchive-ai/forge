@@ -165,7 +165,7 @@ public final class EmeraldDaily {
 
     /** Today's quests, rolling new ones after midnight. */
     public static List<Quest> quests() {
-        if (Current.player() == null) {
+        if (!EmeraldEmotes.hasPlayer()) {
             return Collections.emptyList();
         }
         if (!today().equals(questDate) || quests.isEmpty()) {
@@ -177,7 +177,8 @@ public final class EmeraldDaily {
     private static void rollQuests() {
         questDate = today();
         quests.clear();
-        final Random r = new Random(today().hashCode() * 31L + (Current.player() == null ? 0 : Current.player().getName().hashCode()));
+        final String who = Current.player() == null || Current.player().getName() == null ? "" : Current.player().getName();
+        final Random r = new Random(today().hashCode() * 31L + who.hashCode());
         final List<Kind> kinds = new ArrayList<>(java.util.Arrays.asList(Kind.values()));
         Collections.shuffle(kinds, r);
         for (int i = 0; i < 3; i++) {
@@ -300,7 +301,7 @@ public final class EmeraldDaily {
 
     /** Whether today's chest is still waiting. */
     public static boolean chestWaiting() {
-        return Current.player() != null && !today().equals(loginDate);
+        return EmeraldEmotes.hasPlayer() && !today().equals(loginDate);
     }
 
     /** What the chest gives on a given streak day (1-7). */
@@ -569,7 +570,7 @@ public final class EmeraldDaily {
         if (page != null) {
             return;
         }
-        if (Current.player() == null) {
+        if (!EmeraldEmotes.hasPlayer()) {
             host.showDialog(host.createGenericDialog("", "Load an Adventure game to see your daily quests and rewards.",
                     forge.Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
@@ -582,8 +583,13 @@ public final class EmeraldDaily {
         page.setTouchable(Touchable.enabled);
         page.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.02f, 0.03f, 0.55f)));
         page.addListener(new ClickListener());
-        stage.addActor(page);
-        fillPage(host, stage, panelW, panelH, portrait);
+        try {
+            fillPage(host, stage, panelW, panelH, portrait);
+            stage.addActor(page);
+        } catch (final Exception e) {
+            e.printStackTrace();
+            page = null; //never leave a half-built page on screen: it would swallow every tap
+        }
     }
 
     private static void fillPage(final forge.adventure.scene.UIScene host, final Stage stage, final float panelW, final float panelH, final boolean portrait) {

@@ -45,7 +45,7 @@ public final class EmeraldCollection {
         if (page != null) {
             return;
         }
-        if (Current.player() == null) {
+        if (!EmeraldEmotes.hasPlayer()) {
             host.showDialog(host.createGenericDialog("", "Load an Adventure game to open your collection book.",
                     forge.Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
@@ -55,8 +55,13 @@ public final class EmeraldCollection {
         page.setTouchable(Touchable.enabled);
         page.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.02f, 0.03f, 0.55f)));
         page.addListener(new ClickListener());
-        stage.addActor(page);
-        showSets(stage);
+        try {
+            showSets(stage);
+            stage.addActor(page);
+        } catch (final Exception e) {
+            e.printStackTrace();
+            page = null; //never leave a half-built page on screen
+        }
     }
 
     public static boolean close() {

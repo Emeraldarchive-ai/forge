@@ -170,9 +170,14 @@ public final class EmeraldEmotes {
 
     // ---- what the player owns ----
 
-    /** Whether an Adventure game is loaded, so emotes can be bought and used. */
+    /** Whether an Adventure game is loaded (the player object exists even before one is). */
     public static boolean hasPlayer() {
-        return Current.player() != null;
+        try {
+            return Current.player() != null && Current.player().getName() != null
+                    && forge.adventure.world.WorldSave.getCurrentSave().getWorld().getData() != null;
+        } catch (final Exception e) {
+            return false;
+        }
     }
 
     public static boolean ownsEmote(final String id) {
