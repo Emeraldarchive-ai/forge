@@ -1,4 +1,7 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.9
+- Anti-cheat for online duels: if anyone quits (concedes, or leaves and the AI takes over), nobody gets coins, the ante isn't paid and the match doesn't count on the rivalry board or toward titles.
+- Duels against an AI player in the online lobby don't pay coins either.
 ## V.8
 - Fixed: What's New, Daily and Collection covered the Adventure menu on tall screens. They're now in one Extras button (beside Classic on tall screens, top-right on wide ones).
 - Fixed: tapping Daily with no game loaded froze the whole menu until you restarted the app.

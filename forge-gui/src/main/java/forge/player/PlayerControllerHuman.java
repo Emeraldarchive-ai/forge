@@ -3808,6 +3808,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public void concede() {
         if (player != null) {
+            forge.gamemodes.net.EmeraldDuelHooks.conceded(); //Emerald's Forge: a quit duel pays no coins
             player.concede();
             getGame().getAction().checkGameOverCondition();
             DrawOfferCoordinator.releaseInputQueues(getGame());
