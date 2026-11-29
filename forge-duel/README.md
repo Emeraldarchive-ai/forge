@@ -70,6 +70,12 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `GameStage.openMenu` shelves the world music; `resume()` in `GameHUD.enter` brings it back when the game
   shows again. The Adventure menu at app start keeps the emerald_adventure_menu tracks.
 
+- Zone battle music: a fight on the overworld in the red zone (mountains) plays
+  `adventure/common/music/emerald_battle_red/` (red_1-7), playlist `MusicPlaylist.RED_BATTLE`.
+  `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from
+  `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
+  and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files

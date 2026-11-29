@@ -16,6 +16,7 @@ public enum MusicPlaylist {
     TOWN        ("emerald_town/"), //Emerald's Forge: its own town music (adventure/common/music/emerald_town)
     BOSS        ("boss/"),
     MENUS       ("menus/"),
+    RED_BATTLE  ("emerald_battle_red/"), //Emerald's Forge: battles in the red zone / mountains (adventure/common/music/emerald_battle_red)
     PAUSE       ("emerald_pause/"), //Emerald's Forge: Adventure pause-menu music (adventure/common/music/emerald_pause)
     DECKBUILDING("emerald_deckbuilding/"), //Emerald's Forge: music while building decks (res/music/emerald_deckbuilding)
     MATCH       ("match/");

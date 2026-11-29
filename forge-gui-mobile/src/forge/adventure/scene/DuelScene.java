@@ -687,7 +687,7 @@ public class DuelScene extends ForgeScene {
         final boolean showIntro = chaosBattle || isDeckMissing || enemy.getData().boss
             || (enemy.getData().copyPlayerDeck && Current.player().isUsingCustomDeck());
         MatchController.setIntroShowing(showIntro);
-        hostedMatch.startMatch(rules, appliedVariants, players, guiMap, bossBattle ? MusicPlaylist.BOSS : MusicPlaylist.MATCH);
+        hostedMatch.startMatch(rules, appliedVariants, players, guiMap, bossBattle ? MusicPlaylist.BOSS : forge.adventure.util.EmeraldBattleMusic.forCurrentZone(MusicPlaylist.MATCH)); //Emerald's Forge: zone battle music
         MatchController.instance.setGameView(hostedMatch.getGameView());
         boolean showMessages = enemy.getData().boss || (enemy.getData().copyPlayerDeck && Current.player().isUsingCustomDeck());
         // the dungeon or plane already said so when it lifts the exclusions itself
