@@ -105,6 +105,25 @@ emote|whoa_there_bucko|Whoa There Bucko|1|1|0|160|133
 emote|wolf_stare|Wolf Stare|40|12|87|160|160
 emote|you_wish_cards|You Wish Cards|34|12|67|160|160
 emote|zombie_hand|Zombie Hand|32|12|67|160|160
+emote|bowser_fight|Bowser Fight|14|12|80|160|104
+emote|endless_stairs|Endless Stairs|5|5|50|160|114
+emote|falcon_face|Falcon Face|35|12|40|160|91
+emote|falcon_ready|Falcon Ready|20|13|100|149|160
+emote|kirby_umbrella|Kirby Umbrella|13|12|100|160|160
+emote|mama_mia|Mama Mia|40|12|75|160|120
+emote|mario_bonk|Mario Bonk|1|1|0|160|160
+emote|mario_crawl|Mario Crawl|40|12|73|160|90
+emote|mario_poof|Mario Poof|36|12|67|160|160
+emote|melee_box|Melee Box|40|12|100|160|160
+emote|melee_yoshi|Melee Yoshi|40|12|310|160|160
+emote|mushroom|Mushroom|40|12|162|160|91
+emote|new_challenger|New Challenger|8|8|100|160|88
+emote|piranha_plant|Piranha Plant|23|12|50|160|90
+emote|pixel_brawl|Pixel Brawl|25|12|100|160|114
+emote|raccoon_mario|Raccoon Mario|40|12|67|160|120
+emote|smash_ko|Smash Ko|40|12|102|160|90
+emote|sonic_smash|Sonic Smash|40|12|232|160|91
+emote|sonic_taunt|Sonic Taunt|8|8|70|160|90
 sound|007|007
 sound|1738_epic|1738 Epic
 sound|475372_thousand_yard_stare|Thousand Yard Stare
