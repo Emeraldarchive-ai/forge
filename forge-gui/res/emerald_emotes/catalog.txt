@@ -124,6 +124,43 @@ emote|raccoon_mario|Raccoon Mario|40|12|67|160|120
 emote|smash_ko|Smash Ko|40|12|102|160|90
 emote|sonic_smash|Sonic Smash|40|12|232|160|91
 emote|sonic_taunt|Sonic Taunt|8|8|70|160|90
+emote|bruh_court|Bruh Court|16|12|100|160|90
+emote|buenos_dias|Buenos Dias|1|1|0|158|150
+emote|cat_hug|Cat Hug|6|6|30|160|160
+emote|chad|Chad|18|12|110|160|160
+emote|confused_guy|Confused Guy|31|13|69|157|160
+emote|crine|Crine|1|1|0|90|160
+emote|cursed_beek|Cursed Beek|1|1|0|160|160
+emote|deadly_curby|Deadly Curby|1|1|0|160|160
+emote|deep_stare|Deep Stare|28|12|100|160|160
+emote|deku_cry|Deku Cry|1|1|0|160|109
+emote|dies|Dies|40|16|35|128|128
+emote|dora|Dora|1|1|0|160|116
+emote|gives_monster|Gives Monster|1|1|0|160|160
+emote|grapes|Grapes|40|12|182|160|160
+emote|is_this_peak|Is This Peak|40|12|113|160|158
+emote|kirby_67|Kirby 67|40|12|100|160|120
+emote|kirby_duo|Kirby Duo|4|4|60|160|160
+emote|kirby_eating|Kirby Eating|10|10|100|160|109
+emote|kirby_inhale|Kirby Inhale|29|12|67|160|90
+emote|kirby_knife_lava|Kirby Knife Lava|40|23|130|89|160
+emote|kirby_snow|Kirby Snow|13|12|83|160|120
+emote|like_a_diva|Like A Diva|12|12|67|160|120
+emote|mew_mew_mew|Mew Mew Mew|1|1|0|160|147
+emote|nerdy|Nerdy|23|12|90|160|160
+emote|oh_man|Oh Man|14|12|200|160|160
+emote|orange_justice|Orange Justice|30|12|100|160|140
+emote|patrick|Patrick|1|1|0|160|160
+emote|pray|Pray|1|1|0|160|152
+emote|rip|RIP|40|21|108|94|93
+emote|sad_spongebob_slideshow|Sad Spongebob Slideshow|39|12|100|160|160
+emote|shocked_cat|Shocked Cat|1|1|0|160|160
+emote|side_eye|Side Eye|28|12|93|160|160
+emote|smoking_rat|Smoking Rat|1|1|0|160|147
+emote|stop_it|Stop It|26|12|100|160|120
+emote|sybau|Sybau|1|1|0|160|152
+emote|touch_grass|Touch Grass|1|1|0|160|156
+emote|xiao_cursed|Xiao Cursed|1|1|0|160|160
 sound|007|007
 sound|1738_epic|1738 Epic
 sound|475372_thousand_yard_stare|Thousand Yard Stare
