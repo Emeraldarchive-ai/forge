@@ -115,6 +115,21 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `forge-gui-android/assets/emerald/whats_new.txt` (add a "## V.n" block each release). Opens by itself once per
   new version (`emerald_whats_new_seen.txt`).
 
+## Daily quests, login chest, collection book (V.7)
+
+- `EmeraldDaily` (saved per character: `emeraldQuestDate`, `emeraldQuests`, `emeraldLoginDate`, `emeraldLoginStreak`):
+  three quests a day, picked from WIN_FIGHTS / WIN_ZONE / WIN_BOSS / WIN_CAVE / OPEN_PACKS / SEND_EMOTES / BUY_EMOTE
+  with a seed from the date and character name; rewards 60-150 gold (boss 200), or a free unowned emote / sound
+  (1 in 10 each). Progress hooks: `DuelScene.GameEnd`, `InventoryScene.openBooster`, `EmeraldEmoteMatch.send`,
+  `EmeraldEmotes.buyEmote/buySound`. A HUD notification says when one is done; claim on the Daily page.
+- Login chest: `GameHUD.enter` shows a code-drawn treasure chest once per local day; tap opens it. Streak days 1-7:
+  50, 75, 100 gold, free emote, 150, 200, booster pack (`CardUtil.generateRandomBoosterPackAsDeck`) + 100 gold.
+  Missing a day restarts at day 1.
+- `EmeraldCollection`: set list sorted by completion (unique names owned / unique names in the set's main card
+  list), rare and mythic counts, then a set's card list (owned bright by rarity with copies, missing greyed).
+- Adventure menu top-right column: What's New?, Daily, Collection. Android back steps back / closes these pages.
+- Duel payouts are now 150 coins for a win and 25 for a loss (`AdventureDuel.WIN_COINS` / `LOSE_COINS`).
+
 ## Adventure Duel deck picker
 
 - The online lobby shows a "Deck: <name> ▼" button beside the mode box while an Adventure Duel is on (host and

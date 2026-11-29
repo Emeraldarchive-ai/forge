@@ -90,6 +90,19 @@ public class StartScene extends UIScene {
         float wnW = portrait ? 110 : 84, wnH = portrait ? 30 : 22;
         whatsNew.setBounds(ui.getWidth() - wnW - 6, ui.getHeight() - wnH - 6, wnW, wnH);
         ui.addActor(whatsNew);
+        //Emerald's Forge: Daily (quests and login reward) and the Collection book, under What's New
+        TextraButton daily = Controls.newTextButton("Daily", () -> {
+            closeEmeraldPages();
+            forge.adventure.util.EmeraldDaily.showPage(this, stage);
+        });
+        daily.setBounds(whatsNew.getX(), whatsNew.getY() - wnH - 4, wnW, wnH);
+        ui.addActor(daily);
+        TextraButton collection = Controls.newTextButton("Collection", () -> {
+            closeEmeraldPages();
+            forge.adventure.util.EmeraldCollection.show(this, stage);
+        });
+        collection.setBounds(whatsNew.getX(), daily.getY() - wnH - 4, wnW, wnH);
+        ui.addActor(collection);
         version.setHeight(5);
         version.skipToTheEnd();
         ui.addActor(version);
@@ -132,22 +145,32 @@ public class StartScene extends UIScene {
         return true;
     }
 
+    /** Emerald's Forge: closes any of the mod's pages that are open over the menu. */
+    private boolean closeEmeraldPages() {
+        boolean any = forge.adventure.util.EmeraldEmoteShop.close();
+        any |= forge.adventure.util.EmeraldWhatsNew.close();
+        any |= forge.adventure.util.EmeraldDaily.closePage();
+        any |= forge.adventure.util.EmeraldCollection.close();
+        return any;
+    }
+
     /** Emerald's Forge: opens the What's New page. */
     public boolean whatsNew() {
-        forge.adventure.util.EmeraldEmoteShop.close();
+        closeEmeraldPages();
         forge.adventure.util.EmeraldWhatsNew.show(stage);
         return true;
     }
 
     /** Emerald's Forge: opens the emote shop. */
     public boolean emoteShop() {
+        closeEmeraldPages();
         forge.adventure.util.EmeraldEmoteShop.show(this, stage);
         return true;
     }
 
     @Override
     public boolean back() {
-        if (forge.adventure.util.EmeraldEmoteShop.close() || forge.adventure.util.EmeraldWhatsNew.close()) {
+        if (forge.adventure.util.EmeraldCollection.back(stage) || closeEmeraldPages()) {
             return true;
         }
         return super.back();
@@ -412,8 +435,7 @@ public class StartScene extends UIScene {
     @Override
     public boolean leave() {
         forge.screens.EmeraldAdventureBackground.stop();
-        forge.adventure.util.EmeraldEmoteShop.close();
-        forge.adventure.util.EmeraldWhatsNew.close();
+        closeEmeraldPages();
         return super.leave();
     }
 

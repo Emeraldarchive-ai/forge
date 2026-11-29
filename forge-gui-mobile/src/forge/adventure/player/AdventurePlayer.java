@@ -129,6 +129,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         blessing = null;
         gold = 0;
         forge.adventure.util.EmeraldEmotes.clear(); //Emerald's Forge: a new character starts with no emotes
+        forge.adventure.util.EmeraldDaily.clear();
         maxLife = 20;
         life = 20;
         shards = 0;
@@ -492,6 +493,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         boolean migration = false;
         clear(); // Reset player data.
         forge.adventure.util.EmeraldEmotes.load(data); //Emerald's Forge: owned emotes and emote sounds
+        forge.adventure.util.EmeraldDaily.load(data); //Emerald's Forge: daily quests and login streak
         this.statistic.load(data.readSubData("statistic"));
         this.difficultyData.startingLife = data.readInt("startingLife");
         // Support for old typo
@@ -1035,6 +1037,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         data.storeObject("autoSellCards", autoSellCards.toFlatList().toArray(new PaperCard[0]));
         data.storeObject("favoriteCards", favoriteCards.toArray(new PaperCard[0]));
         forge.adventure.util.EmeraldEmotes.save(data); //Emerald's Forge: owned emotes and emote sounds
+        forge.adventure.util.EmeraldDaily.save(data); //Emerald's Forge: daily quests and login streak
 
         return data;
     }

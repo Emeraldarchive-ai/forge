@@ -374,6 +374,7 @@ public class GameHUD extends Stage {
 
     public void enter() {
         forge.screens.EmeraldPauseMusic.resume(); //Emerald's Forge: back from the pause menu, world music resumes
+        forge.adventure.util.EmeraldDaily.showChestIfWaiting(this); //Emerald's Forge: today's login chest
         updateKeys();
         Pixmap biomeImage = WorldSave.getCurrentSave().getWorld().getBiomeImage();
         miniMapTexture = Forge.getAssets().getNewMiniMapTexture(biomeImage);

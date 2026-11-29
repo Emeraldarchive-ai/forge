@@ -257,6 +257,7 @@ public final class EmeraldEmotes {
             return false;
         }
         ownedEmotes.add(id);
+        EmeraldDaily.onEmoteShopPurchase();
         return true;
     }
 
@@ -266,7 +267,40 @@ public final class EmeraldEmotes {
             return false;
         }
         ownedSounds.add(id);
+        EmeraldDaily.onEmoteShopPurchase();
         return true;
+    }
+
+    /** Gives a random emote the player doesn't own yet (a daily reward). @return its name, or null if all are owned */
+    public static String giveRandomEmote() {
+        final List<Emote> missing = new ArrayList<>();
+        for (final Emote e : allEmotes()) {
+            if (!ownedEmotes.contains(e.id)) {
+                missing.add(e);
+            }
+        }
+        if (missing.isEmpty()) {
+            return null;
+        }
+        final Emote e = missing.get(new java.util.Random().nextInt(missing.size()));
+        ownedEmotes.add(e.id);
+        return "the " + e.name + " emote";
+    }
+
+    /** Gives a random emote sound the player doesn't own yet. @return its name, or null if all are owned */
+    public static String giveRandomSound() {
+        final List<EmoteSound> missing = new ArrayList<>();
+        for (final EmoteSound s : allSounds()) {
+            if (!ownedSounds.contains(s.id)) {
+                missing.add(s);
+            }
+        }
+        if (missing.isEmpty()) {
+            return null;
+        }
+        final EmoteSound s = missing.get(new java.util.Random().nextInt(missing.size()));
+        ownedSounds.add(s.id);
+        return "the " + s.name + " sound";
     }
 
     private static boolean pay() {

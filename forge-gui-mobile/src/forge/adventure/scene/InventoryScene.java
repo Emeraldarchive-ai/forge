@@ -324,6 +324,7 @@ public class InventoryScene extends UIScene {
         //done();
         setSelected(null);
         forge.adventure.util.EmeraldPackOpening.request(data); //Emerald's Forge: pack opening animation
+        forge.adventure.util.EmeraldDaily.onPackOpened();
         RewardScene.instance().loadRewards(data, RewardScene.Type.EventReward, null, data.getTags().contains("noSell"));
         Forge.switchScene(RewardScene.instance());
         Current.player().getBoostersOwned().removeValue(data, true);

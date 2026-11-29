@@ -210,6 +210,8 @@ public class DuelScene extends ForgeScene {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        //Emerald's Forge: daily quest progress for winning fights
+        forge.adventure.util.EmeraldDaily.onBattleEnd(winner, enemy != null && enemy.getData() != null && enemy.getData().boss, eventData != null);
         List<PaperCard> modifierLosses = winner || eventData != null ? Collections.emptyList() : loseModifierCards();
         if (!winner && eventData == null)
             Current.player().loseModifierMaxLife();

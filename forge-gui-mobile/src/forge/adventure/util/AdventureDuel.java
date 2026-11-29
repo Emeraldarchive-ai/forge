@@ -44,9 +44,9 @@ import java.util.zip.InflaterInputStream;
  */
 public final class AdventureDuel {
     /** Coins for winning a duel match. */
-    public static final int WIN_COINS = 500;
+    public static final int WIN_COINS = 150;
     /** Coins for losing (or drawing) a duel match. */
-    public static final int LOSE_COINS = 100;
+    public static final int LOSE_COINS = 25;
     /** Every deck sent to the lobby is labelled with this, so the host can check both players use Adventure decks. */
     public static final String DECK_PREFIX = "Adventure: ";
 

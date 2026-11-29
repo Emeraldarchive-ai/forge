@@ -141,6 +141,7 @@ public final class EmeraldEmoteMatch {
 
     private static void send(final EmeraldEmotes.Emote emote) {
         lastSent = EmeraldEmotes.time();
+        forge.adventure.util.EmeraldDaily.onEmoteSent(); //daily quest
         final String soundId = EmeraldEmotes.soundFor(emote.id);
         show(true, emote, soundId);
         try {

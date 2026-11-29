@@ -1,9 +1,13 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.7
+- Daily quests: three new quests every day (win fights, win in a zone, beat a boss, win in caves, open packs, send emotes, shop for emotes). Claim gold or a free emote or sound on the Daily page.
+- Daily login chest: the first time you enter the world each day, tap the treasure chest. A 7-day streak climbs from 50 gold to a free booster pack on day 7.
+- Collection book: every set you own cards from, how complete it is, and your rare and mythic pulls. Open a set to see which cards you have and which you're missing.
+- Online duels now pay 150 coins for a win and 25 for a loss.
 - Booster packs: opening a pack from your inventory now plays a full animation. The pack floats and sparks, bursts open in golden light, the cards are dealt face down, and rares and mythics glow until you tap them.
 - Victory and defeat screens: a big animated VICTORY, DEFEAT or DRAW banner when a game ends. Winning also sends your first pinned emote.
 - Duel rivalry board: the duel lobby shows your record against your friend, who's in the lead and any win streak.
-- Ante duels: the host can set a gold ante. The winner takes the loser's gold on top of the usual coins.
+- Ante duels: the host can set a gold ante. The winner takes the loser's gold on top of the usual coins. No ante unless the host picks one.
 - Duel deck picker: a Deck button at the top of the duel lobby to choose which Adventure deck to play.
 - Pinned emotes: pin up to 4 emotes in the shop (My Emotes) for a one-tap bar above your picture in matches.
 - Emote cooldown: a short wait between your emotes so nobody spams sounds.
