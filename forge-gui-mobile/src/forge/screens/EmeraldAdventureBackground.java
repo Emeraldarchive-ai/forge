@@ -61,6 +61,7 @@ public final class EmeraldAdventureBackground {
     private static float playing, sinceReady;
     private static boolean wasReady;
     private static int failures;
+    private static File override; //one video shown on its own, looping (the emote shop's)
 
     private EmeraldAdventureBackground() { }
 
@@ -77,6 +78,16 @@ public final class EmeraldAdventureBackground {
         active = false;
         disposePlayer();
         showSceneBackground(true);
+    }
+
+    /**
+     * Shows one video, looping, instead of the random ones (null goes back to them). The emote shop uses this.
+     */
+    public static void setOverride(final String path) {
+        final File f = path == null ? null : new File(path);
+        override = f != null && f.isFile() ? f : null;
+        failures = 0;
+        disposePlayer(); //the chosen video starts on the next frame
     }
 
     /** The app was paused: the GL context may be lost, so free the player; render() starts a new one on return. */
@@ -124,7 +135,7 @@ public final class EmeraldAdventureBackground {
         showSceneBackground(false);
 
         float alpha = Math.min(1f, sinceReady / FADE_SECONDS);
-        if (videoCount() > 1) {
+        if (override == null && videoCount() > 1) {
             if (playing >= SWITCH_SECONDS) {
                 disposePlayer(); //the next one starts on the next frame
                 return true;
@@ -156,12 +167,15 @@ public final class EmeraldAdventureBackground {
                 }
             }
         }
-        if (videos.isEmpty()) {
+        File next = override;
+        if (next == null && videos.isEmpty()) {
             unsupported = true;
             return false;
         }
-        File next = videos.get(random.nextInt(videos.size()));
-        if (videos.size() > 1) {
+        if (next == null) {
+            next = videos.get(random.nextInt(videos.size()));
+        }
+        if (override == null && videos.size() > 1) {
             while (next.equals(current)) {
                 next = videos.get(random.nextInt(videos.size()));
             }

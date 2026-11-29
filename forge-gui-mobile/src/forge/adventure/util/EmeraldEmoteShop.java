@@ -53,11 +53,11 @@ public final class EmeraldEmoteShop {
 
         root.setFillParent(true);
         root.setTouchable(Touchable.enabled); //nothing behind the shop gets touches
-        root.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.02f, 0.03f, 0.78f)));
+        root.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.02f, 0.03f, 0.18f)));
         root.addListener(new ClickListener()); //swallow taps on the backdrop
 
         final Table panel = new Table();
-        panel.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.10f, 0.09f, 0.82f)));
+        panel.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.58f)));
         panel.pad(portrait ? 6 : 5);
 
         final Table top = new Table();
@@ -101,6 +101,8 @@ public final class EmeraldEmoteShop {
         open = new EmeraldEmoteShop(host, stage);
         stage.addActor(open.root);
         startMusic();
+        forge.screens.EmeraldAdventureBackground.setOverride(forge.localinstance.properties.ForgeConstants.ADVENTURE_COMMON_DIR
+                + "emerald_shop_background.mp4"); //the arcade behind the shop
         open.show(Tab.EMOTES);
         stage.setScrollFocus(open.scroll);
     }
@@ -114,6 +116,7 @@ public final class EmeraldEmoteShop {
         open.root.remove();
         open = null;
         stopMusic();
+        forge.screens.EmeraldAdventureBackground.setOverride(null); //back to the menu's moving backgrounds
         return true;
     }
 

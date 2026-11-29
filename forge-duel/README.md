@@ -97,6 +97,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Shop music: `adventure/common/music/emerald_shop/` (Chillax, Duib, Pause 1-3), playlist `MusicPlaylist.SHOP`.
   Opening the shop shelves the menu's music, closing it resumes that track. SoundSystem keeps one shelf,
   so from the pause menu the world track restarts fresh when the game resumes.
+- Shop background: `adventure/common/emerald_shop_background.mp4` (the arcade, 960x540, no audio) loops behind
+  the shop via `EmeraldAdventureBackground.setOverride`; closing the shop goes back to the random menu videos.
 
 ## Rules for changing the mod
 
