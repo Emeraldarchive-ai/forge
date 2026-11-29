@@ -111,6 +111,10 @@ public final class EmeraldWhatsNew {
         open = root;
     }
 
+    public static boolean isOpen() {
+        return open != null;
+    }
+
     /** Closes the page. @return whether it was open */
     public static boolean close() {
         if (open == null) {

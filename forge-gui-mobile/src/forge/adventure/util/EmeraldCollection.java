@@ -64,6 +64,10 @@ public final class EmeraldCollection {
         }
     }
 
+    public static boolean isOpen() {
+        return page != null;
+    }
+
     public static boolean close() {
         if (page == null) {
             return false;

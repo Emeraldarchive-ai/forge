@@ -454,12 +454,16 @@ public final class EmeraldDaily {
             batch.draw(box(), bx, by, size / 2f, 0, size, size * 0.62f, 1f, 1f, wobble, 0, 0, box().getWidth(), box().getHeight(), false, false);
             final float lidH = size * 0.36f;
             final float lidLift = open ? Math.min(1f, since / 0.3f) : 0f;
-            batch.draw(lid(), bx + lidLift * size * 0.15f, by + size * 0.58f + lidLift * size * 0.35f, 0, 0, size, lidH, 1f, 1f,
-                    wobble + lidLift * 28f, 0, 0, lid().getWidth(), lid().getHeight(), false, false);
+            //the lid swings back on its hinge (the back edge) instead of flying up into the title
+            batch.draw(lid(), bx, by + size * 0.58f + lidLift * size * 0.08f, size / 2f, 0, size, lidH, 1f, 1f - 0.45f * lidLift,
+                    wobble, 0, 0, lid().getWidth(), lid().getHeight(), false, false);
 
-            title.setPosition(cx - title.getWidth() / 2f, by + size * 1.15f);
-            prize.setPosition(cx - prize.getWidth() / 2f, by - prize.getHeight() - 6f);
-            hint.setPosition(cx - hint.getWidth() / 2f, Math.max(6f, by - prize.getHeight() - hint.getHeight() - 14f));
+            for (final TextraLabel l : new TextraLabel[] {title, prize, hint}) {
+                l.setSize(l.getPrefWidth(), l.getPrefHeight()); //text may have changed: size the label to it
+            }
+            title.setPosition(cx - title.getWidth() / 2f, by + size * 1.05f);
+            prize.setPosition(cx - prize.getWidth() / 2f, by - prize.getHeight() - 8f);
+            hint.setPosition(cx - hint.getWidth() / 2f, Math.max(4f, prize.getY() - hint.getHeight() - 6f));
             super.draw(batch, parentAlpha);
         }
 
@@ -634,6 +638,10 @@ public final class EmeraldDaily {
         page.add(panel).width(panelW).height(panelH);
         EmeraldGlass.apply(page);
         stage.setScrollFocus(scroll);
+    }
+
+    public static boolean isPageOpen() {
+        return page != null;
     }
 
     public static boolean closePage() {

@@ -200,7 +200,8 @@ public final class EmeraldEmoteShop {
 
     private void buildEmotes() {
         final int cols = portrait ? 3 : 6;
-        final float tileW = (panelW - 24) / cols;
+        //each tile is padded 2 on both sides; the scroll area is panelW - 10 wide, minus room for its scroll bar
+        final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
         final float size = tileW * 0.72f;
         int i = 0;
         for (final EmeraldEmotes.Emote e : EmeraldEmotes.allEmotes()) {

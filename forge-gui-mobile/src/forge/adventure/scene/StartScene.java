@@ -139,6 +139,7 @@ public class StartScene extends UIScene {
     }
 
     private com.badlogic.gdx.scenes.scene2d.ui.Table extrasMenu;
+    private boolean menuShown = true;
 
     /** Emerald's Forge: the Extras list (What's New, Daily, Collection), over the menu. */
     private boolean showExtras() {
@@ -483,6 +484,19 @@ public class StartScene extends UIScene {
 
     @Override
     public void render() {
+        //Emerald's Forge: the menu's buttons hide while one of the mod's pages is open over it, so they don't
+        //show through (the first element, the menu's picture, stays)
+        boolean pageOpen = extrasMenu != null || forge.adventure.util.EmeraldEmoteShop.isOpen()
+                || forge.adventure.util.EmeraldWhatsNew.isOpen() || forge.adventure.util.EmeraldDaily.isPageOpen()
+                || forge.adventure.util.EmeraldCollection.isOpen();
+        if (pageOpen == menuShown) {
+            menuShown = !pageOpen;
+            for (int i = 1; i < ui.getChildren().size; i++) {
+                ui.getChildren().get(i).getColor().a = pageOpen ? 0f : 1f;
+                ui.getChildren().get(i).setTouchable(pageOpen ? com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+                        : com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
+            }
+        }
         //Emerald's Forge: draw the moving background behind the menu, then the menu itself
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
