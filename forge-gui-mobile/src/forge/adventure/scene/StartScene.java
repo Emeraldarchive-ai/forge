@@ -1,5 +1,7 @@
 package forge.adventure.scene;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
@@ -368,6 +370,24 @@ public class StartScene extends UIScene {
     }
 
     @Override
+    public boolean leave() {
+        forge.screens.EmeraldAdventureBackground.stop();
+        return super.leave();
+    }
+
+    @Override
+    public void render() {
+        //Emerald's Forge: draw the moving background behind the menu, then the menu itself
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        if (forge.screens.EmeraldAdventureBackground.render()) {
+            stage.draw();
+            return;
+        }
+        super.render();
+    }
+
+    @Override
     public void enter() {
         // a new game or load starts from the overworld, so a dungeon's lift ends here
         Config.instance().setPlaceIgnoresExcludedSets(false);
@@ -396,6 +416,9 @@ public class StartScene extends UIScene {
         }
 
         super.enter();
+        //Emerald's Forge: a moving background replaces the menu's picture (its first element) while a video plays
+        com.badlogic.gdx.scenes.scene2d.Actor background = ui.getChildren().size > 0 ? ui.getChildren().first() : null;
+        forge.screens.EmeraldAdventureBackground.start(background instanceof com.badlogic.gdx.scenes.scene2d.ui.Image ? background : null);
         if (Config.instance().takeExcludedSetsNotice())
             showDialog(createGenericDialog(Forge.getLocalizer().getMessage("lblExcludedSets"),
                     Forge.getLocalizer().getMessage("lblPlaneIgnoresExcludedSets"), Forge.getLocalizer().getMessage("lblOK"),

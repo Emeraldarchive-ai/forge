@@ -1095,6 +1095,7 @@ public class Forge implements ApplicationListener {
 
     @Override
     public void pause() {
+        forge.screens.EmeraldAdventureBackground.onPause(); //Emerald's Forge: free the video player while away
         lifecycleClosing = true;
         setWindowFocus(false);
         if (MatchController.getHostedMatch() != null) {

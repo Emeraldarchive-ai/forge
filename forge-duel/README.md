@@ -44,6 +44,18 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `MusicPlaylist.getSubDir()` returns that folder for `MENUS` while Adventure is open; Classic keeps
   `res/music/menus`. Forge's adventure menu tracks were removed.
 
+## Adventure menu moving backgrounds
+
+- 81 muted looping videos in `forge-gui/res/adventure/common/emerald_backgrounds/` (304x540 H.264, audio
+  stripped). `EmeraldAdventureBackground` plays a random one behind the Adventure start menu, filling the
+  screen, and dips through black to another every 30 s; the menu's own picture (its first UI element)
+  is hidden while a video shows and comes back if videos can't play.
+- Decoding is Android's MediaPlayer into a SurfaceTexture / GL_TEXTURE_EXTERNAL_OES texture
+  (`forge-gui-android/src/forge/app/AndroidVideoPlayer.java`, via `IDeviceAdapter.createVideoPlayer()`,
+  default null elsewhere), drawn by a samplerExternalOES shader. Hooks: `StartScene.enter/leave/render`,
+  `Forge.pause` (frees the player; GL context may be lost).
+- Left out on purpose: ukinami-yuzuha-bikini.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files

@@ -34,6 +34,11 @@ public interface IDeviceAdapter {
     void requestFileAcces();
 
     /** Confine the mouse cursor to the window (desktop LibGDX only). Default no-op. */
+    /** Emerald's Forge: a platform video player for moving backgrounds, or null where there is none. */
+    default IVideoPlayer createVideoPlayer() {
+        return null;
+    }
+
     default void setMouseConfined(boolean confined) {
     }
 

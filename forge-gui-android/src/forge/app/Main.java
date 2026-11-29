@@ -794,6 +794,11 @@ public class Main extends AndroidApplication {
         }
 
         @Override
+        public forge.interfaces.IVideoPlayer createVideoPlayer() {
+            return new AndroidVideoPlayer(); //Emerald's Forge moving backgrounds
+        }
+
+        @Override
         public boolean openFile(String filename) {
             try {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
