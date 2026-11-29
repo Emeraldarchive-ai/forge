@@ -73,6 +73,9 @@ public class OnlineChatScreen extends FScreen implements IOnlineChatInterface {
 
     @Override
     public void addMessage(ChatMessage message) {
+        if (forge.screens.match.EmeraldEmoteMatch.handleIncoming(message)) {
+            return; //Emerald's Forge: an emote from the other player, shown over their picture instead
+        }
         lstLog.addMessage(message);
         Gdx.graphics.requestRendering();
         for (IOnlineChatInterface s : subscribers) {

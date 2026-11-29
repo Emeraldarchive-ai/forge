@@ -77,6 +77,24 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
   and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
 
+## Emote shop
+
+- Adventure menu (start and pause): the "Emotes" button shares the Load row while a game is loaded and opens
+  `EmeraldEmoteShop` (scene2d layer on StartScene's stage; Android back closes it). Tabs: Emotes, Sounds
+  (each `EmeraldEmotes.PRICE` = 1000 Adventure gold, asks first), My Emotes (pick a sound for each owned
+  emote, change or remove it any time).
+- Ownership and pairs are saved in the Adventure save (`emeraldEmotes`, `emeraldEmoteSounds`,
+  `emeraldEmotePairs`; hooks in `AdventurePlayer.save/load/clear`), so each character has its own.
+- In a match, tapping your own picture opens your emotes (`EmeraldEmoteMatch`, hook in `VAvatar.tap`);
+  while the game asks for a choice (targets etc.) the tap selects you as before. A joined online player
+  can't see the host's prompt, so their list has a "Target myself" button. The emote pops up beside your
+  picture (`MatchScreen.drawOverlay`) with its paired sound. The AI never emotes.
+- Online duels: an emote travels as a tagged chat message (`\u00a7emerald-emote|nonce|emote|sound`);
+  `OnlineChatScreen.addMessage` shows it over the opponent's picture and keeps it out of the chat.
+- Art and sounds: card pack `res/emerald_emotes/` (`emotes/<id>.png` sprite sheets, `sounds/<id>.mp3`,
+  `catalog.txt`). Rebuild with `forge-duel/tools/emotes.py` (GIFs/animated PNGs become sprite sheets of up
+  to 40 frames at 160 px; sounds 128 kbps). Removing an emote from the catalog hides it even if owned.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files

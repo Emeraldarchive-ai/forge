@@ -129,6 +129,9 @@ public class VAvatar extends FDisplayObject {
 
     @Override
     public boolean tap(float x, float y, int count) {
+        if (forge.screens.match.EmeraldEmoteMatch.onAvatarTap(player)) {
+            return true; //Emerald's Forge: your own picture opens your emotes
+        }
         //must invoke in game thread in case a dialog needs to be shown
         ThreadUtil.invokeInGameThread(() -> MatchController.instance.getGameController().selectPlayer(player, null));
         return true;

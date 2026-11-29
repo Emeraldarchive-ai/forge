@@ -405,6 +405,7 @@ public class MatchScreen extends FScreen {
 
     @Override
     public void onClose(Consumer<Boolean> canCloseCallback) {
+        EmeraldEmoteMatch.reset(); //Emerald's Forge: stop emote sounds when leaving the match
         MatchController.writeMatchPreferences();
         SoundSystem.instance.setBackgroundMusic(MusicPlaylist.MENUS);
         if (chat != null) {
@@ -750,6 +751,7 @@ public class MatchScreen extends FScreen {
 
         drawArcs(g);
         CardFlightOverlay.draw(g, bottomPlayerPanel.getPlayer(), getHeight());
+        EmeraldEmoteMatch.draw(g, this); //Emerald's Forge: emotes over the players' pictures
         drawCardPreview(g);
     }
 

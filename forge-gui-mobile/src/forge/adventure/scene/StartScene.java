@@ -41,7 +41,8 @@ import java.util.regex.Pattern;
 public class StartScene extends UIScene {
     private static StartScene object;
     Dialog exitDialog, backupDialog, zipDialog, unzipDialog;
-    TextraButton saveButton, resumeButton, continueButton, duelButton;
+    TextraButton saveButton, resumeButton, continueButton, duelButton, loadButton, emotesButton;
+    private float loadFullWidth;
     TypingLabel version = Controls.newTypingLabel("{GRADIENT}[%80]v." + Forge.getDeviceAdapter().getVersionString() + "{ENDGRADIENT}");
 
 
@@ -73,6 +74,15 @@ public class StartScene extends UIScene {
         saveButton.setWidth(halfWidth);
         duelButton.setVisible(false);
         ui.addActor(duelButton);
+
+        //Emerald's Forge: the emote shop shares the Load button's row while a game is loaded
+        loadButton = ui.findActor("Load");
+        loadFullWidth = loadButton.getWidth();
+        emotesButton = Controls.newTextButton("Emotes", this::emoteShop);
+        float loadHalf = (loadFullWidth - 4) / 2f;
+        emotesButton.setBounds(loadButton.getX() + loadHalf + 4, loadButton.getY(), loadHalf, loadButton.getHeight());
+        emotesButton.setVisible(false);
+        ui.addActor(emotesButton);
         version.setHeight(5);
         version.skipToTheEnd();
         ui.addActor(version);
@@ -113,6 +123,20 @@ public class StartScene extends UIScene {
             SoundSystem.instance.stopBackgroundMusic();
         }
         return true;
+    }
+
+    /** Emerald's Forge: opens the emote shop. */
+    public boolean emoteShop() {
+        forge.adventure.util.EmeraldEmoteShop.show(this, stage);
+        return true;
+    }
+
+    @Override
+    public boolean back() {
+        if (forge.adventure.util.EmeraldEmoteShop.close()) {
+            return true;
+        }
+        return super.back();
     }
 
     public boolean Load() {
@@ -374,6 +398,7 @@ public class StartScene extends UIScene {
     @Override
     public boolean leave() {
         forge.screens.EmeraldAdventureBackground.stop();
+        forge.adventure.util.EmeraldEmoteShop.close();
         return super.leave();
     }
 
@@ -405,6 +430,9 @@ public class StartScene extends UIScene {
         saveButton.setDisabled(TileMapScene.instance().currentMap().isInMap());
         duelButton.setVisible(hasSaveButton);
         duelButton.setDisabled(TileMapScene.instance().currentMap().isInMap());
+        boolean showEmotes = WorldSave.getCurrentSave().getWorld().getData() != null && forge.adventure.util.Current.player() != null;
+        emotesButton.setVisible(showEmotes);
+        loadButton.setWidth(showEmotes ? (loadFullWidth - 4) / 2f : loadFullWidth);
         updateResumeContinue();
 
         FSkinTexture.invalidateAdventureTextures();

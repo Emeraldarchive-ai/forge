@@ -1,0 +1,70 @@
+# Emerald's Forge emote catalog (made by forge-duel/tools/emotes.py)
+# emote|id|name|frames|cols|frameMs|frameW|frameH
+# sound|id|name
+emote|8008|8008|18|16|100|128|128
+emote|belle_delphine|Belle Delphine|15|12|63|160|160
+emote|bird_dance|Bird Dance|15|12|67|160|160
+emote|black_prisoner|Black Prisoner|40|12|31|160|160
+emote|caught_in_4k|Caught In 4k|27|12|50|160|160
+emote|club_dance|Club Dance|40|12|92|160|160
+emote|dr_ratio_skill_issue|Dr Ratio Skill Issue|22|12|100|160|160
+emote|drooling_cat_9|Drooling Cat 9|1|1|0|160|160
+emote|forehead_kiss|Forehead Kiss|40|12|105|160|160
+emote|freaky_cat|Freaky Cat|4|4|38|160|160
+emote|haha_cry|Haha Cry|40|20|102|100|100
+emote|icekingt_werk|Icekingt Werk|8|8|20|160|160
+emote|lol|Lol|35|16|63|128|128
+emote|money|Money|30|30|70|64|85
+emote|muga|Muga|40|38|120|53|28
+emote|node_headpat|Node Headpat|8|8|80|160|160
+emote|shhh|Shhh|1|1|0|160|140
+emote|speedthisguy|Speedthisguy|1|1|0|160|160
+emote|the_rock|The Rock|13|12|100|160|160
+emote|ts_bussing|Ts Bussing|40|20|84|100|100
+emote|vegeta|Vegeta|3|3|100|160|160
+emote|walter|Walter|29|19|50|105|105
+emote|wildin|Wildin|25|12|20|160|160
+emote|wtf|Wtf|1|1|0|149|150
+emote|yoink|Yoink|40|18|144|112|112
+sound|007|007
+sound|1738_epic|1738 Epic
+sound|475372_thousand_yard_stare|Thousand Yard Stare
+sound|anime_moan_watery|Anime Moan Watery
+sound|anime_moan|Anime Moan
+sound|bass_boost_this_button|Bass Boost This Button
+sound|bruh_classic|Bruh Classic
+sound|bruh_effect_3|Bruh Effect 3
+sound|bruh_moment|Bruh Moment
+sound|bruno_mars_rizz|Bruno Mars Rizz
+sound|chica_rizz|Chica Rizz
+sound|cr_king_heheha|CR King Heheha
+sound|damn_what_is_that_bruh|Damn What Is That Bruh
+sound|dehehe|Dehehe
+sound|emotional_damage|Emotional Damage
+sound|five_nights_at_diddy_s|Five Nights At Diddy S
+sound|fnaf|Fnaf
+sound|get_those_lights_off|Get Those Lights Off
+sound|he_fucked_up|He Fucked Up
+sound|hehe_boy|Hehe Boy
+sound|hit_me_with_you_fat|Hit Me With You Fat
+sound|japan_guy|Japan Guy
+sound|jerkin_off|Jerkin Off
+sound|king_of_rizz|King Of Rizz
+sound|last_rizzmas_i_gave_u_my_gyatt|Last Rizzmas I Gave U My Gyatt
+sound|lemonade_rizz|Lemonade Rizz
+sound|lightskin_rizz_slowed|Lightskin Rizz Slowed
+sound|long_bruhh|Long Bruhh
+sound|loud_jumpscare|Loud Jumpscare
+sound|moan_classic|Moan Classic
+sound|oh_yeaaaaah|Oh Yeaaaaah
+sound|oh_my_gawd_bruh|Oh My Gawd Bruh
+sound|rizz_classic|Rizz Classic
+sound|rizz_song|Rizz Song
+sound|rizz_fart|Rizz Fart
+sound|rizz_sound_effect_bass_boosted|Rizz Sound Effect Bass Boosted
+sound|short_moan|Short Moan
+sound|spongbob_disapoint|Spongbob Disapoint
+sound|sticking_out_ur_gyat_for_the_rizzler|Sticking Out Ur Gyat For The Rizzler
+sound|sticking_out_your_gyatt_for_the_rizzler_pen|Sticking Out Your Gyatt For The Rizzler Pen
+sound|trump_come|Trump Come
+sound|ugandan_knuckles_my_brudah|Ugandan Knuckles My Brudah
