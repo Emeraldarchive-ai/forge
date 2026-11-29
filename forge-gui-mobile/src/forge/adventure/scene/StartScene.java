@@ -84,25 +84,18 @@ public class StartScene extends UIScene {
         emotesButton.setVisible(false);
         ui.addActor(emotesButton);
 
-        //Emerald's Forge: What's New, in the top-right corner of the menu
-        TextraButton whatsNew = Controls.newTextButton("What's New?", this::whatsNew);
-        boolean portrait = ui.getHeight() > ui.getWidth();
-        float wnW = portrait ? 110 : 84, wnH = portrait ? 30 : 22;
-        whatsNew.setBounds(ui.getWidth() - wnW - 6, ui.getHeight() - wnH - 6, wnW, wnH);
-        ui.addActor(whatsNew);
-        //Emerald's Forge: Daily (quests and login reward) and the Collection book, under What's New
-        TextraButton daily = Controls.newTextButton("Daily", () -> {
-            closeEmeraldPages();
-            forge.adventure.util.EmeraldDaily.showPage(this, stage);
-        });
-        daily.setBounds(whatsNew.getX(), whatsNew.getY() - wnH - 4, wnW, wnH);
-        ui.addActor(daily);
-        TextraButton collection = Controls.newTextButton("Collection", () -> {
-            closeEmeraldPages();
-            forge.adventure.util.EmeraldCollection.show(this, stage);
-        });
-        collection.setBounds(whatsNew.getX(), daily.getY() - wnH - 4, wnW, wnH);
-        ui.addActor(collection);
+        //Emerald's Forge: one Extras button opens What's New, Daily and Collection. Landscape has room in the
+        //top-right corner; in portrait the buttons span the whole width, so it shares the Classic button's row.
+        TextraButton extras = Controls.newTextButton("Extras", this::showExtras);
+        if (ui.getHeight() > ui.getWidth()) {
+            com.badlogic.gdx.scenes.scene2d.Actor classic = ui.findActor("Switch");
+            float half = (classic.getWidth() - 4) / 2f;
+            classic.setWidth(half);
+            extras.setBounds(classic.getX() + half + 4, classic.getY(), half, classic.getHeight());
+        } else {
+            extras.setBounds(ui.getWidth() - 90, ui.getHeight() - 28, 84, 22);
+        }
+        ui.addActor(extras);
         version.setHeight(5);
         version.skipToTheEnd();
         ui.addActor(version);
@@ -145,9 +138,58 @@ public class StartScene extends UIScene {
         return true;
     }
 
+    private com.badlogic.gdx.scenes.scene2d.ui.Table extrasMenu;
+
+    /** Emerald's Forge: the Extras list (What's New, Daily, Collection), over the menu. */
+    private boolean showExtras() {
+        closeEmeraldPages();
+        com.badlogic.gdx.scenes.scene2d.ui.Table root = new com.badlogic.gdx.scenes.scene2d.ui.Table();
+        root.setFillParent(true);
+        root.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
+        root.setBackground(Controls.getSkin().newDrawable("white-pixel", new com.badlogic.gdx.graphics.Color(0f, 0.02f, 0.03f, 0.55f)));
+        root.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
+            @Override
+            public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent event, float x, float y) {
+                if (event.getTarget() == root) {
+                    closeEmeraldPages(); //tap outside the list
+                }
+            }
+        });
+        com.badlogic.gdx.scenes.scene2d.ui.Table list = new com.badlogic.gdx.scenes.scene2d.ui.Table();
+        list.setBackground(Controls.getSkin().newDrawable("white-pixel", new com.badlogic.gdx.graphics.Color(0.02f, 0.08f, 0.09f, 0.85f)));
+        list.pad(8);
+        boolean portrait = stage.getHeight() > stage.getWidth();
+        float w = portrait ? 200 : 160, h = portrait ? 40 : 26;
+        list.add(Controls.newTextraLabel("[%120][#7CFFCB]Extras")).padBottom(6).row();
+        list.add(Controls.newTextButton("What's New?", () -> {
+            closeEmeraldPages();
+            forge.adventure.util.EmeraldWhatsNew.show(stage);
+        })).width(w).height(h).pad(3).row();
+        list.add(Controls.newTextButton("Daily", () -> {
+            closeEmeraldPages();
+            forge.adventure.util.EmeraldDaily.showPage(this, stage);
+        })).width(w).height(h).pad(3).row();
+        list.add(Controls.newTextButton("Collection", () -> {
+            closeEmeraldPages();
+            forge.adventure.util.EmeraldCollection.show(this, stage);
+        })).width(w).height(h).pad(3).row();
+        list.add(Controls.newTextButton("Close", this::closeEmeraldPages)).width(w).height(h).pad(3).padTop(8).row();
+        root.add(list);
+        forge.adventure.util.EmeraldGlass.apply(root);
+        stage.addActor(root);
+        extrasMenu = root;
+        return true;
+    }
+
     /** Emerald's Forge: closes any of the mod's pages that are open over the menu. */
     private boolean closeEmeraldPages() {
-        boolean any = forge.adventure.util.EmeraldEmoteShop.close();
+        boolean any = false;
+        if (extrasMenu != null) {
+            extrasMenu.remove();
+            extrasMenu = null;
+            any = true;
+        }
+        any |= forge.adventure.util.EmeraldEmoteShop.close();
         any |= forge.adventure.util.EmeraldWhatsNew.close();
         any |= forge.adventure.util.EmeraldDaily.closePage();
         any |= forge.adventure.util.EmeraldCollection.close();
