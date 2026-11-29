@@ -12,7 +12,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `forge-duel/UPSTREAM_BASE`, plus our Duel changes on top.
 - **Official Forge never updates Emerald's Forge by itself.** Only our own changes go out. We move to a
   newer Forge only when the owner asks for it.
-- `.github/workflows/build-duel-apk.yml` runs on every push to `adventure-duel` (and by hand from
+- `.github/workflows/build-emeralds-forge.yml` runs on every push to `adventure-duel` (and by hand from
   the Actions tab). It builds the branch as-is and publishes to the `duel-latest` release:
   `emeralds-forge.apk` (also as `forge-duel.apk` for pre-rename installs), a matching card pack `assets.zip`, `build.txt` and `source.txt`.
 - The app recognises itself as Emerald's Forge by its `assets/emerald/` files (`DuelUpdate.isDuelBuild`):
