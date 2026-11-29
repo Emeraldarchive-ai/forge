@@ -109,3 +109,23 @@ sound|rdr2_low_honour_sound|RDR2 Low Honour Sound
 sound|scorpion_get_over_here|Scorpion Get Over Here
 sound|sonic_rings_drop|Sonic Rings Drop
 sound|uhm_excuse_me_what_the_actual_fu|Uhm Excuse Me What The Actual Fu
+sound|ambatukum_3000|Ambatukum 3000
+sound|bad_to_the_bone_meme|Bad To The Bone Meme
+sound|bone_crack_meme|Bone Crack Meme
+sound|duktur_nerde|Duktur Nerde
+sound|fading_scream|Fading Scream
+sound|fart_meme_sound|Fart Meme Sound
+sound|fnaf_2_ambience|FNAF 2 Ambience
+sound|horror_meme_music|Horror Meme Music
+sound|keyboard_meme|Keyboard Meme
+sound|laughing_dog_meme|Laughing Dog Meme
+sound|lego_die|Lego Die
+sound|no_meme|No Meme
+sound|punch|Punch
+sound|slap|Slap
+sound|snapchat_message|Snapchat Message
+sound|snore_mimimi|Snore Mimimi
+sound|social_credit_siren_999|Social Credit Siren 999
+sound|squidward_walk_effect|Squidward Walk Effect
+sound|what_bottom_text|What Bottom Text
+sound|x_files_theme_song|X Files Theme Song
