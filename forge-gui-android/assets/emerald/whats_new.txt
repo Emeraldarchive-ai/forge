@@ -7,6 +7,7 @@
 - The daily chest's lid and reward text no longer overlap.
 - The daily chest now waits until the opening story text of a new game is closed.
 - In pack opening, the Reveal All button no longer covers your shard count.
+- Fixed: the bar of pinned emotes above your picture never showed up in matches.
 ## V.7
 - Titles and frames: show off a title on your picture and a frame around it in matches, and your friend sees them in duels. Buy them in the Shop, or earn the gold-starred ones by playing (beat bosses, open packs, win duels, conquer each zone and more). Earned ones can never be bought.
 - The Emote Shop is now just the Shop, with new Titles and Frames tabs.

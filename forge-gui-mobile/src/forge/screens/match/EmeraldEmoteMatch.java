@@ -299,8 +299,14 @@ public final class EmeraldEmoteMatch {
             return panel != null && panel.getAvatar() != null && mc.isLocalPlayer(panel.getPlayer());
         }
 
+        /** Called every frame even while the bar has no size (Graphics skips drawing zero-size objects,
+         *  so sizing it inside draw() alone would never get it started). */
         @Override
-        public void draw(final Graphics g) {
+        public void drawOnContainer(final Graphics g) {
+            place();
+        }
+
+        private void place() {
             favs = active() ? EmeraldEmotes.favorites() : java.util.Collections.<EmeraldEmotes.Emote>emptyList();
             if (favs.isEmpty()) {
                 if (getWidth() > 0) {
@@ -316,8 +322,17 @@ public final class EmeraldEmoteMatch {
             final float x = Math.max(0, Math.min(a.x, screen.getWidth() - w));
             final float y = Math.max(0, a.y - h - pad);
             if (getLeft() != x || getTop() != y || getWidth() != w || getHeight() != h) {
-                setBounds(x, y, w, h); //takes effect for touches on the next frame
+                setBounds(x, y, w, h); //takes effect on the next frame
             }
+        }
+
+        @Override
+        public void draw(final Graphics g) {
+            if (favs.isEmpty()) {
+                return;
+            }
+            final float pad = Utils.scale(3);
+            final float w = getWidth(), h = getHeight();
             final float cd = cooldownLeft();
             g.fillRoundRect(new Color(0.02f, 0.09f, 0.08f, 0.55f), 0, 0, w, h, Utils.scale(6));
             for (int i = 0; i < favs.size(); i++) {
