@@ -32,6 +32,11 @@ public enum MusicPlaylist {
     }
 
     public String getSubDir() {
+        //Emerald's Forge: Adventure's menu music is its own (adventure/common/music/emerald_adventure_menu);
+        //Classic mode keeps res/music/menus
+        if (this == MENUS && forge.gui.GuiBase.getAdventureDirectory() != null) {
+            return "emerald_adventure_menu/";
+        }
         return this.subDir;
     }
 

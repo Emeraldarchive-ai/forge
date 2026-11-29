@@ -38,6 +38,11 @@ Android treat it as a different app and break updates), the `-duel` version suff
   points there instead of `town/`, so old town tracks left on a phone by an earlier card pack never play.
   Forge's original town tracks were removed.
 
+- Adventure's menu music (its start screen, after tapping Adventure) is Emerald's Forge's own:
+  `adventure/common/music/emerald_adventure_menu/` (Euphoria, Future Bass, Galaxy, Neon, Shells, True Colors).
+  `MusicPlaylist.getSubDir()` returns that folder for `MENUS` while Adventure is open; Classic keeps
+  `res/music/menus`. Forge's adventure menu tracks were removed.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files
