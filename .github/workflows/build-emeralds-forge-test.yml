@@ -1,0 +1,133 @@
+name: Emerald's Forge TEST build (private)
+
+# Builds the personal "Emerald's Forge" Android app (Adventure Duel mode) exactly as it is on the
+# adventure-duel branch and publishes it to the "duel-latest" release, where the app checks
+# for updates (app + card pack).
+#
+# - Only our own changes are published. Official Forge is NOT merged in automatically: the
+#   branch stays on the Forge version recorded in forge-duel/UPSTREAM_BASE until we choose to
+#   move it to a newer Forge (see forge-duel/README.md).
+# - Runs on every push to adventure-duel, and from the Actions tab (Run workflow).
+
+on:
+  push:
+    branches: [ emerald-test ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: duel-test
+      VERSION_TAG: duel-latest
+    steps:
+      - name: Check out Emerald's Forge
+        uses: actions/checkout@v7
+        with:
+          ref: emerald-test
+          fetch-depth: 1
+
+      - name: Record versions
+        id: merge
+        run: |
+          set -euo pipefail
+          MOD_SHA=$(git rev-parse HEAD)
+          UP_SHA=$(tr -d '[:space:]' < forge-duel/UPSTREAM_BASE)
+          echo "source=forge=$UP_SHA duel=$MOD_SHA" >> "$GITHUB_OUTPUT"
+          echo "up=${UP_SHA:0:9}" >> "$GITHUB_OUTPUT"
+          echo "mod=${MOD_SHA:0:9}" >> "$GITHUB_OUTPUT"
+
+      - name: Number this update (V.1, V.2, ...)
+        id: number
+        run: |
+          set -euo pipefail
+          LAST=0
+          if gh release download "$VERSION_TAG" -R "$GITHUB_REPOSITORY" -p emerald-version.txt -D "$RUNNER_TEMP/lastver" 2>/dev/null; then
+            LAST=$(tr -dc '0-9' < "$RUNNER_TEMP/lastver/emerald-version.txt")
+            LAST=${LAST:-0}
+          fi
+          NEXT=$((LAST + 1))
+          mkdir -p forge-gui-android/assets/emerald
+          echo "$NEXT" > forge-gui-android/assets/emerald/version.txt
+          echo "number=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "This update: V.$NEXT" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Set up Android tools
+        run: |
+          ${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_SDK_ROOT --install "build-tools;35.0.0" "platform-tools" "platforms;android-35"
+
+      - name: Install Android maven plugin
+        run: |
+          mkdir -p ~/.m2/repository/com/simpligility/maven/plugins/android-maven-plugin/4.6.2
+          cd ~/.m2/repository/com/simpligility/maven/plugins/android-maven-plugin/4.6.2
+          curl -fL -o android-maven-plugin-4.6.2.jar https://github.com/Card-Forge/android-maven-plugin/releases/download/4.6.2/android-maven-plugin-4.6.2.jar
+          curl -fL -o android-maven-plugin-4.6.2.pom https://github.com/Card-Forge/android-maven-plugin/releases/download/4.6.2/android-maven-plugin-4.6.2.pom
+          cd -
+          mvn -B install -Dmaven.test.skip=true
+
+      - name: Install virtual framebuffer (if not available)
+        run: command -v Xvfb >/dev/null 2>&1 || { sudo apt update && sudo apt install -y xvfb; }
+
+      - name: Build APK
+        run: |
+          export DISPLAY=":1"
+          Xvfb :1 -screen 0 800x600x8 &
+          mvn -U -B -P android-dev-build verify -e -T 1C -Dandroid.sdk.path=$ANDROID_SDK_ROOT -Dandroid.buildToolsVersion=35.0.0 -Dmaven.test.skip=true
+          ls -la forge-gui-android/target/*.apk
+
+      - name: Package APK and card pack
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/release"; STAGE="$RUNNER_TEMP/assets"
+          mkdir -p "$OUT" "$STAGE/res/cardsfolder"
+          # uber-apk-signer writes the installable copy as *-debugSigned.apk
+          APK=$(ls forge-gui-android/target/*debugSigned*.apk 2>/dev/null | head -1 || true)
+          [ -n "$APK" ] || APK=$(ls -S forge-gui-android/target/*.apk | head -1)
+          echo "Using $APK"
+          cp "$APK" "$OUT/emeralds-forge.apk"
+          # same file under the old name, for copies installed before the rename
+          cp "$APK" "$OUT/forge-duel.apk"
+          BUILD_TXT=forge-gui-android/target/classes/assets/build.txt
+          test -s "$BUILD_TXT"
+          # Card pack laid out like the official assets.zip: res/ with cards zipped inside
+          rsync -a --exclude '/cardsfolder' --exclude '*.xcf' forge-gui/res/ "$STAGE/res/"
+          cp "$BUILD_TXT" "$STAGE/res/build.txt"
+          (cd forge-gui/res/cardsfolder && zip -q -1 -r "$STAGE/res/cardsfolder/cardsfolder.zip" .)
+          cp forge-gui/LICENSE.txt "$STAGE/" 2>/dev/null || true
+          (cd "$STAGE" && zip -q -1 -r "$OUT/assets.zip" .)
+          cp "$BUILD_TXT" "$OUT/build.txt"
+          echo "${{ steps.merge.outputs.source }}" > "$OUT/source.txt"
+          echo "${{ steps.number.outputs.number }}" > "$OUT/emerald-version.txt"
+          ls -la "$OUT"
+
+      - name: Publish to the private duel-test release
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/release"
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target emerald-test --prerelease \
+              --title "Emerald's Forge TEST" --notes "Private test build. Not used by the in-app updater."
+          # APK and card pack first; build.txt last, because the app treats it as "update ready"
+          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/emeralds-forge.apk" "$OUT/forge-duel.apk" "$OUT/assets.zip"
+          gh release upload "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --clobber "$OUT/emerald-version.txt" "$OUT/build.txt" "$OUT/source.txt"
+          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Emerald's Forge TEST (V.${{ steps.number.outputs.number }} candidate)" --notes "Emerald's Forge V.${{ steps.number.outputs.number }}, built $(cat "$OUT/build.txt") UTC on official Forge ${{ steps.merge.outputs.up }} with Duel changes ${{ steps.merge.outputs.mod }}.
+
+          Install emeralds-forge.apk on your phone. After that, the app offers each new build by itself."
+          echo "Published Emerald's Forge V.${{ steps.number.outputs.number }} $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK as a build artifact too
+        uses: actions/upload-artifact@v7
+        with:
+          name: emeralds-forge-apk
+          path: ${{ runner.temp }}/release/emeralds-forge.apk
+          if-no-files-found: error

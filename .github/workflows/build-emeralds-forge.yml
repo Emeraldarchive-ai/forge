@@ -10,8 +10,6 @@ name: Build Emerald's Forge APK
 # - Runs on every push to adventure-duel, and from the Actions tab (Run workflow).
 
 on:
-  push:
-    branches: [ adventure-duel ]
   workflow_dispatch:
 
 jobs:
