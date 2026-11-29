@@ -15,6 +15,8 @@ import com.github.tommyettinger.textra.TypingLabel;
 import forge.Forge;
 import forge.adventure.scene.RewardScene;
 import forge.adventure.scene.UIScene;
+import forge.sound.MusicPlaylist;
+import forge.sound.SoundSystem;
 
 import java.util.List;
 
@@ -28,6 +30,7 @@ public final class EmeraldEmoteShop {
     private enum Tab { EMOTES, SOUNDS, MINE }
 
     private static EmeraldEmoteShop open;
+    private static MusicPlaylist musicBefore;
 
     private final UIScene host;
     private final Stage stage;
@@ -97,6 +100,7 @@ public final class EmeraldEmoteShop {
         }
         open = new EmeraldEmoteShop(host, stage);
         stage.addActor(open.root);
+        startMusic();
         open.show(Tab.EMOTES);
         stage.setScrollFocus(open.scroll);
     }
@@ -109,7 +113,36 @@ public final class EmeraldEmoteShop {
         EmeraldEmotes.stopSound("preview");
         open.root.remove();
         open = null;
+        stopMusic();
         return true;
+    }
+
+    /** Shop music (MusicPlaylist.SHOP), shelving what was playing. */
+    private static void startMusic() {
+        try {
+            musicBefore = SoundSystem.instance.getCurrentPlaylist();
+            if (musicBefore != MusicPlaylist.SHOP) {
+                SoundSystem.instance.setBackgroundMusic(MusicPlaylist.SHOP, true);
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Back to the menu's music: the shelved track carries on where it stopped. */
+    private static void stopMusic() {
+        try {
+            if (SoundSystem.instance.getCurrentPlaylist() == MusicPlaylist.SHOP) {
+                if (musicBefore != null && musicBefore != MusicPlaylist.SHOP) {
+                    SoundSystem.instance.setBackgroundMusic(musicBefore);
+                } else {
+                    SoundSystem.instance.stopBackgroundMusic();
+                }
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+        musicBefore = null;
     }
 
     public static boolean isOpen() {

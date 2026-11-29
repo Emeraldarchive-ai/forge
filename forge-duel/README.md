@@ -94,6 +94,9 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Art and sounds: card pack `res/emerald_emotes/` (`emotes/<id>.png` sprite sheets, `sounds/<id>.mp3`,
   `catalog.txt`). Rebuild with `forge-duel/tools/emotes.py` (GIFs/animated PNGs become sprite sheets of up
   to 40 frames at 160 px; sounds 128 kbps). Removing an emote from the catalog hides it even if owned.
+- Shop music: `adventure/common/music/emerald_shop/` (Chillax, Duib, Pause 1-3), playlist `MusicPlaylist.SHOP`.
+  Opening the shop shelves the menu's music, closing it resumes that track. SoundSystem keeps one shelf,
+  so from the pause menu the world track restarts fresh when the game resumes.
 
 ## Rules for changing the mod
 
