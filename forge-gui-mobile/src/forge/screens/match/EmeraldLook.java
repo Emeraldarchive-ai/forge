@@ -34,7 +34,7 @@ import java.util.Map;
  */
 public final class EmeraldLook {
     private static final String TAG = "§emerald-look|";
-    private static String theirFrame = "", theirTitle = "", theirColor = "";
+    private static String theirFrame = "", theirTitle = "", theirColor = "", theirAvatar = "";
     private static final Map<String, Texture> glows = new HashMap<>();
 
     private EmeraldLook() { }
@@ -66,6 +66,7 @@ public final class EmeraldLook {
         theirFrame = p.length > 0 ? p[0] : "";
         theirTitle = p.length > 1 ? p[1] : "";
         theirColor = p.length > 2 ? p[2] : "";
+        theirAvatar = p.length > 3 ? p[3] : ""; //an older version sends no avatar
         return true;
     }
 
@@ -74,23 +75,39 @@ public final class EmeraldLook {
             final VPlayerPanel bottom = screen.getBottomPlayerPanel();
             if (bottom != null && bottom.getAvatar() != null && MatchController.instance.isLocalPlayer(bottom.getPlayer())) {
                 final EmeraldCosmetics.Item f = EmeraldCosmetics.equippedFrame(), t = EmeraldCosmetics.equippedTitle();
-                drawLook(g, bottom.getAvatar().screenPos, f == null ? "" : f.color, t == null ? "" : t.name, t == null ? "" : t.color);
+                drawLook(g, bottom.getAvatar().screenPos, forge.adventure.util.EmeraldAvatars.equippedId(),
+                        f == null ? "" : f.color, t == null ? "" : t.name, t == null ? "" : t.color);
             }
             final VPlayerPanel top = screen.getTopPlayerPanel();
             if (top != null && top.getAvatar() != null && forge.gui.GuiBase.isNetPlay(MatchController.instance)
                     && !MatchController.instance.isLocalPlayer(top.getPlayer())) {
-                drawLook(g, top.getAvatar().screenPos, theirFrame, theirTitle, theirColor);
+                drawLook(g, top.getAvatar().screenPos, theirAvatar, theirFrame, theirTitle, theirColor);
             }
         } catch (final Exception e) {
             e.printStackTrace();
         }
     }
 
-    private static void drawLook(final Graphics g, final Rectangle a, final String frame, final String title, final String color) {
+    private static void drawLook(final Graphics g, final Rectangle a, final String avatarId, final String frame, final String title, final String color) {
         if (a == null || a.width <= 0) {
             return;
         }
         final float time = EmeraldEmotes.time();
+        //an animated avatar covers the normal picture
+        final forge.adventure.util.EmeraldAvatars.Avatar av = forge.adventure.util.EmeraldAvatars.get(avatarId);
+        final com.badlogic.gdx.graphics.g2d.TextureRegion pic = av == null ? null : av.frame(time);
+        if (pic != null) {
+            g.fillRect(Color.BLACK, a.x, a.y, a.width, a.height);
+            float w = a.width, h = a.height; //kept to its shape
+            final float ratio = pic.getRegionHeight() <= 0 ? 1f : (float) pic.getRegionWidth() / pic.getRegionHeight();
+            if (ratio > w / h) {
+                h = w / ratio;
+            } else {
+                w = h * ratio;
+            }
+            g.drawImage(pic, a.x + (a.width - w) / 2f, a.y + (a.height - h) / 2f, w, h);
+            Gdx.graphics.requestRendering();
+        }
         if (frame != null && !frame.isEmpty()) {
             final float pad = a.width * EmeraldCosmetics.FRAME_PAD;
             final Color glow = EmeraldCosmetics.glowColor(frame);

@@ -27,8 +27,11 @@ import java.util.List;
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
 public final class EmeraldEmoteShop {
-    private enum Tab { EMOTES, SOUNDS, TITLES, FRAMES, MINE }
-    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Titles", "Frames", "Mine"};
+    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, MINE }
+    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Mine"};
+    /** Avatars per page: their sheets are freed when the page changes, so memory stays small. */
+    private static final int AVATARS_PER_PAGE = 18;
+    private int avatarPage;
 
     private static EmeraldEmoteShop open;
     private static MusicPlaylist musicBefore;
@@ -126,6 +129,7 @@ public final class EmeraldEmoteShop {
             return false;
         }
         EmeraldEmotes.stopSound("preview");
+        EmeraldAvatars.unloadExcept(null); //free the avatar pictures the shop loaded (keeps the one worn)
         open.root.remove();
         open = null;
         stopMusic();
@@ -184,6 +188,7 @@ public final class EmeraldEmoteShop {
         switch (tab) {
             case EMOTES: buildEmotes(); break;
             case SOUNDS: buildSounds(); break;
+            case AVATARS: buildAvatars(); break;
             case TITLES: buildCosmetics(false); break;
             case FRAMES: buildCosmetics(true); break;
             default:
@@ -220,6 +225,67 @@ public final class EmeraldEmoteShop {
         }
     }
 
+    private void buildAvatars() {
+        final List<EmeraldAvatars.Avatar> all = EmeraldAvatars.all();
+        if (all.isEmpty()) {
+            content.add(wrapped("The avatars aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
+                    .width(panelW - 30).padTop(20);
+            return;
+        }
+        final int pages = (all.size() + AVATARS_PER_PAGE - 1) / AVATARS_PER_PAGE;
+        avatarPage = Math.max(0, Math.min(avatarPage, pages - 1));
+        final int cols = portrait ? 3 : 6;
+        final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
+        final float size = Math.min(tileW * 0.72f, portrait ? 96 : 64);
+
+        final Table head = new Table();
+        head.add(wrapped("[#A9C9BE]An avatar replaces your picture on the map and in matches, and your friend sees it in duels. "
+                + EmeraldAvatars.PRICE + " gold each.", panelW - 200)).width(panelW - 200).left();
+        final TextraButton prev = Controls.newTextButton("<", () -> {
+            avatarPage--;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        prev.setDisabled(avatarPage == 0);
+        final TextraButton next = Controls.newTextButton(">", () -> {
+            avatarPage++;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        next.setDisabled(avatarPage >= pages - 1);
+        head.add(prev).width(34).height(portrait ? 26 : 20);
+        head.add(label("[#E9FFF5]" + (avatarPage + 1) + "/" + pages)).width(52).center();
+        head.add(next).width(34).height(portrait ? 26 : 20);
+        content.add(head).colspan(cols).padBottom(6).row();
+
+        final java.util.Set<String> shown = new java.util.HashSet<>();
+        int i = 0;
+        for (int k = avatarPage * AVATARS_PER_PAGE; k < Math.min(all.size(), (avatarPage + 1) * AVATARS_PER_PAGE); k++) {
+            final EmeraldAvatars.Avatar a = all.get(k);
+            shown.add(a.id);
+            final Table tile = new Table();
+            tile.add(new AvatarActor(a)).size(size).row();
+            tile.add(wrapped(a.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
+            final TextraButton action;
+            if (EmeraldAvatars.owns(a.id)) {
+                final boolean worn = EmeraldAvatars.equipped() == a;
+                action = Controls.newTextButton(worn ? "[#7CFFCB]Take off" : "Wear", () -> {
+                    EmeraldAvatars.toggleEquip(a);
+                    refresh();
+                });
+            } else {
+                action = Controls.newTextButton(EmeraldAvatars.PRICE + " gold",
+                        () -> confirmBuy(a.name, EmeraldAvatars.PRICE, () -> EmeraldAvatars.buy(a)));
+            }
+            tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
+            content.add(tile).width(tileW).pad(2).padBottom(6);
+            if (++i % cols == 0) {
+                content.row();
+            }
+        }
+        EmeraldAvatars.unloadExcept(shown); //free the pictures of other pages
+    }
+
     private void buildSounds() {
         final float nameW = panelW - (portrait ? 150 : 170);
         for (final EmeraldEmotes.EmoteSound s : EmeraldEmotes.allSounds()) {
@@ -238,9 +304,11 @@ public final class EmeraldEmoteShop {
         final EmeraldCosmetics.Item ft = EmeraldCosmetics.equippedTitle(), ff = EmeraldCosmetics.equippedFrame();
         final Table look = new Table();
         look.add(new FramePreview(ff == null ? null : ff.color)).size(portrait ? 56 : 44).padRight(8);
-        look.add(wrapped("[#A9C9BE]Title: " + (ft == null ? "none" : EmeraldCosmetics.titleColor(ft) + ft.name)
+        final EmeraldAvatars.Avatar av = EmeraldAvatars.equipped();
+        look.add(wrapped("[#A9C9BE]Avatar: " + (av == null ? "your character" : "[#E9FFF5]" + av.name)
+                + "\n[#A9C9BE]Title: " + (ft == null ? "none" : EmeraldCosmetics.titleColor(ft) + ft.name)
                 + "\n[#A9C9BE]Frame: " + (ff == null ? "none" : "[#E9FFF5]" + ff.name)
-                + "\n[#5F8F80]Change them on the Titles and Frames tabs.", panelW - 120)).width(panelW - 120).left();
+                + "\n[#5F8F80]Change them on the Avatars, Titles and Frames tabs.", panelW - 120)).width(panelW - 120).left();
         content.add(look).colspan(4).left().padBottom(8).row();
         final List<EmeraldEmotes.Emote> mine = EmeraldEmotes.ownedEmotes();
         if (mine.isEmpty()) {
@@ -382,7 +450,10 @@ public final class EmeraldEmoteShop {
             final float x = getX() + pad, y = getY() + pad, w = getWidth() - pad * 2f, h = getHeight() - pad * 2f;
             batch.setColor(1f, 1f, 1f, parentAlpha);
             try {
-                final TextureRegion avatar = Current.player() == null ? null : Current.player().avatar();
+                TextureRegion avatar = EmeraldAvatars.currentFrame(); //a bought avatar, or the character's picture
+                if (avatar == null && Current.player() != null) {
+                    avatar = Current.player().avatar();
+                }
                 if (avatar != null) {
                     batch.draw(avatar, x, y, w, h);
                 }
@@ -429,6 +500,44 @@ public final class EmeraldEmoteShop {
         l.setWidth(width);
         l.layout();
         return l;
+    }
+
+    /** Draws an avatar's animation, kept to its shape and centred in its box. */
+    static final class AvatarActor extends Widget {
+        private final EmeraldAvatars.Avatar avatar;
+
+        AvatarActor(final EmeraldAvatars.Avatar avatar) {
+            this.avatar = avatar;
+        }
+
+        @Override
+        public void draw(final Batch batch, final float parentAlpha) {
+            final TextureRegion r = avatar.frame(EmeraldEmotes.time());
+            if (r == null) {
+                return;
+            }
+            final float ratio = r.getRegionHeight() <= 0 ? 1f : (float) r.getRegionWidth() / r.getRegionHeight();
+            float w = getWidth(), h = getHeight();
+            if (ratio > 1f) {
+                h = w / ratio;
+            } else {
+                w = h * ratio;
+            }
+            final Color c = getColor();
+            batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
+            batch.draw(r, getX() + (getWidth() - w) / 2f, getY() + (getHeight() - h) / 2f, w, h);
+            batch.setColor(Color.WHITE);
+        }
+
+        @Override
+        public float getPrefWidth() {
+            return 48;
+        }
+
+        @Override
+        public float getPrefHeight() {
+            return 48;
+        }
     }
 
     /** Draws an emote's animation, kept to its shape and centred in its box. */
