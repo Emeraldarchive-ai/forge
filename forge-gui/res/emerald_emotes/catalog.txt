@@ -67,6 +67,24 @@ emote|skeleton_cry|Skeleton Cry|36|13|67|147|160
 emote|skeleton_puddle|Skeleton Puddle|35|12|67|160|96
 emote|swipe_up|Swipe Up|29|12|97|160|144
 emote|trophy_flex|Trophy Flex|37|15|67|131|160
+emote|barbarian_phone|Barbarian Phone|20|12|70|160|160
+emote|barbarian_side_eye|Barbarian Side Eye|19|12|126|160|126
+emote|book_and_dagger|Book And Dagger|30|13|83|147|160
+emote|bored_king|Bored King|15|12|160|160|134
+emote|catan_cards|Catan Cards|40|12|238|160|114
+emote|curly_king|Curly King|28|12|76|160|160
+emote|goblin_peace|Goblin Peace|40|12|55|160|160
+emote|hog_rider_scream|Hog Rider Scream|27|12|67|160|160
+emote|king_trophy|King Trophy|26|12|85|160|160
+emote|pekka_pancakes|Pekka Pancakes|33|12|67|160|160
+emote|pekka_party|Pekka Party|25|12|88|160|160
+emote|penguin_cards|Penguin Cards|40|12|38|160|160
+emote|pirate_skeleton|Pirate Skeleton|32|12|67|160|160
+emote|queen_crown|Queen Crown|38|12|67|160|160
+emote|shadow_creature|Shadow Creature|40|12|46|160|160
+emote|smug_wave|Smug Wave|40|12|102|160|160
+emote|tarot_deck|Tarot Deck|40|12|100|160|160
+emote|wizard_stare|Wizard Stare|26|12|85|160|160
 sound|007|007
 sound|1738_epic|1738 Epic
 sound|475372_thousand_yard_stare|Thousand Yard Stare
