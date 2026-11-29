@@ -89,3 +89,23 @@ sound|sticking_out_ur_gyat_for_the_rizzler|Sticking Out Ur Gyat For The Rizzler
 sound|sticking_out_your_gyatt_for_the_rizzler_pen|Sticking Out Your Gyatt For The Rizzler Pen
 sound|trump_come|Trump Come
 sound|ugandan_knuckles_my_brudah|Ugandan Knuckles My Brudah
+sound|ambatubus_bus|Ambatubus Bus
+sound|cursed_plankton|Cursed Plankton
+sound|cyberpunk_2077_phone_call|Cyberpunk 2077 Phone Call
+sound|cyberpunk_message|Cyberpunk Message
+sound|fbi_open_up_sfx|FBI Open Up SFX
+sound|foxy_jumpscare_fnaf_2|Foxy Jumpscare FNAF 2
+sound|gta_v_notification|GTA V Notification
+sound|gta_v_wasted_death_sound|GTA V Wasted Death Sound
+sound|im_a_lion_piece_of_chicken|Im A Lion Piece Of Chicken
+sound|michael_dont_leave_me_here|Michael Dont Leave Me Here
+sound|minecraft_drinking_sound_effect|Minecraft Drinking Sound Effect
+sound|mystery_sound|Mystery Sound
+sound|nintendo_game_boy_startup|Nintendo Game Boy Startup
+sound|orb|Orb
+sound|pharaohs_curse|Pharaohs Curse
+sound|power_up_mario|Power Up Mario
+sound|rdr2_low_honour_sound|RDR2 Low Honour Sound
+sound|scorpion_get_over_here|Scorpion Get Over Here
+sound|sonic_rings_drop|Sonic Rings Drop
+sound|uhm_excuse_me_what_the_actual_fu|Uhm Excuse Me What The Actual Fu
