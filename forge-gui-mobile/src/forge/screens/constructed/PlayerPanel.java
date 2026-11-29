@@ -267,7 +267,7 @@ public class PlayerPanel extends FContainer {
         btnDeck.setCommand(e -> {
             if (AdventureDuel.isActive() && allowNetworking) {
                 // Adventure Duel: only this character's Adventure decks can be picked
-                GuiChoose.oneOrNone("Choose your Adventure deck", AdventureDuel.getDeckChoices(), choice -> {
+                GuiChoose.oneOrNone("Choose your deck", AdventureDuel.getDeckChoices(), choice -> {
                     if (choice == null) {
                         return;
                     }

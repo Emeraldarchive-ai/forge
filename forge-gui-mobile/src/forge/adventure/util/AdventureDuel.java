@@ -92,8 +92,15 @@ public final class AdventureDuel {
             }
             copies.add(new Deck(deck, deck.getName()));
         }
+        //Emerald's Forge: decks built in Classic mode's deck editor can be used too, listed after the Adventure ones
+        try {
+            forge.util.storage.IStorage<Deck> classic = forge.model.FModel.getDecks().getConstructed();
+            addClassicDecks(classic, "", copies);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         if (copies.isEmpty()) {
-            return "You need at least one Adventure deck with cards in it.";
+            return "You need at least one deck with cards in it.";
         }
         if (!WorldSave.getCurrentSave().autoSave()) {
             return "Could not save your Adventure game, so the duel was not started.";
@@ -109,6 +116,22 @@ public final class AdventureDuel {
 
         Forge.switchToClassic(() -> OnlineMenu.OnlineScreen.Lobby.open());
         return null;
+    }
+
+    /** Emerald's Forge: suffix on Classic-mode decks in the duel's deck list. */
+    private static final String CLASSIC_TAG = " (Classic)";
+
+    private static void addClassicDecks(forge.util.storage.IStorage<Deck> folder, String path, List<Deck> into) {
+        for (Deck deck : folder) {
+            if (deck != null && !deck.getMain().isEmpty()) {
+                into.add(new Deck(deck, path + deck.getName() + CLASSIC_TAG));
+            }
+        }
+        if (folder.getFolders() != null) {
+            for (forge.util.storage.IStorage<Deck> sub : folder.getFolders()) {
+                addClassicDecks(sub, path + sub.getName() + "/", into);
+            }
+        }
     }
 
     /** Ends the duel session and goes back to Adventure. */

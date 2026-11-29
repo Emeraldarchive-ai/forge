@@ -842,7 +842,7 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
         if (!AdventureDuel.isActive()) {
             return;
         }
-        forge.toolbox.GuiChoose.oneOrNone("Choose your Adventure deck", AdventureDuel.getDeckChoices(), choice -> {
+        forge.toolbox.GuiChoose.oneOrNone("Choose your deck", AdventureDuel.getDeckChoices(), choice -> {
             if (choice == null) {
                 return;
             }
