@@ -1,8 +1,11 @@
 package forge.sound;
 
-import forge.util.MyRandom;
-
 import java.io.File;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 
 public enum MusicPlaylist {
     BLACK       ("emerald_black/"), //Emerald's Forge: its own black-zone overworld music (adventure/common/music/emerald_black)
@@ -30,6 +33,10 @@ public enum MusicPlaylist {
 
     private final String subDir;
     private int mostRecentTrackIdx = -1;
+    /** Emerald's Forge: tracks still to play in this round of the shuffle. */
+    private final List<Integer> shuffleBag = new ArrayList<>();
+    /** Emerald's Forge: the music's own random numbers, so a match's random state can't repeat the same order. */
+    private static final Random SHUFFLE = new SecureRandom();
     private File[] filenames;
     private static boolean isInvalidated = false;
 
@@ -67,6 +74,7 @@ public enum MusicPlaylist {
                 filenames = new File[0];
             }
             isInvalidated = false;
+            shuffleBag.clear();
         }
 
         if (filenames.length == 0) { return null; }
@@ -74,10 +82,16 @@ public enum MusicPlaylist {
             mostRecentTrackIdx = 0;
         }
         else {
-            int index = MyRandom.getRandom().nextInt(filenames.length - 1);
-            if(index >= mostRecentTrackIdx)
-                index += 1;
-            mostRecentTrackIdx = index;
+            //Emerald's Forge: true shuffle. Every track plays once, in random order, before any repeats,
+            //and a new round never starts with the track that just ended.
+            if (shuffleBag.isEmpty()) {
+                for (int i = 0; i < filenames.length; i++)
+                    shuffleBag.add(i);
+                Collections.shuffle(shuffleBag, SHUFFLE);
+                if (shuffleBag.get(0) == mostRecentTrackIdx)
+                    Collections.swap(shuffleBag, 0, 1 + SHUFFLE.nextInt(shuffleBag.size() - 1));
+            }
+            mostRecentTrackIdx = shuffleBag.remove(0);
         }
 
         return filenames[mostRecentTrackIdx].getPath();

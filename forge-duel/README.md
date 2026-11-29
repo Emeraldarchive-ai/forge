@@ -96,6 +96,12 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
   and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
 
+## Music shuffle
+
+- `MusicPlaylist.getRandomFilename` shuffles each playlist like a music player: every track plays once in random
+  order before any repeat, a new round never opens with the track that just ended, and it uses its own
+  `SecureRandom` (Forge's shared random can be reseeded around matches, which kept battles on the same tracks).
+
 ## Booster pack opening
 
 - Opening a booster from the Adventure inventory plays `EmeraldPackOpening` over the reward screen (hooks:
