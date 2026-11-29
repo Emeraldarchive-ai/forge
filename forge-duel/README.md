@@ -74,7 +74,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `adventure/common/music/emerald_battle_red/` (red_1-7), `MusicPlaylist.RED_BATTLE`. White zone (plains):
   `adventure/common/music/emerald_battle_white/` (white_1-7), `MusicPlaylist.WHITE_BATTLE`. Black zone (swamps):
   `adventure/common/music/emerald_battle_black/` (black_1-7), `MusicPlaylist.BLACK_BATTLE`. Green zone (forests):
-  `adventure/common/music/emerald_battle_green/` (green_1-5), `MusicPlaylist.GREEN_BATTLE`.
+  `adventure/common/music/emerald_battle_green/` (green_1-5), `MusicPlaylist.GREEN_BATTLE`. Colorless wastes
+  (biome "waste"): `adventure/common/music/emerald_battle_colorless/` (colorless_1-7), `MusicPlaylist.COLORLESS_BATTLE`.
   `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from
   `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
   and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
