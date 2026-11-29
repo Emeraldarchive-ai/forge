@@ -109,6 +109,7 @@ public class NetGameController implements IGameController {
 
     @Override
     public void concede() {
+        forge.gamemodes.net.EmeraldDuelHooks.conceded(); //Emerald's Forge: a quit duel pays no coins
         send(ProtocolMethod.concede);
     }
 

@@ -55,6 +55,14 @@ public final class AdventureDuel {
     private static final String ANTE_TAG = "\u00a7emerald-ante|";
     private static volatile int ante;
 
+    //Emerald's Forge: anti-cheat. A duel where someone quits (concedes, or leaves and the AI takes over)
+    //pays no coins to anyone, moves no ante and isn't counted for the rivalry board or titles.
+    private static final String QUIT_TAG = "\u00a7emerald-quit|";
+    /** How long to wait after a match ends for the other phone's "someone quit" message. */
+    private static final long QUIT_GRACE_MS = 1500;
+    private static volatile boolean quit;
+    private static volatile long lastPayoutAt;
+
     private static boolean active;
     private static String saveFilePath;
     private static String characterName = "";
@@ -111,6 +119,8 @@ public final class AdventureDuel {
         chosenIndex = selected;
         resetMatch();
         ante = 0;
+        quit = false;
+        forge.gamemodes.net.EmeraldDuelHooks.onLocalConcede = AdventureDuel::onLocalConcede;
         active = true;
 
         Forge.switchToClassic(() -> OnlineMenu.OnlineScreen.Lobby.open());
@@ -127,6 +137,7 @@ public final class AdventureDuel {
     /** Ends the duel session without switching screens. */
     public static void end() {
         active = false;
+        quit = false;
         decks.clear();
         resetMatch();
     }
@@ -182,6 +193,10 @@ public final class AdventureDuel {
     /** Lobby chat hook. @return whether the message was the host's ante (keep it out of the chat) */
     public static boolean handleIncoming(forge.gamemodes.net.ChatMessage message) {
         String text = message == null ? null : message.getMessage();
+        if (text != null && text.startsWith(QUIT_TAG)) {
+            markQuit();
+            return true;
+        }
         if (text == null || !text.startsWith(ANTE_TAG)) {
             return false;
         }
@@ -197,6 +212,61 @@ public final class AdventureDuel {
             }
         });
         return true;
+    }
+
+    // ---- Emerald's Forge: quitting pays nothing ----
+
+    /** A player on this phone conceded: void the match here and tell the other phone. */
+    private static void onLocalConcede() {
+        if (!active) {
+            return;
+        }
+        markQuit();
+        try {
+            forge.gamemodes.net.IRemote client = ((forge.screens.online.OnlineChatScreen)
+                    forge.screens.online.OnlineMenu.OnlineScreen.Chat.getScreen()).getGameClient();
+            if (client != null) {
+                String name = forge.model.FModel.getPreferences().getPref(forge.localinstance.properties.ForgePreferences.FPref.PLAYER_NAME);
+                client.send(new forge.gamemodes.net.event.MessageEvent(name, QUIT_TAG));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void markQuit() {
+        //a late copy of the message for the match that was just settled must not void the next one
+        if (active && System.currentTimeMillis() - lastPayoutAt > 3000) {
+            quit = true;
+        }
+    }
+
+    /** Did someone quit this game? Checks what this phone can see of how it ended. */
+    private static boolean quitInGame(GameView game) {
+        try {
+            final forge.game.Game g = game.getGame(); //the host has the real game
+            if (g != null) {
+                for (forge.game.player.Player p : g.getRegisteredPlayers()) {
+                    //conceded, or left and was replaced by the AI
+                    if (p.conceded() || (p.getController() != null && p.getController().isAI())) {
+                        return true;
+                    }
+                }
+            }
+            final forge.game.GameLog log = game.getGameLog(); //the joining phone reads how it ended from the log
+            if (log != null) {
+                final String conceded = forge.util.Localizer.getInstance().getMessage("lblConceded");
+                for (forge.game.GameLogEntry e : log.getLogEntriesExact(forge.game.GameLogEntryType.GAME_OUTCOME)) {
+                    final String m = e.message();
+                    if (m != null && (m.contains(conceded) || m.contains("has conceded"))) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     /** Text for the lobby's deck button. */
@@ -224,6 +294,9 @@ public final class AdventureDuel {
         String winner = game.getWinningPlayerName();
         if (winner != null) {
             gameWins.merge(winner, 1, Integer::sum);
+        }
+        if (quitInGame(game)) {
+            quit = true; //one quit game voids the whole match
         }
         if (!game.isMatchOver()) {
             return;
@@ -263,14 +336,30 @@ public final class AdventureDuel {
                 break;
             }
         }
-        EmeraldDuelStats.record(opponent, draw ? null : won);
-        if (won) {
-            EmeraldCosmetics.count(EmeraldCosmetics.Goal.DUELS); //earns the Duelist title / Champion frame
-        }
+        final String rival = opponent;
 
         FThreads.invokeInBackgroundThread(() -> {
+            //give the other phone's "someone quit" message a moment to arrive
+            try {
+                Thread.sleep(QUIT_GRACE_MS);
+            } catch (InterruptedException ignored) {
+            }
+            final boolean voided = quit;
+            quit = false;
+            lastPayoutAt = System.currentTimeMillis();
+            if (voided) {
+                FThreads.invokeInEdtLater(() -> FOptionPane.showMessageDialog(
+                        "Someone quit this duel, so no coins were given to anyone"
+                                + (stake > 0 ? " and the ante stays with its owner." : ".")
+                                + "\nIt doesn't count on the rivalry board either.", "Adventure Duel"));
+                return;
+            }
             final boolean saved = creditSaveFile(coins, won);
             FThreads.invokeInEdtLater(() -> {
+                EmeraldDuelStats.record(rival, draw ? null : won);
+                if (won) {
+                    EmeraldCosmetics.count(EmeraldCosmetics.Goal.DUELS); //earns the Duelist title / Champion frame
+                }
                 creditGameInMemory(coins);
                 String msg = (won ? "You won the duel!" : "Good game!")
                         + "\n" + characterName + (coins >= 0 ? " earned " + coins : " lost " + (-coins)) + " coins"
