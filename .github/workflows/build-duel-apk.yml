@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: forge-duel-build
+  group: emerald-forge-build
   cancel-in-progress: false
 
 jobs:
