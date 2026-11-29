@@ -69,6 +69,10 @@ Android treat it as a different app and break updates), the `-duel` version suff
   The logo there is animated by `EmeraldLogoFX` (entrance with flash, turning emerald/gold rays, breathing
   glow, gentle float, rising embers, gem pulse and glint, rim sparkles, and a shine sweep drawn by a small
   shader). The confetti video was removed in V.2.
+- The menu background is animated (`EmeraldMenu.drawBackground`): slow camera drift and zoom, a mana wave
+  that lights each symbol in its colour every 7 s (symbol positions in `SYMBOLS`, detected from
+  menu_bg.jpg; regenerate them if the image changes), breathing glows, twinkling stars in the gaps
+  (`STARS`), drifting violet/teal nebula light and a top/bottom vignette.
 - Loading bar: `EmeraldLoadingBar` (dark glass track, emerald gradient fill with gloss and shimmer, glowing
   head throwing sparks, message left, percentage right). `SplashScreen.drawEmeraldBar` keeps easing
   `shownFraction` like Forge's own bar, because startup waits on `isBarSettled()`.
