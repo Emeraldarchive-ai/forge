@@ -75,6 +75,10 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
     private final FComboBox<String> cmbMode = new FComboBox<>();
     /** Emerald's Forge: Adventure Duel deck picker, next to the mode box, for host and client alike. */
     private final FButton btnDuelDeck = new FButton("Deck");
+    /** Emerald's Forge: the duel's gold ante (host picks, client sees it) and the rivalry record. */
+    private final FButton btnAnte = new FButton("Ante");
+    private final FLabel lblRivalry = new FLabel.Builder().text("").font(FSkinFont.get(12)).align(Align.center).build();
+    private int lastSlotCount = -1;
     private final FButton btnSetUpEvent;
     private final FButton btnStartEvent;
     private final FButton btnStartMatch;
@@ -139,6 +143,12 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
         btnDuelDeck.setCommand(e -> chooseDuelDeck());
         btnDuelDeck.setVisible(false);
         add(btnDuelDeck);
+        btnAnte.setFont(FSkinFont.get(12));
+        btnAnte.setCommand(e -> chooseAnte());
+        btnAnte.setVisible(false);
+        add(btnAnte);
+        lblRivalry.setVisible(false);
+        add(lblRivalry);
 
         btnSetUpEvent = new FButton(Forge.getLocalizer().getMessage("lblNetworkNewEventButton"));
         btnSetUpEvent.setCommand(e -> openSetUpEventDialog());
@@ -578,6 +588,22 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
         if (cmbMode == null || !cmbMode.isVisible()) {
             return;
         }
+        //Emerald's Forge: when someone joins or leaves, the host re-sends the ante and the rivalry line refreshes
+        int remoteSeats = 0;
+        if (getLobby() != null) {
+            for (int i = 0; i < getLobby().getNumberOfSlots(); i++) {
+                if (getLobby().getSlot(i) != null && isHumanSeat(getLobby().getSlot(i).getType())) {
+                    remoteSeats++;
+                }
+            }
+        }
+        if (AdventureDuel.isActive() && remoteSeats != lastSlotCount) {
+            lastSlotCount = remoteSeats;
+            if (isHost && AdventureDuel.getAnte() > 0) {
+                AdventureDuel.broadcastAnte();
+            }
+            revalidate();
+        }
         if (!isHost && getLobby() != null && getLobby().getData() != null) {
             GameLobby.GameLobbyData data = getLobby().getData();
 
@@ -708,14 +734,25 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
             }
             cmbMode.setBounds(padding, startY + padding, comboW, fieldH);
             //Emerald's Forge: the duel's deck picker shares the mode box's row
-            btnDuelDeck.setVisible(AdventureDuel.isActive());
-            if (AdventureDuel.isActive()) {
+            boolean duel = AdventureDuel.isActive();
+            btnDuelDeck.setVisible(duel);
+            btnAnte.setVisible(duel);
+            lblRivalry.setVisible(duel);
+            float duelRowH = 0;
+            if (duel) {
+                float anteW = Utils.AVG_FINGER_WIDTH * 2.2f;
                 btnDuelDeck.setText(AdventureDuel.getDeckLabel() + "  \u25BC");
-                btnDuelDeck.setBounds(padding * 2 + comboW, startY + padding, width - comboW - padding * 3, fieldH);
+                btnDuelDeck.setBounds(padding * 2 + comboW, startY + padding, width - comboW - anteW - padding * 4, fieldH);
+                btnAnte.setText("Ante: " + (AdventureDuel.getAnte() == 0 ? "none" : AdventureDuel.getAnte() + "g") + (isHost ? "  \u25BC" : ""));
+                btnAnte.setEnabled(isHost);
+                btnAnte.setBounds(width - anteW - padding, startY + padding, anteW, fieldH);
+                lblRivalry.setText(duelStatsLine());
+                duelRowH = FSkinFont.get(12).getLineHeight() + padding;
+                lblRivalry.setBounds(padding, startY + padding + fieldH, width - 2 * padding, duelRowH);
             }
             // Give the combo its own row in both modes so the player list starts at the
             // same height; in Limited the hidden variants row leaves that slot blank
-            float superStartY = startY + padding + fieldH;
+            float superStartY = startY + padding + fieldH + duelRowH;
 
             if (isHost && limited) {
                 btnStart.setVisible(false);
@@ -837,6 +874,49 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
         }
     }
 
+    /** Emerald's Forge: the other player's name in the lobby, or null while nobody has joined. */
+    private String duelOpponentName() {
+        GameLobby lobby = getLobby();
+        if (lobby == null) {
+            return null;
+        }
+        for (int i = 0; i < lobby.getNumberOfSlots(); i++) {
+            forge.gamemodes.match.LobbySlot slot = lobby.getSlot(i);
+            //the other human seat: on the host it's REMOTE, on the joining phone the host shows as LOCAL
+            if (slot != null && isHumanSeat(slot.getType()) && !lobby.mayEdit(i) && slot.getName() != null && !slot.getName().isEmpty()) {
+                return slot.getName();
+            }
+        }
+        return null;
+    }
+
+    private static boolean isHumanSeat(LobbySlotType type) {
+        return type == LobbySlotType.LOCAL || type == LobbySlotType.REMOTE;
+    }
+
+    private String duelStatsLine() {
+        String opp = duelOpponentName();
+        return opp == null ? "Waiting for your opponent..." : forge.adventure.util.EmeraldDuelStats.rivalry(opp);
+    }
+
+    /** Emerald's Forge: the host picks the gold ante for this duel. */
+    private void chooseAnte() {
+        if (!isHost || !AdventureDuel.isActive()) {
+            return;
+        }
+        java.util.List<String> choices = new java.util.ArrayList<>();
+        for (int a : AdventureDuel.ANTE_CHOICES) {
+            choices.add(a == 0 ? "No ante" : a + " gold each");
+        }
+        forge.toolbox.GuiChoose.oneOrNone("Ante: the winner takes the loser's gold", choices, choice -> {
+            if (choice == null) {
+                return;
+            }
+            AdventureDuel.setAnte(AdventureDuel.ANTE_CHOICES[choices.indexOf(choice)]);
+            revalidate();
+        });
+    }
+
     /** Emerald's Forge: pick which Adventure deck to duel with, then send it to the lobby. */
     private void chooseDuelDeck() {
         if (!AdventureDuel.isActive()) {
@@ -851,7 +931,8 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
             GameLobby lobby = getLobby();
             if (lobby != null) {
                 for (int i = 0; i < lobby.getNumberOfSlots(); i++) {
-                    if (lobby.getSlot(i) != null && lobby.getSlot(i).getType() == LobbySlotType.LOCAL) {
+                    //my own seat: LOCAL on the host, REMOTE on the joining phone; either way the one I may edit
+                    if (lobby.getSlot(i) != null && isHumanSeat(lobby.getSlot(i).getType()) && lobby.mayEdit(i)) {
                         updateMyDeck(i);
                     }
                 }

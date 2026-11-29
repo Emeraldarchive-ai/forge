@@ -50,6 +50,11 @@ public final class AdventureDuel {
     /** Every deck sent to the lobby is labelled with this, so the host can check both players use Adventure decks. */
     public static final String DECK_PREFIX = "Adventure: ";
 
+    /** Emerald's Forge: the gold each player puts up; the winner gets it on top of the win coins, the loser pays it. */
+    public static final int[] ANTE_CHOICES = {0, 100, 250, 500, 1000};
+    private static final String ANTE_TAG = "\u00a7emerald-ante|";
+    private static volatile int ante;
+
     private static boolean active;
     private static String saveFilePath;
     private static String characterName = "";
@@ -105,6 +110,7 @@ public final class AdventureDuel {
         decks.addAll(copies);
         chosenIndex = selected;
         resetMatch();
+        ante = 0;
         active = true;
 
         Forge.switchToClassic(() -> OnlineMenu.OnlineScreen.Lobby.open());
@@ -145,6 +151,52 @@ public final class AdventureDuel {
             return null;
         }
         return decks.get(Math.min(chosenIndex, decks.size() - 1));
+    }
+
+    // ---- Emerald's Forge: ante ----
+
+    public static int getAnte() {
+        return ante;
+    }
+
+    /** The host picks the ante; it's sent to the other phone through the lobby chat. */
+    public static void setAnte(int value) {
+        ante = Math.max(0, value);
+        broadcastAnte();
+    }
+
+    /** Sends the current ante to the other player (the host calls this when it changes or someone joins). */
+    public static void broadcastAnte() {
+        try {
+            forge.gamemodes.net.IRemote client = ((forge.screens.online.OnlineChatScreen)
+                    forge.screens.online.OnlineMenu.OnlineScreen.Chat.getScreen()).getGameClient();
+            if (client != null) {
+                String name = forge.model.FModel.getPreferences().getPref(forge.localinstance.properties.ForgePreferences.FPref.PLAYER_NAME);
+                client.send(new forge.gamemodes.net.event.MessageEvent(name, ANTE_TAG + ante));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Lobby chat hook. @return whether the message was the host's ante (keep it out of the chat) */
+    public static boolean handleIncoming(forge.gamemodes.net.ChatMessage message) {
+        String text = message == null ? null : message.getMessage();
+        if (text == null || !text.startsWith(ANTE_TAG)) {
+            return false;
+        }
+        try {
+            ante = Math.max(0, Integer.parseInt(text.substring(ANTE_TAG.length()).trim()));
+        } catch (NumberFormatException e) {
+            return true;
+        }
+        FThreads.invokeInEdtLater(() -> {
+            forge.screens.FScreen lobby = forge.screens.online.OnlineMenu.OnlineScreen.Lobby.getScreen();
+            if (lobby != null) {
+                lobby.revalidate();
+            }
+        });
+        return true;
     }
 
     /** Text for the lobby's deck button. */
@@ -200,14 +252,26 @@ public final class AdventureDuel {
             break;
         }
         final boolean won = me != null && me.equals(matchWinner);
-        final int coins = won ? WIN_COINS : LOSE_COINS;
+        final boolean draw = matchWinner == null;
+        //Emerald's Forge: the ante changes hands (not on a draw), and the match goes in the rivalry record
+        final int stake = draw ? 0 : ante;
+        final int coins = won ? WIN_COINS + stake : LOSE_COINS - stake;
+        String opponent = null;
+        for (PlayerView pv : game.getPlayers()) {
+            if (me == null || !me.equals(pv.getName())) {
+                opponent = pv.getName();
+                break;
+            }
+        }
+        EmeraldDuelStats.record(opponent, draw ? null : won);
 
         FThreads.invokeInBackgroundThread(() -> {
             final boolean saved = creditSaveFile(coins);
             FThreads.invokeInEdtLater(() -> {
                 creditGameInMemory(coins);
                 String msg = (won ? "You won the duel!" : "Good game!")
-                        + "\n" + characterName + " earned " + coins + " coins.";
+                        + "\n" + characterName + (coins >= 0 ? " earned " + coins : " lost " + (-coins)) + " coins"
+                        + (stake > 0 ? " (ante " + stake + ")." : ".");
                 if (!saved) {
                     msg += "\n\nThe coins could not be written to your Adventure save file. "
                             + "Use Resume (not Continue) when you go back to Adventure, then save.";
@@ -222,7 +286,11 @@ public final class AdventureDuel {
         try {
             AdventurePlayer player = Current.player();
             if (player != null && characterName.equals(player.getName())) {
-                player.giveGold(coins);
+                if (coins >= 0) {
+                    player.giveGold(coins);
+                } else {
+                    player.takeGold(Math.min(-coins, player.getGold()));
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -251,7 +319,7 @@ public final class AdventureDuel {
             if (playerData == null || !characterName.equals(playerData.readString("name"))) {
                 return false; // a different character was saved over this slot
             }
-            playerData.store("gold", playerData.readInt("gold") + coins);
+            playerData.store("gold", Math.max(0, playerData.readInt("gold") + coins));
             mainData.store("player", playerData);
 
             File tmp = new File(saveFilePath + ".duel.tmp");

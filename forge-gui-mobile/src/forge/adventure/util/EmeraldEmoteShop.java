@@ -228,10 +228,11 @@ public final class EmeraldEmoteShop {
                     panelW - 30)).width(panelW - 30).padTop(20);
             return;
         }
-        content.add(wrapped("[#A9C9BE]In a match, tap your own picture to send an emote.", panelW - 30))
-                .colspan(3).width(panelW - 30).padBottom(4).row();
+        content.add(wrapped("[#A9C9BE]In a match, tap your own picture to send an emote. Pin up to "
+                + EmeraldEmotes.MAX_FAVORITES + " for the one-tap bar above your picture.", panelW - 30))
+                .colspan(4).width(panelW - 30).padBottom(4).row();
         final float size = portrait ? 44 : 34;
-        final float textW = panelW - size - (portrait ? 110 : 120);
+        final float textW = panelW - size - (portrait ? 170 : 180);
         for (final EmeraldEmotes.Emote e : mine) {
             final String soundId = EmeraldEmotes.soundFor(e.id);
             final EmeraldEmotes.EmoteSound sound = EmeraldEmotes.sound(soundId);
@@ -244,7 +245,16 @@ public final class EmeraldEmoteShop {
             content.add(Controls.newTextButton("Sound", () -> {
                 pickingFor = e.id;
                 show(Tab.MINE);
-            })).width(portrait ? 76 : 80).height(portrait ? 26 : 20).row();
+            })).width(portrait ? 76 : 80).height(portrait ? 26 : 20);
+            final boolean pinned = EmeraldEmotes.isFavorite(e.id);
+            content.add(Controls.newTextButton(pinned ? "[#7CFFCB]Pinned" : "Pin", () -> {
+                if (!EmeraldEmotes.toggleFavorite(e.id)) {
+                    host.showDialog(host.createGenericDialog("", "You can pin " + EmeraldEmotes.MAX_FAVORITES
+                            + " emotes. Unpin one first.", Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
+                    return;
+                }
+                refresh();
+            })).width(portrait ? 58 : 60).height(portrait ? 26 : 20).padLeft(4).row();
         }
     }
 

@@ -209,6 +209,7 @@ public class MatchScreen extends FScreen {
             add(unifiedPhase);
             add(unifiedPhase.getMenu()); //above the header, so it opens over the field
         }
+        add(EmeraldEmoteMatch.newQuickBar(this)); //Emerald's Forge: one-tap pinned emotes above your picture
     }
 
     //compact layout with a hidden top menu: the bar slides over the top of the field for a few seconds when the menu button
@@ -406,6 +407,7 @@ public class MatchScreen extends FScreen {
     @Override
     public void onClose(Consumer<Boolean> canCloseCallback) {
         EmeraldEmoteMatch.reset(); //Emerald's Forge: stop emote sounds when leaving the match
+        EmeraldVictory.reset();
         MatchController.writeMatchPreferences();
         SoundSystem.instance.setBackgroundMusic(MusicPlaylist.MENUS);
         if (chat != null) {
@@ -752,6 +754,7 @@ public class MatchScreen extends FScreen {
         drawArcs(g);
         CardFlightOverlay.draw(g, bottomPlayerPanel.getPlayer(), getHeight());
         EmeraldEmoteMatch.draw(g, this); //Emerald's Forge: emotes over the players' pictures
+        EmeraldVictory.draw(g, getWidth(), getHeight()); //Emerald's Forge: VICTORY / DEFEAT banner
         drawCardPreview(g);
     }
 

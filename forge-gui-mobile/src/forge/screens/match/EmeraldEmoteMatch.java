@@ -65,6 +65,9 @@ public final class EmeraldEmoteMatch {
 
     private static final Set<String> sentNonces = new HashSet<>();
     private static Shown mine, theirs;
+    /** Seconds between your own emotes, so nobody floods a turn with sounds. */
+    public static final float COOLDOWN = 4f;
+    private static float lastSent = -100f;
 
     /** An emote on screen. */
     private static final class Shown {
@@ -114,7 +117,30 @@ public final class EmeraldEmoteMatch {
 
     // ---- sending and receiving ----
 
+    /** Seconds until you can send another emote (0 = ready). */
+    public static float cooldownLeft() {
+        return Math.max(0f, COOLDOWN - (EmeraldEmotes.time() - lastSent));
+    }
+
+    /** Sends an emote unless you're still on cooldown. @return whether it was sent */
+    public static boolean trySend(final EmeraldEmotes.Emote emote) {
+        if (emote == null || cooldownLeft() > 0f) {
+            return false;
+        }
+        send(emote);
+        return true;
+    }
+
+    /** Sends your first pinned emote, ignoring the cooldown (the victory screen's celebration). */
+    public static void sendCelebration() {
+        final java.util.List<EmeraldEmotes.Emote> favs = EmeraldEmotes.favorites();
+        if (!favs.isEmpty()) {
+            send(favs.get(0));
+        }
+    }
+
     private static void send(final EmeraldEmotes.Emote emote) {
+        lastSent = EmeraldEmotes.time();
         final String soundId = EmeraldEmotes.soundFor(emote.id);
         show(true, emote, soundId);
         try {
@@ -247,6 +273,88 @@ public final class EmeraldEmoteMatch {
         return s;
     }
 
+    // ---- the one-tap bar of pinned emotes ----
+
+    /** The row of pinned emotes above your picture. Added to the match screen as its top child. */
+    public static FDisplayObject newQuickBar(final MatchScreen screen) {
+        return new QuickBar(screen);
+    }
+
+    private static final class QuickBar extends FDisplayObject {
+        private final MatchScreen screen;
+        private List<EmeraldEmotes.Emote> favs = java.util.Collections.emptyList();
+        private float cell;
+
+        QuickBar(final MatchScreen screen) {
+            this.screen = screen;
+        }
+
+        private boolean active() {
+            final MatchController mc = MatchController.instance;
+            if (mc == null || mc.getGameView() == null || mc.getGameView().isGameOver()) {
+                return false;
+            }
+            final VPlayerPanel panel = screen.getBottomPlayerPanel();
+            return panel != null && panel.getAvatar() != null && mc.isLocalPlayer(panel.getPlayer());
+        }
+
+        @Override
+        public void draw(final Graphics g) {
+            favs = active() ? EmeraldEmotes.favorites() : java.util.Collections.<EmeraldEmotes.Emote>emptyList();
+            if (favs.isEmpty()) {
+                if (getWidth() > 0) {
+                    setBounds(0, 0, 0, 0);
+                }
+                return;
+            }
+            //sit just above your picture, one small square per pinned emote
+            final Rectangle a = screen.getBottomPlayerPanel().getAvatar().screenPos;
+            final float pad = Utils.scale(3);
+            cell = Math.max(Utils.scale(26), a.width * 0.5f);
+            final float w = favs.size() * (cell + pad) + pad, h = cell + pad * 2;
+            final float x = Math.max(0, Math.min(a.x, screen.getWidth() - w));
+            final float y = Math.max(0, a.y - h - pad);
+            if (getLeft() != x || getTop() != y || getWidth() != w || getHeight() != h) {
+                setBounds(x, y, w, h); //takes effect for touches on the next frame
+            }
+            final float cd = cooldownLeft();
+            g.fillRoundRect(new Color(0.02f, 0.09f, 0.08f, 0.55f), 0, 0, w, h, Utils.scale(6));
+            for (int i = 0; i < favs.size(); i++) {
+                final float cx = pad + i * (cell + pad);
+                final TextureRegion frame = favs.get(i).frame(EmeraldEmotes.time());
+                if (frame != null) {
+                    float fw = cell, fh = cell;
+                    if (favs.get(i).aspect() > 1f) {
+                        fh = cell / favs.get(i).aspect();
+                    } else {
+                        fw = cell * favs.get(i).aspect();
+                    }
+                    final float old = g.getfloatAlphaComposite();
+                    g.setAlphaComposite(old * (cd > 0f ? 0.35f : 1f));
+                    g.drawImage(frame, cx + (cell - fw) / 2f, pad + (cell - fh) / 2f, fw, fh);
+                    g.setAlphaComposite(old);
+                }
+                if (cd > 0f) { //cooldown: a shade that shrinks away as it runs out
+                    final float k = cd / COOLDOWN;
+                    g.fillRect(new Color(0f, 0f, 0f, 0.45f), cx, pad, cell, cell * k);
+                }
+            }
+            Gdx.graphics.requestRendering(); //keep animating
+        }
+
+        @Override
+        public boolean tap(final float x, final float y, final int count) {
+            if (favs.isEmpty() || cell <= 0) {
+                return false;
+            }
+            final int i = (int) ((x - Utils.scale(3)) / (cell + Utils.scale(3)));
+            if (i >= 0 && i < favs.size()) {
+                trySend(favs.get(i));
+            }
+            return true;
+        }
+    }
+
     // ---- the emote list ----
 
     /** The list of owned emotes, over the match. Tap one to send it, tap outside to close. */
@@ -361,7 +469,7 @@ public final class EmeraldEmoteMatch {
             @Override
             public boolean tap(final float x, final float y, final int count) {
                 hide();
-                send(emote);
+                trySend(emote);
                 return true;
             }
 

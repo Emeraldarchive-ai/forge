@@ -1,0 +1,39 @@
+# Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.7
+- Booster packs: opening a pack from your inventory now plays a full animation. The pack floats and sparks, bursts open in golden light, the cards are dealt face down, and rares and mythics glow until you tap them.
+- Victory and defeat screens: a big animated VICTORY, DEFEAT or DRAW banner when a game ends. Winning also sends your first pinned emote.
+- Duel rivalry board: the duel lobby shows your record against your friend, who's in the lead and any win streak.
+- Ante duels: the host can set a gold ante. The winner takes the loser's gold on top of the usual coins.
+- Duel deck picker: a Deck button at the top of the duel lobby to choose which Adventure deck to play.
+- Pinned emotes: pin up to 4 emotes in the shop (My Emotes) for a one-tap bar above your picture in matches.
+- Emote cooldown: a short wait between your emotes so nobody spams sounds.
+- Music now truly shuffles: every track plays once before any repeats.
+- This What's New page.
+## V.6
+- Emote shop: 160 emotes and 125 sounds, now 100 gold each.
+- Music quiets down while an emote sound plays.
+- Adventure menu backgrounds change every 5 seconds.
+- Battle music for every zone (red, white, black, green, blue, wastes), boss fights, and caves and dungeons.
+- Exploring music for caves and the black, wastes, blue and green zones.
+- New pause-menu track: Pause Special.
+## V.5
+- See-through glass buttons on the Adventure menu.
+- Emote shop: buy emotes and sounds with gold, pair any sound with any emote, and send them in matches and online duels.
+- Emote shop music and the arcade background.
+- Deck-building music and Adventure pause-menu music.
+- Button click sound on the Adventure menu.
+- Red and white zone battle music.
+## V.4
+- Moving video backgrounds on the Adventure menu.
+- 12 tracks of Adventure menu music.
+## V.3
+- In-app updates now work: new versions download from inside the app.
+- Sleek loading bar and animated logo on the first menu.
+- Town music.
+## V.2
+- New app icon.
+- Glowing Stars of Ruin style buttons for Adventure and Classic.
+## V.1
+- Emerald's Forge is born: new name, logo, startup screen and opening sound.
+- Menu music and the mode select sound.
+- Version numbers like V.1 on the loading screen.

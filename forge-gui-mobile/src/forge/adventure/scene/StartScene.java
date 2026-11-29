@@ -83,6 +83,13 @@ public class StartScene extends UIScene {
         emotesButton.setBounds(loadButton.getX() + loadHalf + 4, loadButton.getY(), loadHalf, loadButton.getHeight());
         emotesButton.setVisible(false);
         ui.addActor(emotesButton);
+
+        //Emerald's Forge: What's New, in the top-right corner of the menu
+        TextraButton whatsNew = Controls.newTextButton("What's New?", this::whatsNew);
+        boolean portrait = ui.getHeight() > ui.getWidth();
+        float wnW = portrait ? 110 : 84, wnH = portrait ? 30 : 22;
+        whatsNew.setBounds(ui.getWidth() - wnW - 6, ui.getHeight() - wnH - 6, wnW, wnH);
+        ui.addActor(whatsNew);
         version.setHeight(5);
         version.skipToTheEnd();
         ui.addActor(version);
@@ -125,6 +132,13 @@ public class StartScene extends UIScene {
         return true;
     }
 
+    /** Emerald's Forge: opens the What's New page. */
+    public boolean whatsNew() {
+        forge.adventure.util.EmeraldEmoteShop.close();
+        forge.adventure.util.EmeraldWhatsNew.show(stage);
+        return true;
+    }
+
     /** Emerald's Forge: opens the emote shop. */
     public boolean emoteShop() {
         forge.adventure.util.EmeraldEmoteShop.show(this, stage);
@@ -133,7 +147,7 @@ public class StartScene extends UIScene {
 
     @Override
     public boolean back() {
-        if (forge.adventure.util.EmeraldEmoteShop.close()) {
+        if (forge.adventure.util.EmeraldEmoteShop.close() || forge.adventure.util.EmeraldWhatsNew.close()) {
             return true;
         }
         return super.back();
@@ -399,6 +413,7 @@ public class StartScene extends UIScene {
     public boolean leave() {
         forge.screens.EmeraldAdventureBackground.stop();
         forge.adventure.util.EmeraldEmoteShop.close();
+        forge.adventure.util.EmeraldWhatsNew.close();
         return super.leave();
     }
 
@@ -453,6 +468,7 @@ public class StartScene extends UIScene {
             glassApplied = true;
             forge.adventure.util.EmeraldGlass.apply(ui);
         }
+        forge.adventure.util.EmeraldWhatsNew.showIfNew(stage); //Emerald's Forge: opens by itself once after each update
         if (Config.instance().takeExcludedSetsNotice())
             showDialog(createGenericDialog(Forge.getLocalizer().getMessage("lblExcludedSets"),
                     Forge.getLocalizer().getMessage("lblPlaneIgnoresExcludedSets"), Forge.getLocalizer().getMessage("lblOK"),

@@ -777,7 +777,10 @@ public abstract class LobbyScreen extends LaunchScreen implements ILobbyView {
         String deckName = "";
 
         Deck deck;
-        if (AdventureDuel.isActive() && lobby.getSlot(playerIndex).getType() == LobbySlotType.LOCAL) {
+        //Emerald's Forge: my own seat is LOCAL on the host but REMOTE on the joining phone, so go by mayEdit
+        LobbySlotType seatType = lobby.getSlot(playerIndex).getType();
+        if (AdventureDuel.isActive() && lobby.mayEdit(playerIndex)
+                && (seatType == LobbySlotType.LOCAL || seatType == LobbySlotType.REMOTE)) {
             // Adventure Duel: the only deck allowed is the one picked from this player's Adventure decks
             deck = AdventureDuel.getChosenDeck();
             if (deck != null) {

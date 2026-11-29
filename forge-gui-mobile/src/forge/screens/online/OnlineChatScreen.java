@@ -73,6 +73,9 @@ public class OnlineChatScreen extends FScreen implements IOnlineChatInterface {
 
     @Override
     public void addMessage(ChatMessage message) {
+        if (forge.adventure.util.AdventureDuel.handleIncoming(message)) {
+            return; //Emerald's Forge: the host's duel ante, shown in the lobby instead
+        }
         if (forge.screens.match.EmeraldEmoteMatch.handleIncoming(message)) {
             return; //Emerald's Forge: an emote from the other player, shown over their picture instead
         }

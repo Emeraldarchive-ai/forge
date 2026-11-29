@@ -432,6 +432,9 @@ public class MatchController extends NetworkGuiGame {
         if (AdventureDuel.isActive() && !isReplay()) {
             AdventureDuel.onGameFinished(getGameView(), getLocalPlayers());
         }
+        if (!isReplay()) {
+            EmeraldVictory.show(getGameView(), getLocalPlayers()); //Emerald's Forge: VICTORY / DEFEAT banner
+        }
         if (Forge.isMobileAdventureMode) {
             if (Config.instance().getSettingData().disableWinLose) {
                 MatchController.writeMatchPreferences();
@@ -451,8 +454,18 @@ public class MatchController extends NetworkGuiGame {
             }
         }
         if (hasLocalPlayers() || getGameView().isMatchOver()) {
-            view.setViewWinLose(new ViewWinLose(getGameView()));
-            view.getViewWinLose().setVisible(true);
+            //Emerald's Forge: the results box waits for the VICTORY / DEFEAT banner to play
+            final forge.game.GameView endedGame = getGameView();
+            com.badlogic.gdx.utils.Timer.schedule(new com.badlogic.gdx.utils.Timer.Task() {
+                @Override
+                public void run() {
+                    if (getGameView() != endedGame || view == null) {
+                        return; //a new game already started
+                    }
+                    view.setViewWinLose(new ViewWinLose(endedGame));
+                    view.getViewWinLose().setVisible(true);
+                }
+            }, isReplay() ? 0f : EmeraldVictory.DELAY);
         }
     }
 

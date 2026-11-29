@@ -96,6 +96,25 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
   and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
 
+## Duel rivalry, ante, victory screens, pinned emotes, What's New (V.7)
+
+- Rivalry board: `EmeraldDuelStats` keeps each phone's record per opponent (wins, losses, draws, streak) in
+  `emerald_duel_stats.properties` (user folder); `AdventureDuel.onGameFinished` records each match; the duel lobby
+  shows "Rivalry vs X: 5 W - 3 L | ★ you lead | 2 win streak" under the mode/deck/ante row.
+- Ante: the host picks 0/100/250/500/1000 gold (`btnAnte`); it reaches the other phone as a tagged lobby chat
+  message (`\u00a7emerald-ante|N`, kept out of the chat, re-sent when someone joins). Winner gets win coins + ante,
+  loser pays the ante from the lose coins (gold never below 0); draws move no ante.
+- Your own lobby seat is LOCAL on the host but REMOTE on the joining phone, so duel code goes by `lobby.mayEdit`.
+- Victory/defeat: `EmeraldVictory` (drawn in `MatchScreen.drawOverlay`) plays VICTORY / DEFEAT / DRAW for 3.4 s at
+  every game end; `MatchController.finishGame` holds Forge's results box back 2.6 s so the banner shows. A win sends
+  your first pinned emote.
+- Pinned emotes: up to 4 (`EmeraldEmotes.favorites`, saved as `emeraldEmoteFavorites`), pinned on the shop's My
+  Emotes tab, appear as a one-tap bar above your picture in matches (`EmeraldEmoteMatch.QuickBar`, top child of
+  MatchScreen). Your emotes have a 4 s cooldown (`EmeraldEmoteMatch.COOLDOWN`); the bar shades while it runs.
+- What's New: "What's New?" button in the Adventure menu's top-right corner (`EmeraldWhatsNew`), reading
+  `forge-gui-android/assets/emerald/whats_new.txt` (add a "## V.n" block each release). Opens by itself once per
+  new version (`emerald_whats_new_seen.txt`).
+
 ## Adventure Duel deck picker
 
 - The online lobby shows a "Deck: <name> ▼" button beside the mode box while an Adventure Duel is on (host and

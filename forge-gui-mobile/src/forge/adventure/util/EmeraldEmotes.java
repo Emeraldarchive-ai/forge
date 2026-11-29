@@ -103,6 +103,9 @@ public final class EmeraldEmotes {
     private static final Set<String> ownedEmotes = new LinkedHashSet<>();
     private static final Set<String> ownedSounds = new LinkedHashSet<>();
     private static final Map<String, String> pairs = new HashMap<>();
+    /** Pinned emotes for the one-tap bar in matches, in pin order. */
+    private static final List<String> favorites = new ArrayList<>();
+    public static final int MAX_FAVORITES = 4;
     private static final Map<String, Music> playing = new HashMap<>();
     private static final long START = System.nanoTime();
     /** Music volume while an emote sound plays. */
@@ -212,6 +215,37 @@ public final class EmeraldEmotes {
         }
     }
 
+    // ---- pinned favorites ----
+
+    /** Pinned emotes the player still owns, in pin order (at most {@link #MAX_FAVORITES}). */
+    public static List<Emote> favorites() {
+        final List<Emote> list = new ArrayList<>();
+        for (final String id : favorites) {
+            final Emote e = emote(id);
+            if (e != null && ownedEmotes.contains(id)) {
+                list.add(e);
+            }
+        }
+        return list;
+    }
+
+    public static boolean isFavorite(final String id) {
+        return favorites.contains(id);
+    }
+
+    /** Pins or unpins an owned emote. @return false when it couldn't be pinned because 4 are already pinned */
+    public static boolean toggleFavorite(final String id) {
+        if (favorites.remove(id)) {
+            return true;
+        }
+        if (!ownedEmotes.contains(id) || favorites().size() >= MAX_FAVORITES) {
+            return false;
+        }
+        favorites.removeIf(f -> !ownedEmotes.contains(f) || emote(f) == null); //drop pins of emotes no longer there
+        favorites.add(id);
+        return true;
+    }
+
     public static int gold() {
         final AdventurePlayer p = Current.player();
         return p == null ? 0 : p.getGold();
@@ -250,6 +284,7 @@ public final class EmeraldEmotes {
         ownedEmotes.clear();
         ownedSounds.clear();
         pairs.clear();
+        favorites.clear();
     }
 
     public static void save(final SaveFileData data) {
@@ -260,6 +295,7 @@ public final class EmeraldEmotes {
             list.add(e.getKey() + "=" + e.getValue());
         }
         data.storeObject("emeraldEmotePairs", list.toArray(new String[0]));
+        data.storeObject("emeraldEmoteFavorites", favorites.toArray(new String[0]));
     }
 
     public static void load(final SaveFileData data) {
@@ -270,6 +306,9 @@ public final class EmeraldEmotes {
             }
             if (data.containsKey("emeraldEmoteSounds")) {
                 Collections.addAll(ownedSounds, (String[]) data.readObject("emeraldEmoteSounds"));
+            }
+            if (data.containsKey("emeraldEmoteFavorites")) {
+                Collections.addAll(favorites, (String[]) data.readObject("emeraldEmoteFavorites"));
             }
             if (data.containsKey("emeraldEmotePairs")) {
                 for (final String pair : (String[]) data.readObject("emeraldEmotePairs")) {
