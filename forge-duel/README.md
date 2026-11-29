@@ -60,12 +60,15 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Opening sound `forge-gui-android/assets/emerald/opening.mp3` plays once when the startup screen
   appears (Forge's music on/off and volume apply) and fades out over 2 s when it closes
   (`Forge.clearSplashScreen` -> `EmeraldSplash.onSplashClosed`).
-- Classic/Adventure picker (`EmeraldMenu.java`): mana-symbol background `assets/emerald/menu_bg.jpg`
-  with a confetti video over it (`confetti.bin`: 15 fps JPEG frames, additive blending so black is
-  see-through; fitted to width and repeated down tall screens) and the looping menu song
-  `menu.mp3`, which takes over from the opening sound. Both fade out when a mode is picked.
-  Confetti source: Pinterest pin 231583605830313483 (640x360 stream), last second faded to black
-  so it loops cleanly.
+- Classic/Adventure picker (`EmeraldMenu.java`): mana-symbol background `assets/emerald/menu_bg.jpg` and the
+  looping menu song `menu.mp3`, which takes over from the opening sound; both fade out when a mode is picked.
+  The logo there is animated by `EmeraldLogoFX` (entrance with flash, turning emerald/gold rays, breathing
+  glow, gentle float, rising embers, gem pulse and glint, rim sparkles, and a shine sweep drawn by a small
+  shader). The confetti video was removed in V.2.
+- Loading bar: `EmeraldLoadingBar` (dark glass track, emerald gradient fill with gloss and shimmer, glowing
+  head throwing sparks, message left, percentage right). `SplashScreen.drawEmeraldBar` keeps easing
+  `shownFraction` like Forge's own bar, because startup waits on `isBarSettled()`.
+- Shared textures and additive blending: `EmeraldFX`.
 - Classic Mode / Adventure Mode buttons are `EmeraldGlowButton` (forge.screens), a port of the Stars of
   Ruin scenario panels (`Source/ScenarioGlow.cs` in the RimWorld mod): Adventure = cyan Campaign
   (star field, flare bursts, shooting stars, halo, sweep, corner flares), Classic = violet Custom Star

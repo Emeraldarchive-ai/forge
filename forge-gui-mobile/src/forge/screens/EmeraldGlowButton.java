@@ -4,11 +4,9 @@ import java.util.Random;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.TimeUtils;
 
 import forge.Graphics;
 import forge.toolbox.FButton;
@@ -31,7 +29,6 @@ public class EmeraldGlowButton extends FButton {
     private static final Color VIOLET = new Color(0.70f, 0.42f, 1f, 1f);
     private static final Color VIOLET_HOT = new Color(0.92f, 0.78f, 1f, 1f);
 
-    private static final long START = TimeUtils.millis();
     private static Texture soft, flare, fade;
 
     private static final class Star {
@@ -50,39 +47,12 @@ public class EmeraldGlowButton extends FButton {
 
     // ------------------------------------------------------------ shared textures (white, shaped by alpha)
 
-    private interface AlphaFn { float alpha(float u, float v); }
-
-    private static Texture make(final int w, final int h, final AlphaFn fn) {
-        final Pixmap p = new Pixmap(w, h, Pixmap.Format.RGBA8888);
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                final float u = (x + 0.5f) / w * 2f - 1f;
-                final float v = (y + 0.5f) / h * 2f - 1f;
-                p.drawPixel(x, y, Color.rgba8888(1f, 1f, 1f, clamp01(fn.alpha(u, v))));
-            }
-        }
-        final Texture t = new Texture(p);
-        t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        p.dispose();
-        return t;
-    }
-
     private static void ensureTextures() {
-        if (soft != null) {
-            return;
+        if (soft == null) {
+            soft = EmeraldFX.soft();
+            flare = EmeraldFX.flare();
+            fade = EmeraldFX.fade();
         }
-        soft = make(64, 64, (u, v) -> {
-            final float a = clamp01(1f - (float) Math.sqrt(u * u + v * v));
-            return a * a;
-        });
-        flare = make(64, 64, (u, v) -> {
-            final float d = (float) Math.sqrt(u * u + v * v);
-            final float core = clamp01(1f - d * 3.2f);
-            final float arms = clamp01(1f - Math.abs(u) * 14f) * clamp01(1f - Math.abs(v))
-                    + clamp01(1f - Math.abs(v) * 14f) * clamp01(1f - Math.abs(u));
-            return core * core + arms * 0.9f;
-        });
-        fade = make(64, 4, (u, v) -> 1f - Math.abs(u));
     }
 
     private static Star[] makeStars(final int n, final long seed) {
@@ -165,7 +135,7 @@ public class EmeraldGlowButton extends FButton {
         ensureTextures();
         final float w = getWidth(), h = getHeight();
         final float u = h / 64f; //the originals were about 64 px tall
-        final float t = (TimeUtils.millis() - START) / 1000f;
+        final float t = EmeraldFX.time();
         final boolean selected = isPressed();
         final boolean over = isHovered();
         if (style == Style.CAMPAIGN) {

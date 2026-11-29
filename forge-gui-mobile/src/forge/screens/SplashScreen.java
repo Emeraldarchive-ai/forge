@@ -176,7 +176,13 @@ public class SplashScreen extends FContainer {
             }
             g.drawText(version, disclaimerFont, FProgressBar.SEL_FORE_COLOR, x, getHeight() - disclaimerHeight, w, disclaimerHeight, false, Align.center, true);
             progressBar.setBounds((Forge.getScreenWidth() - w2)/2, Forge.getScreenHeight() - h2 * 2f, w2, h2);
-            drawModernBar(g, (Forge.getScreenWidth() - w2 * 0.8f)/2, Forge.getScreenHeight() - h2 * 2f + h2 * 0.25f, w2 * 0.8f, h2 * 0.5f);
+            if (EmeraldSplash.isOn()) {
+                final float unitE = Math.min(Forge.getScreenWidth(), Forge.getScreenHeight());
+                final float barWE = Forge.getScreenWidth() * (Forge.isLandscapeMode() ? 0.5f : 0.78f);
+                drawEmeraldBar(g, (Forge.getScreenWidth() - barWE) / 2, Forge.getScreenHeight() * 0.84f, barWE, unitE * 0.03f);
+            } else {
+                drawModernBar(g, (Forge.getScreenWidth() - w2 * 0.8f)/2, Forge.getScreenHeight() - h2 * 2f + h2 * 0.25f, w2 * 0.8f, h2 * 0.5f);
+            }
         }
         public void drawBackground(Graphics g) {
             float percentage = progress / DURATION;
@@ -195,7 +201,6 @@ public class SplashScreen extends FContainer {
                     g.setAlphaComposite(1 - percentage);
                     if (EmeraldSplash.isOn() && EmeraldMenu.isOn()) {
                         EmeraldMenu.drawBackground(g, getWidth(), getHeight());
-                        EmeraldMenu.drawConfetti(g, getWidth(), getHeight(), 1 - percentage);
                     } else if (EmeraldSplash.isOn()) {
                         EmeraldSplash.drawBackground(g, getWidth(), getHeight());
                     } else {
@@ -295,7 +300,6 @@ public class SplashScreen extends FContainer {
             EmeraldMenu.startMusic();
             EmeraldMenu.updateMusicVolume();
             EmeraldMenu.drawBackground(g, getWidth(), getHeight());
-            EmeraldMenu.drawConfetti(g, getWidth(), getHeight(), alpha);
         } else if (emerald) {
             EmeraldSplash.drawBackground(g, getWidth(), getHeight());
         } else {
@@ -384,7 +388,12 @@ public class SplashScreen extends FContainer {
         }
         if (emerald) {
             emeraldLogoBottom = Math.min(btnHome.getTop(), btnAdventure.getTop()) - getHeight() * 0.03f;
-            EmeraldSplash.drawLogo(g, getWidth(), getHeight() * 0.06f, emeraldLogoBottom, 1f);
+            if (EmeraldMenu.isOn()) {
+                //the menu logo, brought to life: rays, glow, embers, gem pulse, sparkles, shine, entrance
+                EmeraldLogoFX.draw(g, getWidth(), getHeight() * 0.06f, emeraldLogoBottom, alpha, EmeraldSplash.logoTexture());
+            } else {
+                EmeraldSplash.drawLogo(g, getWidth(), getHeight() * 0.06f, emeraldLogoBottom, 1f);
+            }
         }
     }
 
@@ -425,10 +434,10 @@ public class SplashScreen extends FContainer {
         g.drawText(disclaimer, disclaimerFont, TEXT_SOFT, sw * 0.05f, logoBottom + unit * 0.02f, sw * 0.9f, textH, true, Align.center, true);
 
         final float pbHeight = unit * 0.1f;
-        final float barY = Math.max(logoBottom + unit * 0.02f + textH, sh * 0.78f);
+        final float barY = Math.max(logoBottom + unit * 0.02f + textH + unit * 0.07f, sh * 0.80f);
         progressBar.setBounds(sw * 0.1f, barY, sw * 0.8f, pbHeight);
-        final float barW = sw * (Forge.isLandscapeMode() ? 0.5f : 0.8f), barH = pbHeight * 0.45f;
-        drawModernBar(g, (sw - barW) / 2, barY + (pbHeight - barH) / 2, barW, barH);
+        final float barW = sw * (Forge.isLandscapeMode() ? 0.5f : 0.78f), barH = unit * 0.03f;
+        drawEmeraldBar(g, (sw - barW) / 2, barY + (pbHeight - barH) / 2, barW, barH);
 
         final float versionH = unit * 0.06f;
         String version = forge.assets.DuelUpdate.emeraldVersion();
@@ -436,6 +445,16 @@ public class SplashScreen extends FContainer {
             version = "v." + Forge.getDeviceAdapter().getVersionString();
         }
         g.drawText(version, disclaimerFont, FProgressBar.SEL_FORE_COLOR, 0, sh - versionH, sw, versionH, false, Align.center, true);
+    }
+
+    //Emerald's Forge loading bar; eases shownFraction exactly like drawModernBar, because startup waits on isBarSettled()
+    private void drawEmeraldBar(Graphics g, float x, float y, float w, float h) {
+        final float max = Math.max(1, progressBar.getMaximum());
+        final float target = Math.max(0f, Math.min(1f, progressBar.getValue() / max));
+        final float dt = Gdx.graphics.getDeltaTime();
+        shownFraction += (target - shownFraction) * Math.min(1f, dt * 10f);
+        if (target - shownFraction < 0.002f) { shownFraction = target; }
+        EmeraldLoadingBar.draw(g, x, y, w, h, progressBar.getMaximum() > 0 ? shownFraction : -1f, progressBar.getMessage());
     }
 
     private float shownFraction;

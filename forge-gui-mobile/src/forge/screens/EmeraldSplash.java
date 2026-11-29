@@ -158,6 +158,11 @@ public final class EmeraldSplash {
         }
     }
 
+    /** The logo texture (loaded by isOn), for the menu's animated logo. */
+    static Texture logoTexture() {
+        return logo;
+    }
+
     /** Fills the screen with the emerald background, cropped to keep its shape. */
     static void drawBackground(final Graphics g, final float screenW, final float screenH) {
         final float scale = Math.max(screenW / background.getWidth(), screenH / background.getHeight());
