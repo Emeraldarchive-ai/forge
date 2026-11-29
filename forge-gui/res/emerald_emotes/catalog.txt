@@ -129,3 +129,23 @@ sound|social_credit_siren_999|Social Credit Siren 999
 sound|squidward_walk_effect|Squidward Walk Effect
 sound|what_bottom_text|What Bottom Text
 sound|x_files_theme_song|X Files Theme Song
+sound|bark_fart|Bark Fart
+sound|cave_ambience|Cave Ambience
+sound|divine_steal_an_egg|Divine Steal An Egg
+sound|duck_toy_sound|Duck Toy Sound
+sound|faaah|Faaah
+sound|fortnite_death_sound|Fortnite Death Sound
+sound|goofy_ahh_sound|Goofy Ahh Sound
+sound|gunshot_meme|Gunshot Meme
+sound|long_brain_fart|Long Brain Fart
+sound|minecraft_eerie_noise|Minecraft Eerie Noise
+sound|minecraft_notification|Minecraft Notification
+sound|minecraft_oh_my_god_wow|Minecraft Oh My God Wow
+sound|mystery_sound_2|Mystery Sound 2
+sound|mystery_sound_3|Mystery Sound 3
+sound|nuagghhhh_scream|Nuagghhhh Scream
+sound|oh_my_god_meme|Oh My God Meme
+sound|roblox_oof|Roblox Oof
+sound|sad_violin|Sad Violin
+sound|spiderman_meme_song|Spiderman Meme Song
+sound|steve_says_owo|Steve Says Owo
