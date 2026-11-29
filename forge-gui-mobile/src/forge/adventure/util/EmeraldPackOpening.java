@@ -45,12 +45,13 @@ import java.util.List;
  * {@link #startIfRequested}. Cards get their spin and size through {@code RewardActor.computeTransform}.
  */
 public final class EmeraldPackOpening extends Group {
-    private enum Phase { DROP, IDLE, SHAKE, BURST, DEAL, REVEAL, WAIT_RARES }
+    private enum Phase { DROP, IDLE, SHAKE, BURST, STACK, DEAL, REVEAL, WAIT_RARES }
 
-    private static final float DROP = 0.45f, AUTO_OPEN = 1.6f, SHAKE = 0.5f, BURST = 0.6f;
-    private static final float DEAL_GAP = 0.07f, DEAL_TIME = 0.45f, FLIP_GAP = 0.12f;
+    private static final float DROP = 0.35f, AUTO_OPEN = 1.0f, SHAKE = 0.55f, BURST = 0.75f, STACK = 0.4f;
+    private static final float DEAL_GAP = 0.09f, DEAL_TIME = 0.42f, FLIP_GAP = 0.14f;
     private static final Color RARE = new Color(1f, 0.78f, 0.25f, 1f);
     private static final Color MYTHIC = new Color(1f, 0.42f, 0.12f, 1f);
+    private static final Color FIRE = new Color(1f, 0.55f, 0.15f, 1f);
     private static final Color BURST_COLOR = new Color(1f, 0.85f, 0.45f, 1f);
 
     private static Deck pending;
@@ -62,8 +63,10 @@ public final class EmeraldPackOpening extends Group {
     private final List<Boolean> wasClicked = new ArrayList<>();
     private final List<Spark> sparks = new ArrayList<>();
     private final List<Burst> bursts = new ArrayList<>();
-    private final TextureRegion pack;
-    private final boolean ownPackArt;
+    private TextureRegion pack;
+    private boolean ownPackArt;
+    private String packKey;
+    private volatile boolean packFetched;
     private final TextraLabel packLabel, hint;
     private final TextraButton revealAll;
     private Phase phase = Phase.DROP;
@@ -153,9 +156,17 @@ public final class EmeraldPackOpening extends Group {
 
         //the pack: the set's real booster picture when it's on the phone, otherwise an emerald foil pack
         final String code = deck.getComment() == null ? "" : deck.getComment();
-        final Texture art = loadPackArt(code);
+        packKey = boosterKey(code);
+        final Texture art = loadPackArt(packKey);
         ownPackArt = art != null;
         pack = new TextureRegion(art != null ? art : generatedPack());
+        if (art == null && packKey != null) {
+            try { //download it like the shop does; it swaps in when it arrives
+                forge.gui.GuiBase.getInterface().getImageFetcher().fetchImage(packKey, () -> packFetched = true);
+            } catch (final Exception e) {
+                e.printStackTrace();
+            }
+        }
         String name = deck.getName() == null ? "" : deck.getName().replace("Booster Pack", "").trim();
         if (name.isEmpty()) {
             name = code;
@@ -175,16 +186,35 @@ public final class EmeraldPackOpening extends Group {
         stage.addActor(revealAll);
     }
 
-    private static Texture loadPackArt(final String code) {
+    /** The image key of the set's booster picture, picked the way the reward screen picks it. */
+    private static String boosterKey(final String code) {
+        if (code == null || code.isEmpty() || "?".equals(code)) {
+            return null;
+        }
+        final List<String> found = new ArrayList<>();
+        for (final String line : RewardActor.getBoosterImageList()) {
+            final String file = line.substring(line.lastIndexOf('/') + 1);
+            if (file.startsWith(code + "_") || file.startsWith(code + ".")) {
+                found.add(file);
+            }
+        }
+        if (found.isEmpty()) {
+            return ImageKeys.BOOSTER_PREFIX + code;
+        }
+        final String file = found.get(MathUtils.random(found.size() - 1));
+        return ImageKeys.BOOSTER_PREFIX + file;
+    }
+
+    private static Texture loadPackArt(final String key) {
         if (packArt != null) {
             packArt.dispose();
             packArt = null;
         }
-        if (code.isEmpty()) {
+        if (key == null) {
             return null;
         }
         try {
-            final File f = ImageKeys.getImageFile(ImageKeys.BOOSTER_PREFIX + code);
+            final File f = ImageKeys.getImageFile(key);
             if (f != null && f.exists()) {
                 packArt = new Texture(Gdx.files.absolute(f.getPath()));
                 packArt.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
@@ -206,6 +236,7 @@ public final class EmeraldPackOpening extends Group {
                 break;
             case SHAKE:
             case BURST:
+            case STACK:
             case DEAL:
                 skipDeal();
                 break;
@@ -319,6 +350,18 @@ public final class EmeraldPackOpening extends Group {
             return;
         }
 
+        if (packFetched && !ownPackArt) {
+            packFetched = false;
+            final Texture art = loadPackArt(packKey);
+            if (art != null) {
+                ownPackArt = true;
+                pack = new TextureRegion(art);
+            }
+        }
+        final float packH = getHeight() * 0.62f;
+        final float packTop = getHeight() / 2f + packH / 2f;
+        final float packW = packH * pack.getRegionWidth() / (float) pack.getRegionHeight();
+
         switch (phase) {
             case DROP:
                 if (t >= DROP) {
@@ -327,25 +370,36 @@ public final class EmeraldPackOpening extends Group {
                 }
                 break;
             case IDLE:
+                //sparks gather along the top of the pack, where it will tear
+                if (MathUtils.randomBoolean(0.35f)) {
+                    edgeSpark(getWidth() / 2f + MathUtils.random(-packW / 2f, packW / 2f), packTop, 40f, BURST_COLOR);
+                }
                 if (t >= AUTO_OPEN) {
                     startShake();
                 }
                 break;
             case SHAKE:
-                if (MathUtils.randomBoolean(0.5f)) {
-                    spark(getWidth() / 2f + MathUtils.random(-40f, 40f), getHeight() / 2f + MathUtils.random(-60f, 60f), 60f, BURST_COLOR);
+                //the top edge sizzles and throws sparks upward
+                for (int i = 0; i < 3; i++) {
+                    edgeSpark(getWidth() / 2f + MathUtils.random(-packW / 2f, packW / 2f), packTop, 140f * (0.5f + t / SHAKE), BURST_COLOR);
                 }
                 if (t >= SHAKE) {
                     phase = Phase.BURST;
                     t = 0;
-                    burst(getWidth() / 2f, getHeight() / 2f, Math.min(getWidth(), getHeight()) * 1.3f, BURST_COLOR);
-                    for (int i = 0; i < 40; i++) {
-                        spark(getWidth() / 2f, getHeight() / 2f, 260f, BURST_COLOR);
+                    burst(getWidth() / 2f, getHeight() / 2f, Math.min(getWidth(), getHeight()) * 1.5f, BURST_COLOR);
+                    for (int i = 0; i < 60; i++) {
+                        spark(getWidth() / 2f, getHeight() / 2f, 320f, BURST_COLOR);
                     }
                 }
                 break;
             case BURST:
-                if (t >= BURST * 0.55f) {
+                if (t >= BURST) {
+                    phase = Phase.STACK;
+                    t = 0;
+                }
+                break;
+            case STACK:
+                if (t >= STACK) {
                     phase = Phase.DEAL;
                     t = 0;
                     dealt = 0;
@@ -395,6 +449,12 @@ public final class EmeraldPackOpening extends Group {
         }
         if (phase.ordinal() >= Phase.REVEAL.ordinal()) {
             revealAll.setVisible(faceDown);
+            for (final RewardActor a : cards) {
+                if (!a.clicked && a.getParent() != null && isRare(a) && MathUtils.randomBoolean(0.5f)) {
+                    final Vector2 p = a.localToStageCoordinates(new Vector2(0, 0));
+                    edgeSpark(p.x + MathUtils.random(a.getWidth()), p.y + a.getHeight(), 50f, FIRE);
+                }
+            }
         }
 
         for (int i = sparks.size() - 1; i >= 0; i--) {
@@ -437,6 +497,19 @@ public final class EmeraldPackOpening extends Group {
         sparks.add(s);
     }
 
+    /** A spark thrown upward from an edge, like the top of a pack tearing or a rare card burning. */
+    private void edgeSpark(final float x, final float y, final float speed, final Color c) {
+        final Spark s = new Spark();
+        s.x = x;
+        s.y = y;
+        s.vx = MathUtils.random(-0.35f, 0.35f) * speed;
+        s.vy = MathUtils.random(0.5f, 1f) * speed;
+        s.max = s.life = MathUtils.random(0.35f, 0.8f);
+        s.size = MathUtils.random(3f, 7f);
+        s.c = c;
+        sparks.add(s);
+    }
+
     private void burst(final float x, final float y, final float size, final Color c) {
         final Burst b = new Burst();
         b.x = x;
@@ -458,14 +531,13 @@ public final class EmeraldPackOpening extends Group {
             case DROP: dim = Math.min(1f, t / DROP); break;
             case IDLE:
             case SHAKE:
-            case BURST: dim = 1f; break;
+            case BURST:
+            case STACK: dim = 1f; break;
             case DEAL: dim = 1f - Math.min(1f, t / ((cards.size() - 1) * DEAL_GAP + DEAL_TIME)); break;
             default: break;
         }
         if (dim > 0f) {
-            batch.setColor(0f, 0.02f, 0.03f, 0.72f * dim);
-            batch.draw(soft(), -w, -h, w * 3f, h * 3f); //soft vignette: edges darker
-            batch.setColor(0f, 0f, 0f, 0.35f * dim);
+            batch.setColor(0f, 0f, 0f, 0.42f * dim);
             batch.draw(solid(), 0, 0, w, h);
         }
 
@@ -474,7 +546,7 @@ public final class EmeraldPackOpening extends Group {
         //the pack
         final float packH = h * 0.62f;
         final float packW = packH * pack.getRegionWidth() / (float) pack.getRegionHeight();
-        if (phase.ordinal() <= Phase.BURST.ordinal()) {
+        if (phase.ordinal() <= Phase.STACK.ordinal() && phase != Phase.STACK) {
             float scale = 1f, dx = 0f, dy = 0f, rot = 0f, alpha = 1f;
             if (phase == Phase.DROP) {
                 final float k = Math.min(1f, t / DROP);
@@ -490,8 +562,8 @@ public final class EmeraldPackOpening extends Group {
                 rot = MathUtils.sin(t * 55f) * 4f * k;
                 scale = 1f + 0.05f * k;
             } else {
-                alpha = 1f - Math.min(1f, t / (BURST * 0.4f));
-                scale = 1.05f + t * 0.5f;
+                alpha = 1f - Math.min(1f, t / BURST);
+                scale = 1.05f;
             }
 
             //glow behind the pack
@@ -509,15 +581,16 @@ public final class EmeraldPackOpening extends Group {
             final float pw = packW * scale, ph = packH * scale;
             final float px = cx - pw / 2f + dx, py = cy - ph / 2f + dy;
             if (phase == Phase.BURST) {
-                //torn open: the top strip flies off, the body drops away
+                //torn open down the middle: the two halves peel apart and fall away
                 final float k = Math.min(1f, t / BURST);
-                final int stripPx = (int) (pack.getRegionHeight() * 0.16f);
-                final TextureRegion top = new TextureRegion(pack, 0, 0, pack.getRegionWidth(), stripPx);
-                final TextureRegion body = new TextureRegion(pack, 0, stripPx, pack.getRegionWidth(), pack.getRegionHeight() - stripPx);
-                final float stripH = ph * 0.16f;
-                batch.setColor(1f, 1f, 1f, Math.max(0f, 1f - k * 1.4f));
-                batch.draw(top, px + k * pw * 0.6f, py + ph - stripH + k * h * 0.5f, pw / 2f, stripH / 2f, pw, stripH, 1f, 1f, -k * 160f);
-                batch.draw(body, px, py - k * h * 0.4f, pw, ph - stripH);
+                final float e = Interpolation.pow2In.apply(k);
+                final int half = pack.getRegionWidth() / 2;
+                final TextureRegion left = new TextureRegion(pack, 0, 0, half, pack.getRegionHeight());
+                final TextureRegion right = new TextureRegion(pack, half, 0, pack.getRegionWidth() - half, pack.getRegionHeight());
+                final float a = Math.max(0f, 1f - k * 1.3f);
+                batch.setColor(1f, 1f, 1f, a);
+                batch.draw(left, px - e * pw * 0.9f, py - e * h * 0.55f, 0, 0, pw / 2f, ph, 1f, 1f, e * 35f);
+                batch.draw(right, px + pw / 2f + e * pw * 0.9f, py - e * h * 0.55f, pw / 2f, 0, pw / 2f, ph, 1f, 1f, -e * 35f);
             } else {
                 batch.setColor(1f, 1f, 1f, alpha);
                 batch.draw(pack, px, py, pw / 2f, ph / 2f, pw, ph, 1f, 1f, rot);
@@ -528,10 +601,32 @@ public final class EmeraldPackOpening extends Group {
                 batch.draw(soft(), px + sweep * pw - pw * 0.25f, py, pw * 0.5f, ph);
                 batch.setBlendFunction(src, dst);
             }
-            packLabel.setVisible(!ownPackArt && phase != Phase.BURST);
+            packLabel.setVisible(!ownPackArt && phase != Phase.BURST && phase != Phase.STACK);
             packLabel.setPosition(px + pw / 2f - packLabel.getWidth() / 2f, py + ph * 0.5f);
             hint.setPosition(cx - hint.getWidth() / 2f, py - 22f);
             hint.getColor().a = phase == Phase.IDLE ? 0.6f + 0.4f * MathUtils.sin(clock * 4f) : 0f;
+        }
+
+        //the stack of cards rising out of the torn pack
+        if ((phase == Phase.BURST && t > BURST * 0.2f) || phase == Phase.STACK) {
+            final TextureRegion back = cards.get(0).backTexture;
+            if (back != null) {
+                final RewardActor first = cards.get(0);
+                final float ch = Math.min(packH * 0.8f, first.getHeight() * 1.6f);
+                final float cw = ch * first.getWidth() / Math.max(1f, first.getHeight());
+                final float rise = phase == Phase.BURST ? Interpolation.pow2Out.apply(Math.min(1f, (t - BURST * 0.2f) / (BURST * 0.8f))) : 1f;
+                final float sy = cy - ch / 2f - (1f - rise) * ch * 0.4f;
+                final float pulse = phase == Phase.STACK ? 0.7f + 0.3f * MathUtils.sin(t * 18f) : rise;
+                batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+                batch.setColor(BURST_COLOR.r, BURST_COLOR.g, BURST_COLOR.b, 0.75f * pulse);
+                batch.draw(soft(), cx - cw * 1.2f, sy - ch * 0.35f, cw * 2.4f, ch * 1.7f);
+                batch.setBlendFunction(src, dst);
+                final int layers = Math.min(6, cards.size());
+                for (int i = layers - 1; i >= 0; i--) {
+                    batch.setColor(1f, 1f, 1f, rise);
+                    batch.draw(back, cx - cw / 2f + i * 1.5f, sy + i * 1.5f, cw, ch);
+                }
+            }
         }
 
         //rares waiting to be turned over glow around their edges

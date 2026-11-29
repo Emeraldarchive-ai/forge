@@ -119,7 +119,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
     // booster-images.txt is read once instead of once per pack reward (a pack shop can show many).
     private static volatile List<String> boosterImageList;
 
-    private static List<String> getBoosterImageList() {
+    static List<String> getBoosterImageList() { //Emerald's Forge: also used by EmeraldPackOpening
         List<String> list = boosterImageList;
         if (list == null) {
             list = new ArrayList<>();

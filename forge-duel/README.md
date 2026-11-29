@@ -100,11 +100,14 @@ Android treat it as a different app and break updates), the `-duel` version suff
 
 - Opening a booster from the Adventure inventory plays `EmeraldPackOpening` over the reward screen (hooks:
   `InventoryScene.openBooster` -> `request`, `RewardScene.loadRewards` -> `clear` / `startIfRequested`).
-- The pack (the set's booster picture if it's on the phone, else a generated emerald foil pack with the set name)
-  drops in and floats; tap or wait 1.6 s -> it shakes and glows, bursts (flash, light rays, sparks) and its top
-  tears off -> cards are dealt face down from the centre, spinning into place (`RewardActor.computeTransform`
-  honours actor rotation/scale) -> commons/uncommons turn over one by one; rares (gold glow) and mythics
-  (orange glow) wait for a tap and burst when turned. "Reveal All" turns the rest. Tapping skips the deal.
+- Timed to follow the MTG Arena pack opening. The pack is the set's booster picture (picked like the reward
+  screen does, downloaded if missing and swapped in when it arrives; a generated emerald foil pack meanwhile).
+  It drops in and floats with sparks along its top edge; tap or wait 1 s -> the top sizzles and throws sparks ->
+  golden burst, the pack splits down the middle and both halves fall away while the card stack rises, glowing ->
+  cards are dealt face down from the stack, spinning into place (`RewardActor.computeTransform` honours actor
+  rotation/scale) -> commons/uncommons turn over one by one; rares (gold glow) and mythics (orange glow), with
+  flames licking up their top edge, wait for a tap and burst when turned. "Reveal All" turns the rest. Tapping
+  skips the deal.
 
 ## Emote shop
 
