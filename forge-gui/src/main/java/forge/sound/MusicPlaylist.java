@@ -13,7 +13,7 @@ public enum MusicPlaylist {
     COLORLESS   ("colorless/"),
     CASTLE      ("castle/"),
     CAVE        ("cave/"),
-    TOWN        ("town/"),
+    TOWN        ("emerald_town/"), //Emerald's Forge: its own town music (adventure/common/music/emerald_town)
     BOSS        ("boss/"),
     MENUS       ("menus/"),
     MATCH       ("match/");

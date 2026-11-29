@@ -27,6 +27,13 @@ Android treat it as a different app and break updates), the `-duel` version suff
    resolve conflicts keeping both Forge's change and ours.
 3. Write the new Forge commit into `forge-duel/UPSTREAM_BASE`, push (force) `adventure-duel`.
 
+## Adventure music
+
+- Town music is Emerald's Forge's own: `forge-gui/res/adventure/common/music/emerald_town/`
+  (Carnival Piano, Carnival Fun, The Beginning, Pier Pleasure, Autumn; 192 kbps). `MusicPlaylist.TOWN`
+  points there instead of `town/`, so old town tracks left on a phone by an earlier card pack never play.
+  Forge's original town tracks were removed.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files
