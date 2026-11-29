@@ -39,7 +39,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
   Forge's original town tracks were removed.
 
 - Adventure's menu music (its start screen, after tapping Adventure) is Emerald's Forge's own:
-  `adventure/common/music/emerald_adventure_menu/` (Euphoria, Future Bass, Galaxy, Neon, Shells, True Colors).
+  `adventure/common/music/emerald_adventure_menu/` (Euphoria, Future Bass, Galaxy, Neon, Shells, True Colors, Legacy, Bottom 3, Let's Grooooove,
+  Love for U, Might Jump, What).
   `MusicPlaylist.getSubDir()` returns that folder for `MENUS` while Adventure is open; Classic keeps
   `res/music/menus`. Forge's adventure menu tracks were removed.
 
