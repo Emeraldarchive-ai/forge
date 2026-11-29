@@ -7,7 +7,7 @@ import forge.sound.MusicPlaylist;
 /**
  * Emerald's Forge zone battle music: a fight on the overworld plays the battle playlist of the zone the
  * player is standing in (red zone / mountains: RED_BATTLE, emerald_battle_red; white zone / plains: WHITE_BATTLE,
- * emerald_battle_white; both under adventure/common/music).
+ * emerald_battle_white; black zone / swamps: BLACK_BATTLE, emerald_battle_black; all under adventure/common/music).
  * Zones without their own battle music, fights inside towns and dungeons, and boss fights keep Forge's music.
  * To give another zone battle music, add its playlist to MusicPlaylist and a case below.
  */
@@ -26,6 +26,9 @@ public final class EmeraldBattleMusic {
             }
             if ("white".equals(zone)) {
                 return MusicPlaylist.WHITE_BATTLE;
+            }
+            if ("black".equals(zone)) {
+                return MusicPlaylist.BLACK_BATTLE;
             }
         } catch (final Exception e) {
             e.printStackTrace();
