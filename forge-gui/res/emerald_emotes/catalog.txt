@@ -149,3 +149,26 @@ sound|roblox_oof|Roblox Oof
 sound|sad_violin|Sad Violin
 sound|spiderman_meme_song|Spiderman Meme Song
 sound|steve_says_owo|Steve Says Owo
+sound|all_my_fellas|All My Fellas
+sound|bay|Bay
+sound|boing|Boing
+sound|boom|Boom
+sound|chris_griffin_i_love_you|Chris Griffin I Love You
+sound|daddy_chill|Daddy Chill
+sound|fart|Fart
+sound|get_out|Get Out
+sound|he_cry_like_a_beech|He Cry Like A Beech
+sound|huh|Huh
+sound|knock_knock_8d|Knock Knock 8D
+sound|metal_pipe|Metal Pipe
+sound|peter_griffin|Peter Griffin
+sound|roarick_cursed|Roarick Cursed
+sound|scoreboard|Scoreboard
+sound|sus|Sus
+sound|taco_bell_bell|Taco Bell Bell
+sound|the_prowler|The Prowler
+sound|there_are_consequences_of_saying_the_n_word|There Are Consequences Of Saying The N Word
+sound|two_hours_later|Two Hours Later
+sound|vine_boom|Vine Boom
+sound|why_are_you_gay|Why Are You Gay
+sound|woh|Woh
