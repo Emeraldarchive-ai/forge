@@ -11,7 +11,8 @@ import forge.sound.MusicPlaylist;
  * green zone / forests: GREEN_BATTLE, emerald_battle_green;
  * colorless wastes ("waste"): COLORLESS_BATTLE, emerald_battle_colorless;
  * blue zone / islands: BLUE_BATTLE, emerald_battle_blue; all under adventure/common/music).
- * Zones without their own battle music, fights inside towns and dungeons, and boss fights keep Forge's music.
+ * Fights inside caves and dungeons play CAVE_BATTLE (emerald_battle_cave). Fights in towns and castles, and boss
+ * fights (BOSS, emerald_boss), don't use this.
  * To give another zone battle music, add its playlist to MusicPlaylist and a case below.
  */
 public final class EmeraldBattleMusic {
@@ -21,7 +22,17 @@ public final class EmeraldBattleMusic {
     public static MusicPlaylist forCurrentZone(final MusicPlaylist fallback) {
         try {
             if (MapStage.getInstance().isInMap()) {
-                return fallback; //inside a town, dungeon or other place
+                //inside a place: caves and dungeons (side-boss lairs too) have their own fight music
+                switch (GameScene.instance().getAdventurePlayerLocation(false, false)) {
+                    case "dungeon":
+                    case "cave":
+                    case "sidebosseasy":
+                    case "sidebossmoderate":
+                    case "sidebosshard":
+                        return MusicPlaylist.CAVE_BATTLE;
+                    default:
+                        return fallback; //towns, castles and other places
+                }
             }
             final String zone = GameScene.instance().getAdventurePlayerLocation(false, true);
             if ("red".equals(zone)) {
