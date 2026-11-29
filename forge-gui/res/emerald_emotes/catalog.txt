@@ -85,6 +85,26 @@ emote|shadow_creature|Shadow Creature|40|12|46|160|160
 emote|smug_wave|Smug Wave|40|12|102|160|160
 emote|tarot_deck|Tarot Deck|40|12|100|160|160
 emote|wizard_stare|Wizard Stare|26|12|85|160|160
+emote|blue_eyes_card|Blue Eyes Card|35|13|67|150|160
+emote|card_backs|Card Backs|15|12|93|160|160
+emote|card_deal|Card Deal|40|12|113|160|160
+emote|cowboy_skull|Cowboy Skull|40|12|42|160|160
+emote|cyclops|Cyclops|40|12|75|160|160
+emote|dragon_card|Dragon Card|26|12|69|160|160
+emote|dragon_rage|Dragon Rage|40|12|151|160|160
+emote|escalator_fail|Escalator Fail|40|16|300|124|160
+emote|fancy_lady|Fancy Lady|21|12|67|160|160
+emote|fire_mage|Fire Mage|37|12|81|160|160
+emote|hooded_figure|Hooded Figure|40|12|76|160|160
+emote|metal_beast|Metal Beast|40|12|76|160|160
+emote|moon_squid|Moon Squid|40|12|76|160|160
+emote|point_and_scream|Point And Scream|40|12|75|160|160
+emote|sleepy|Sleepy|40|12|75|160|160
+emote|talk_to_the_hand|Talk To The Hand|15|12|67|160|160
+emote|whoa_there_bucko|Whoa There Bucko|1|1|0|160|133
+emote|wolf_stare|Wolf Stare|40|12|87|160|160
+emote|you_wish_cards|You Wish Cards|34|12|67|160|160
+emote|zombie_hand|Zombie Hand|32|12|67|160|160
 sound|007|007
 sound|1738_epic|1738 Epic
 sound|475372_thousand_yard_stare|Thousand Yard Stare
