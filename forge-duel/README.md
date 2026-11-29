@@ -65,7 +65,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
   Adventure) becomes the screen (hook in `Forge.setCurrentScreen`, plus `DeckEditScene.enter/leave`) and
   shelves the previous music, which resumes where it left off when the editor closes.
 
-- Adventure pause-menu music: `adventure/common/music/emerald_pause/` (Chillax, Garden, Pause Menu 1-3;
+- Adventure pause-menu music: `adventure/common/music/emerald_pause/` (Chillax, Garden, Pause Menu 1-3, Pause Special;
   Pause Menu 2 is Future Bass cut to 3:00), playlist `MusicPlaylist.PAUSE`. `EmeraldPauseMusic.pause()` in
   `GameStage.openMenu` shelves the world music; `resume()` in `GameHUD.enter` brings it back when the game
   shows again. The Adventure menu at app start keeps the emerald_adventure_menu tracks.
@@ -87,7 +87,9 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - Overworld exploring, colorless wastes: `adventure/common/music/emerald_colorless/` (colorless_explore_1-4);
   `MusicPlaylist.COLORLESS` points there.
 - Overworld exploring, blue zone (islands): `adventure/common/music/emerald_blue/` (blue_explore_1-3, Destiny Islands
-  versions); `MusicPlaylist.BLUE` points there.
+  versions, plus Bluey); `MusicPlaylist.BLUE` points there.
+- Overworld exploring, green zone (forests): `adventure/common/music/emerald_green/` (green_explore_1-3);
+  `MusicPlaylist.GREEN` points there.
 - Boss fights: `adventure/common/music/emerald_boss/` (boss_01-11); `MusicPlaylist.BOSS` points there (only Adventure
   uses it), so Forge's old boss tracks left on phones never play.
   `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from

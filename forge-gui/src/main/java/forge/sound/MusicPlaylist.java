@@ -8,7 +8,7 @@ public enum MusicPlaylist {
     BLACK       ("emerald_black/"), //Emerald's Forge: its own black-zone overworld music (adventure/common/music/emerald_black)
     BLUE        ("emerald_blue/"), //Emerald's Forge: its own blue-zone overworld music (adventure/common/music/emerald_blue)
     RED         ("red/"),
-    GREEN       ("green/"),
+    GREEN       ("emerald_green/"), //Emerald's Forge: its own green-zone overworld music (adventure/common/music/emerald_green)
     WHITE       ("white/"),
     COLORLESS   ("emerald_colorless/"), //Emerald's Forge: its own wastes overworld music (adventure/common/music/emerald_colorless)
     CASTLE      ("castle/"),
