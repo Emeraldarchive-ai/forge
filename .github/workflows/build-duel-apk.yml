@@ -28,7 +28,7 @@ jobs:
       RELEASE_TAG: duel-latest
     steps:
       - name: Check out Emerald's Forge
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: adventure-duel
           fetch-depth: 1
@@ -59,7 +59,7 @@ jobs:
           echo "This update: V.$NEXT" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -129,7 +129,7 @@ jobs:
           echo "Published Emerald's Forge V.${{ steps.number.outputs.number }} $(cat "$OUT/build.txt")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK as a build artifact too
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: emeralds-forge-apk
           path: ${{ runner.temp }}/release/emeralds-forge.apk
