@@ -45,6 +45,8 @@ emote|low_cortisol|Low Cortisol|1|1|0|133|160
 emote|pig_butt|Pig Butt|40|13|66|157|160
 emote|princess_tease|Princess Tease|1|1|0|160|129
 emote|real_hog_rider|Real Hog Rider|1|1|0|160|159
+emote|goblin_sad|Goblin Sad|40|12|70|160|126
+emote|king_laugh|King Laugh|12|12|30|107|160
 sound|007|007
 sound|1738_epic|1738 Epic
 sound|475372_thousand_yard_stare|Thousand Yard Stare
