@@ -414,6 +414,17 @@ public final class EmeraldDaily {
 
         @Override
         public void act(final float delta) {
+            //wait behind story dialogs (a new game opens with one); show once they close
+            boolean dialog = false;
+            try {
+                dialog = forge.adventure.stage.MapStage.getInstance().isDialogOnlyInput()
+                        || forge.adventure.stage.WorldStage.getInstance().isDialogOnlyInput();
+            } catch (final Exception ignored) {
+            }
+            setVisible(!dialog);
+            if (dialog) {
+                return;
+            }
             super.act(delta);
             t += Math.min(delta, 0.05f);
             Gdx.graphics.requestRendering();
