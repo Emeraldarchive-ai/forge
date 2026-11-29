@@ -99,8 +99,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 ## Adventure Duel deck picker
 
 - The online lobby shows a "Deck: <name> ▼" button beside the mode box while an Adventure Duel is on (host and
-  client). It lists this character's Adventure decks, then every Classic-mode constructed deck (folders included,
-  marked "(Classic)"; `AdventureDuel.addClassicDecks`), and sends the pick to the
+  client). It lists this character's Adventure decks (`AdventureDuel.getDeckChoices`) and sends the pick to the
   lobby (`LobbyScreen.updateMyDeck`, now protected). The player panel's own deck button stays as before.
 
 ## Music shuffle
