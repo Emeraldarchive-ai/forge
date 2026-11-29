@@ -63,6 +63,11 @@ Android treat it as a different app and break updates), the `-duel` version suff
   Adventure) becomes the screen (hook in `Forge.setCurrentScreen`, plus `DeckEditScene.enter/leave`) and
   shelves the previous music, which resumes where it left off when the editor closes.
 
+- Adventure pause-menu music: `adventure/common/music/emerald_pause/` (Chillax, Garden, Pause Menu 1-3;
+  Pause Menu 2 is Future Bass cut to 3:00), playlist `MusicPlaylist.PAUSE`. `EmeraldPauseMusic.pause()` in
+  `GameStage.openMenu` shelves the world music; `resume()` in `GameHUD.enter` brings it back when the game
+  shows again. The Adventure menu at app start keeps the emerald_adventure_menu tracks.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files

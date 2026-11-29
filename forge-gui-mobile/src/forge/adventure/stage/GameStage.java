@@ -779,6 +779,7 @@ public abstract class GameStage extends Stage {
         if (Forge.advFreezePlayerControls)
             return;
         WorldSave.requestPreview();
+        forge.screens.EmeraldPauseMusic.pause(); //Emerald's Forge: pause-menu music
         Forge.switchScene(StartScene.instance());
     }
 

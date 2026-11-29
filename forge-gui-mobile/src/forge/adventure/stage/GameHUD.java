@@ -373,6 +373,7 @@ public class GameHUD extends Stage {
     public boolean fromWorldMap = false;
 
     public void enter() {
+        forge.screens.EmeraldPauseMusic.resume(); //Emerald's Forge: back from the pause menu, world music resumes
         updateKeys();
         Pixmap biomeImage = WorldSave.getCurrentSave().getWorld().getBiomeImage();
         miniMapTexture = Forge.getAssets().getNewMiniMapTexture(biomeImage);
