@@ -124,7 +124,7 @@ public class PlayerPanel extends FContainer {
         setSleeveIndex(slot.getSleeveIndex());
 
         devModeSwitch = new FToggleSwitch(Forge.getLocalizer().getMessage("lblNormal"), Forge.getLocalizer().getMessage("lblDevMode"));
-        devModeSwitch.setVisible(isNetworkHost());
+        devModeSwitch.setVisible(isNetworkHost() && ForgePreferences.DEV_MODE); //Emerald's Forge: hidden dev mode
 
         cbTeam.setEnabled(true);
 

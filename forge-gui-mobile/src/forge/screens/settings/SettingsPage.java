@@ -494,6 +494,7 @@ public class SettingsPage extends TabPage<SettingsScreen> {
             Forge.getLocalizer().getMessage("nlRemoveArtifacts")), 2);
 
         // ADVANCED SETTINGS TAB
+        if (ForgePreferences.DEV_MODE) //Emerald's Forge: hidden unless the dev file is present
         lstSettings.addItem(new BooleanSetting(FPref.DEV_MODE_ENABLED,
             Forge.getLocalizer().getMessage("cbDevMode"),
             Forge.getLocalizer().getMessage("nlDevMode")) {

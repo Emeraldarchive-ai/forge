@@ -181,7 +181,7 @@ public final class EmeraldPackOpening extends Group {
 
         revealAll = Controls.newTextButton("Reveal All", this::revealAll);
         revealAll.setSize(Math.max(90, revealAll.getPrefWidth() + 16), 24);
-        revealAll.setPosition(getWidth() - revealAll.getWidth() - 8, 8);
+        revealAll.setPosition(getWidth() - revealAll.getWidth() - 8, getHeight() - revealAll.getHeight() - 8); //top right, clear of the gold and shard counters
         revealAll.setVisible(false);
         stage.addActor(revealAll);
         EmeraldSfx.play(EmeraldSfx.PACK_RUSTLE);

@@ -406,7 +406,11 @@ public final class FModel {
             }
         }
 
-        ForgePreferences.DEV_MODE = getPreferences().getPrefBoolean(FPref.DEV_MODE_ENABLED);
+        //Emerald's Forge: dev mode is hidden. It only turns on when a file named emerald_dev
+        //sits in the app's Forge folder (pushed from a PC with adb); the setting can't do it.
+        final boolean emeraldDev = new File(ForgeConstants.ASSETS_DIR, "emerald_dev").exists();
+        getPreferences().setPref(FPref.DEV_MODE_ENABLED, String.valueOf(emeraldDev));
+        ForgePreferences.DEV_MODE = emeraldDev;
 
         getMagicDb().setStandardPredicate(getFormats().getStandard().getFilterRules());
         getMagicDb().setPioneerPredicate(getFormats().getPioneer().getFilterRules());
