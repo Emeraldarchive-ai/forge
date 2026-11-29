@@ -275,9 +275,20 @@ public class SoundSystem {
         }
     }
 
+    /** Emerald's Forge: music volume multiplier, lowered while an emote sound plays (1 = normal). */
+    private float musicDuck = 1f;
+
+    /** Emerald's Forge: lowers (or restores, with 1) the background music under emote sounds. */
+    public void setMusicDuck(float value) {
+        musicDuck = Math.max(0f, Math.min(1f, value));
+        if (currentTrack != null) {
+            currentTrack.setVolume(FModel.getPreferences().getPrefInt(FPref.UI_VOL_MUSIC) * musicDuck / 100f);
+        }
+    }
+
     public void refreshVolume() {
         if (currentTrack != null) {
-            currentTrack.setVolume(FModel.getPreferences().getPrefInt(FPref.UI_VOL_MUSIC) / 100f);
+            currentTrack.setVolume(FModel.getPreferences().getPrefInt(FPref.UI_VOL_MUSIC) * musicDuck / 100f);
         }
         else if (currentPlaylist != null) {
             changeBackgroundTrack();
@@ -334,7 +345,7 @@ public class SoundSystem {
 
     public void fadeModifier(float value) {
         if (currentTrack != null) {
-            currentTrack.setVolume((FModel.getPreferences().getPrefInt(FPref.UI_VOL_MUSIC)*value)/100f);
+            currentTrack.setVolume((FModel.getPreferences().getPrefInt(FPref.UI_VOL_MUSIC)*value*musicDuck)/100f);
         }
     }
 

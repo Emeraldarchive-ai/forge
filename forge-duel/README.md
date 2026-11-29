@@ -48,7 +48,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 
 - 81 muted looping videos in `forge-gui/res/adventure/common/emerald_backgrounds/` (304x540 H.264, audio
   stripped). `EmeraldAdventureBackground` plays a random one behind the Adventure start menu, filling the
-  screen, and dips through black to another every 30 s; the menu's own picture (its first UI element)
+  screen, and dips through black to another every 5 s; the menu's own picture (its first UI element)
   is hidden while a video shows and comes back if videos can't play.
 - Decoding is Android's MediaPlayer into a SurfaceTexture / GL_TEXTURE_EXTERNAL_OES texture
   (`forge-gui-android/src/forge/app/AndroidVideoPlayer.java`, via `IDeviceAdapter.createVideoPlayer()`,
@@ -91,6 +91,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
   picture (`MatchScreen.drawOverlay`) with its paired sound. The AI never emotes.
 - Online duels: an emote travels as a tagged chat message (`\u00a7emerald-emote|nonce|emote|sound`);
   `OnlineChatScreen.addMessage` shows it over the opponent's picture and keeps it out of the chat.
+- While any emote sound plays (yours, the opponent's or a shop preview) the music drops to 15%
+  (`SoundSystem.setMusicDuck`) and comes back when the sounds finish.
 - Art and sounds: card pack `res/emerald_emotes/` (`emotes/<id>.png` sprite sheets, `sounds/<id>.mp3`,
   `catalog.txt`). Rebuild with `forge-duel/tools/emotes.py` (GIFs/animated PNGs become sprite sheets of up
   to 40 frames at 160 px; sounds 128 kbps). Removing an emote from the catalog hides it even if owned.

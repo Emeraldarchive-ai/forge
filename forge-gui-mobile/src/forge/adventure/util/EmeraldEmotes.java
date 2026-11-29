@@ -9,6 +9,7 @@ import forge.adventure.player.AdventurePlayer;
 import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences;
 import forge.model.FModel;
+import forge.sound.SoundSystem;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -104,6 +105,8 @@ public final class EmeraldEmotes {
     private static final Map<String, String> pairs = new HashMap<>();
     private static final Map<String, Music> playing = new HashMap<>();
     private static final long START = System.nanoTime();
+    /** Music volume while an emote sound plays. */
+    private static final float MUSIC_UNDER_EMOTE = 0.15f;
 
     private EmeraldEmotes() { }
 
@@ -286,6 +289,7 @@ public final class EmeraldEmotes {
     /**
      * Plays an emote sound at Forge's sound-effects volume (silent when sound effects are off).
      * Each channel ("me", "them", "preview") plays one sound at a time: a new one stops the last.
+     * The background music drops to 15% while any emote sound plays.
      */
     public static void playSound(final String channel, final String soundId) {
         stopSound(channel);
@@ -315,9 +319,11 @@ public final class EmeraldEmotes {
                     playing.remove(channel);
                 }
                 done.dispose();
+                updateMusicDuck();
             }));
             playing.put(channel, m);
             m.play();
+            updateMusicDuck();
         } catch (final Exception e) {
             e.printStackTrace();
         }
@@ -332,6 +338,16 @@ public final class EmeraldEmotes {
             } catch (final Exception e) {
                 e.printStackTrace();
             }
+            updateMusicDuck();
+        }
+    }
+
+    /** The music goes quiet while any emote sound plays and comes back when they've all finished. */
+    private static void updateMusicDuck() {
+        try {
+            SoundSystem.instance.setMusicDuck(playing.isEmpty() ? 1f : MUSIC_UNDER_EMOTE);
+        } catch (final Exception e) {
+            e.printStackTrace();
         }
     }
 

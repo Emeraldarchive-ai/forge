@@ -20,13 +20,13 @@ import forge.localinstance.properties.ForgeConstants;
 /**
  * Emerald's Forge moving backgrounds for the Adventure start menu. A random video from
  * res/adventure/common/emerald_backgrounds/ plays muted and looping behind the buttons, filling the
- * screen; every 30 seconds it dips through black to another one. Videos are decoded by the platform
+ * screen; every 5 seconds it dips through black to another one. Videos are decoded by the platform
  * (IDeviceAdapter.createVideoPlayer, Android only) into an external OES texture drawn with a small shader.
  * Wherever that isn't available, or a video fails, the menu's normal background image stays.
  */
 public final class EmeraldAdventureBackground {
     private static final String DIR = ForgeConstants.ADVENTURE_COMMON_DIR + "emerald_backgrounds" + File.separator;
-    private static final float SWITCH_SECONDS = 30f;
+    private static final float SWITCH_SECONDS = 5f;
     private static final float FADE_SECONDS = 0.6f;
     private static final int GL_TEXTURE_EXTERNAL_OES = 0x8D65;
 
