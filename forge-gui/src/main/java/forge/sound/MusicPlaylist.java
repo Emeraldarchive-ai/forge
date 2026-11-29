@@ -12,7 +12,7 @@ public enum MusicPlaylist {
     WHITE       ("white/"),
     COLORLESS   ("colorless/"),
     CASTLE      ("castle/"),
-    CAVE        ("cave/"),
+    CAVE        ("emerald_cave/"), //Emerald's Forge: its own music for exploring caves and dungeons (adventure/common/music/emerald_cave)
     TOWN        ("emerald_town/"), //Emerald's Forge: its own town music (adventure/common/music/emerald_town)
     BOSS        ("emerald_boss/"), //Emerald's Forge: its own boss music (adventure/common/music/emerald_boss); only Adventure uses BOSS
     MENUS       ("menus/"),

@@ -79,6 +79,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
   Blue zone (islands): `adventure/common/music/emerald_battle_blue/` (blue_1-7), `MusicPlaylist.BLUE_BATTLE`.
   Inside caves, dungeons and side-boss lairs (`getAdventurePlayerLocation(false, false)`): `emerald_battle_cave/`
   (cave_1-3), `MusicPlaylist.CAVE_BATTLE`. Towns and castles keep `MATCH`.
+- Exploring caves, dungeons and side-boss lairs: `adventure/common/music/emerald_cave/` (cave_explore_1-2);
+  `MusicPlaylist.CAVE` points there (only Adventure uses it).
 - Boss fights: `adventure/common/music/emerald_boss/` (boss_01-11); `MusicPlaylist.BOSS` points there (only Adventure
   uses it), so Forge's old boss tracks left on phones never play.
   `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from
