@@ -1,4 +1,10 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.8
+- Fixed: What's New, Daily and Collection covered the Adventure menu on tall screens. They're now in one Extras button (beside Classic on tall screens, top-right on wide ones).
+- Fixed: tapping Daily with no game loaded froze the whole menu until you restarted the app.
+- Fixed: the first column of emotes in the Shop was cut off.
+- The menu buttons now hide while a page (Shop, Daily, Collection, What's New) is open over them.
+- The daily chest's lid and reward text no longer overlap.
 ## V.7
 - Titles and frames: show off a title on your picture and a frame around it in matches, and your friend sees them in duels. Buy them in the Shop, or earn the gold-starred ones by playing (beat bosses, open packs, win duels, conquer each zone and more). Earned ones can never be bought.
 - The Emote Shop is now just the Shop, with new Titles and Frames tabs.
