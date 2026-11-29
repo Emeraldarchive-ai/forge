@@ -348,13 +348,15 @@ public final class EmeraldCosmetics {
     private static Texture paint(final String style, final float phase) {
         final int n = 160;
         final Pixmap p = new Pixmap(n, n, Pixmap.Format.RGBA8888);
-        final float inner = 0.70f, outer = 0.96f; //square ring between these (in -1..1 units)
+        final boolean crown = "crown".equals(style);
+        final float inner = crown ? 0.62f : 0.70f, outer = crown ? 0.82f : 0.96f; //square ring between these (-1..1 units)
         for (int y = 0; y < n; y++) {
             for (int x = 0; x < n; x++) {
                 final float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
                 final float d = Math.max(Math.abs(u), Math.abs(v)); //square distance
-                final boolean crownSpike = "crown".equals(style) && v < -0.70f
-                        && Math.abs(((u + 1f) * 2.5f) % 1f - 0.5f) < (-0.70f - v) * 1.2f && v > -1f;
+                //the crown: five gold points rising above the top edge
+                final boolean crownSpike = crown && v < -outer && Math.abs(u) < outer
+                        && Math.abs(((u + outer) / (2f * outer) * 5f) % 1f - 0.5f) < (v + 1f) / (1f - outer) * 0.5f;
                 if ((d < inner || d > outer) && !crownSpike) {
                     continue;
                 }
@@ -405,7 +407,12 @@ public final class EmeraldCosmetics {
                         r = 0.1f + 0.25f * bevel; g = 0.6f + 0.4f * bevel; b = 0.35f + 0.3f * bevel;
                         break;
                 }
-                if (across < 0.06f || across > 0.94f) { //dark edge lines
+                if (crownSpike && d > outer) { //bright gold points, a red jewel on each tip
+                    r = 1f; g = 0.82f; b = 0.3f;
+                    if (v < -0.95f) {
+                        r = 1f; g = 0.2f; b = 0.25f;
+                    }
+                } else if (across < 0.06f || across > 0.94f) { //dark edge lines
                     r *= 0.4f; g *= 0.4f; b *= 0.4f;
                 }
                 p.drawPixel(x, y, Color.rgba8888(MathUtils.clamp(r, 0f, 1f), MathUtils.clamp(g, 0f, 1f), MathUtils.clamp(b, 0f, 1f), a));
