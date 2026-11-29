@@ -10,7 +10,7 @@ public enum MusicPlaylist {
     RED         ("red/"),
     GREEN       ("green/"),
     WHITE       ("white/"),
-    COLORLESS   ("colorless/"),
+    COLORLESS   ("emerald_colorless/"), //Emerald's Forge: its own wastes overworld music (adventure/common/music/emerald_colorless)
     CASTLE      ("castle/"),
     CAVE        ("emerald_cave/"), //Emerald's Forge: its own music for exploring caves and dungeons (adventure/common/music/emerald_cave)
     TOWN        ("emerald_town/"), //Emerald's Forge: its own town music (adventure/common/music/emerald_town)
