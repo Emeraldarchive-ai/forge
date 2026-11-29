@@ -26,6 +26,25 @@ emote|walter|Walter|29|19|50|105|105
 emote|wildin|Wildin|25|12|20|160|160
 emote|wtf|Wtf|1|1|0|149|150
 emote|yoink|Yoink|40|18|144|112|112
+emote|angry_manga|Angry Manga|1|1|0|160|107
+emote|archer_queen_court|Archer Queen Court|40|12|147|160|80
+emote|bats_reaction|Bats Reaction|1|1|0|105|160
+emote|blushing_recruit|Blushing Recruit|40|12|36|160|155
+emote|bro_cost_5_elixir|Bro Cost 5 Elixir|40|17|84|120|160
+emote|bubble_cry|Bubble Cry|29|12|80|160|152
+emote|chest_opening|Chest Opening|40|22|222|92|160
+emote|giant_laugh|Giant Laugh|1|1|0|160|160
+emote|good_boy|Good Boy|1|1|0|160|160
+emote|his_time_will_come|His Time Will Come|40|14|293|141|160
+emote|king_cheer|King Cheer|14|14|30|66|68
+emote|king_middle_finger|King Middle Finger|37|13|20|157|160
+emote|king_tears|King Tears|40|17|72|114|160
+emote|knight_stare|Knight Stare|40|14|63|144|144
+emote|lava_walk|Lava Walk|1|1|0|158|160
+emote|low_cortisol|Low Cortisol|1|1|0|133|160
+emote|pig_butt|Pig Butt|40|13|66|157|160
+emote|princess_tease|Princess Tease|1|1|0|160|129
+emote|real_hog_rider|Real Hog Rider|1|1|0|160|159
 sound|007|007
 sound|1738_epic|1738 Epic
 sound|475372_thousand_yard_stare|Thousand Yard Stare
