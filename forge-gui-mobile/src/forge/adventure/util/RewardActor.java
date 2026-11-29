@@ -1511,6 +1511,11 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
         //val[Matrix4.M32]=0.0002f;
         worldTransform.set(val);
         worldTransform.translate(getX() + getWidth() / 2, getY() + getHeight() / 2, 0);
+        //Emerald's Forge: the pack opening spins and grows cards as they're dealt (both 0/1 otherwise)
+        if (getRotation() != 0)
+            worldTransform.rotate(0, 0, 1, getRotation());
+        if (getScaleX() != 1 || getScaleY() != 1)
+            worldTransform.scale(getScaleX(), getScaleY(), 1);
         if (clicked) {
             worldTransform.rotate(0, 1, 0, 180 * flipProcess);
         }

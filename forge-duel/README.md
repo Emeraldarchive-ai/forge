@@ -96,6 +96,16 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
   and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
 
+## Booster pack opening
+
+- Opening a booster from the Adventure inventory plays `EmeraldPackOpening` over the reward screen (hooks:
+  `InventoryScene.openBooster` -> `request`, `RewardScene.loadRewards` -> `clear` / `startIfRequested`).
+- The pack (the set's booster picture if it's on the phone, else a generated emerald foil pack with the set name)
+  drops in and floats; tap or wait 1.6 s -> it shakes and glows, bursts (flash, light rays, sparks) and its top
+  tears off -> cards are dealt face down from the centre, spinning into place (`RewardActor.computeTransform`
+  honours actor rotation/scale) -> commons/uncommons turn over one by one; rares (gold glow) and mythics
+  (orange glow) wait for a tap and burst when turned. "Reveal All" turns the rest. Tapping skips the deal.
+
 ## Emote shop
 
 - Adventure menu (start and pause): the "Emotes" button shares the Load row while a game is loaded and opens

@@ -512,6 +512,7 @@ public class RewardScene extends UIScene {
     }
 
     public void loadRewards(Array<Reward> newRewards, Type type, ShopActor shopActor) {
+        forge.adventure.util.EmeraldPackOpening.clear(); //Emerald's Forge: drop an unfinished pack opening
         // a shop's own warning covers its stock
         exclusionNoticePending = type != Type.Shop && RewardData.takeRewardChangedByExclusions();
         if (Forge.getCurrentScene() == this)
@@ -800,6 +801,7 @@ public class RewardScene extends UIScene {
             updateBuyButtons();
             updateRestockButton();
         }
+        forge.adventure.util.EmeraldPackOpening.startIfRequested(stage, generated); //Emerald's Forge: booster opened
     }
 
     private void updateBuyButtons() {
