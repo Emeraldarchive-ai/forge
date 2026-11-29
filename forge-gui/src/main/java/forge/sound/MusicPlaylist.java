@@ -14,7 +14,7 @@ public enum MusicPlaylist {
     CASTLE      ("castle/"),
     CAVE        ("cave/"),
     TOWN        ("emerald_town/"), //Emerald's Forge: its own town music (adventure/common/music/emerald_town)
-    BOSS        ("boss/"),
+    BOSS        ("emerald_boss/"), //Emerald's Forge: its own boss music (adventure/common/music/emerald_boss); only Adventure uses BOSS
     MENUS       ("menus/"),
     RED_BATTLE  ("emerald_battle_red/"), //Emerald's Forge: battles in the red zone / mountains (adventure/common/music/emerald_battle_red)
     WHITE_BATTLE("emerald_battle_white/"), //Emerald's Forge: battles in the white zone / plains (adventure/common/music/emerald_battle_white)
