@@ -30,7 +30,7 @@ import java.util.Set;
  * Adventure save (AdventurePlayer.save/load call {@link #save} and {@link #load}).
  */
 public final class EmeraldEmotes {
-    public static final int PRICE = 1000;
+    public static final int PRICE = 100;
     private static final String DIR = "emerald_emotes/";
 
     /** One emote: its sprite sheet layout. */

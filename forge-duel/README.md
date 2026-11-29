@@ -81,7 +81,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 
 - Adventure menu (start and pause): the "Emotes" button shares the Load row while a game is loaded and opens
   `EmeraldEmoteShop` (scene2d layer on StartScene's stage; Android back closes it). Tabs: Emotes, Sounds
-  (each `EmeraldEmotes.PRICE` = 1000 Adventure gold, asks first), My Emotes (pick a sound for each owned
+  (each `EmeraldEmotes.PRICE` = 100 Adventure gold, asks first), My Emotes (pick a sound for each owned
   emote, change or remove it any time).
 - Ownership and pairs are saved in the Adventure save (`emeraldEmotes`, `emeraldEmoteSounds`,
   `emeraldEmotePairs`; hooks in `AdventurePlayer.save/load/clear`), so each character has its own.
