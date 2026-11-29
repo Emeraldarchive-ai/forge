@@ -73,6 +73,8 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
     private final FButton btnHost;
     private final FButton btnJoin;
     private final FComboBox<String> cmbMode = new FComboBox<>();
+    /** Emerald's Forge: Adventure Duel deck picker, next to the mode box, for host and client alike. */
+    private final FButton btnDuelDeck = new FButton("Deck");
     private final FButton btnSetUpEvent;
     private final FButton btnStartEvent;
     private final FButton btnStartMatch;
@@ -132,6 +134,11 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
         cmbMode.setFont(FSkinFont.get(12));
         cmbMode.setChangedHandler(e -> onModeChanged());
         add(cmbMode);
+
+        btnDuelDeck.setFont(FSkinFont.get(12));
+        btnDuelDeck.setCommand(e -> chooseDuelDeck());
+        btnDuelDeck.setVisible(false);
+        add(btnDuelDeck);
 
         btnSetUpEvent = new FButton(Forge.getLocalizer().getMessage("lblNetworkNewEventButton"));
         btnSetUpEvent.setCommand(e -> openSetUpEventDialog());
@@ -700,6 +707,12 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
                 setVariantsVisible(false);
             }
             cmbMode.setBounds(padding, startY + padding, comboW, fieldH);
+            //Emerald's Forge: the duel's deck picker shares the mode box's row
+            btnDuelDeck.setVisible(AdventureDuel.isActive());
+            if (AdventureDuel.isActive()) {
+                btnDuelDeck.setText(AdventureDuel.getDeckLabel() + "  \u25BC");
+                btnDuelDeck.setBounds(padding * 2 + comboW, startY + padding, width - comboW - padding * 3, fieldH);
+            }
             // Give the combo its own row in both modes so the player list starts at the
             // same height; in Limited the hidden variants row leaves that slot blank
             float superStartY = startY + padding + fieldH;
@@ -822,6 +835,28 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
                 }
             }
         }
+    }
+
+    /** Emerald's Forge: pick which Adventure deck to duel with, then send it to the lobby. */
+    private void chooseDuelDeck() {
+        if (!AdventureDuel.isActive()) {
+            return;
+        }
+        forge.toolbox.GuiChoose.oneOrNone("Choose your Adventure deck", AdventureDuel.getDeckChoices(), choice -> {
+            if (choice == null) {
+                return;
+            }
+            AdventureDuel.chooseDeck(choice);
+            btnDuelDeck.setText(AdventureDuel.getDeckLabel() + "  \u25BC");
+            GameLobby lobby = getLobby();
+            if (lobby != null) {
+                for (int i = 0; i < lobby.getNumberOfSlots(); i++) {
+                    if (lobby.getSlot(i) != null && lobby.getSlot(i).getType() == LobbySlotType.LOCAL) {
+                        updateMyDeck(i);
+                    }
+                }
+            }
+        });
     }
 
     @Override

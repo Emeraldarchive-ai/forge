@@ -968,7 +968,7 @@ public abstract class LobbyScreen extends LaunchScreen implements ILobbyView {
             playerChangeListener.update(index, UpdateLobbyPlayerEvent.teamUpdate(team));
         }
     }
-    void updateMyDeck(int index) {
+    protected void updateMyDeck(int index) { //Emerald's Forge: protected so the online lobby's duel deck picker can use it
         /* updateMyDeck is called via button handler when the user set their deck on network play*/
 
         //safety check

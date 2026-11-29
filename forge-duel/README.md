@@ -96,6 +96,12 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `GameScene.getAdventurePlayerLocation` (biome name). Boss fights keep `BOSS`; fights inside towns/dungeons
   and in other zones keep `MATCH`. Another zone: add a playlist and a case in `EmeraldBattleMusic`.
 
+## Adventure Duel deck picker
+
+- The online lobby shows a "Deck: <name> ▼" button beside the mode box while an Adventure Duel is on (host and
+  client). It lists this character's Adventure decks (`AdventureDuel.getDeckChoices`) and sends the pick to the
+  lobby (`LobbyScreen.updateMyDeck`, now protected). The player panel's own deck button stays as before.
+
 ## Music shuffle
 
 - `MusicPlaylist.getRandomFilename` shuffles each playlist like a music player: every track plays once in random
