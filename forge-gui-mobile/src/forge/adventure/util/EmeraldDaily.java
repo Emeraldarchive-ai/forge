@@ -366,6 +366,7 @@ public final class EmeraldDaily {
             setTouchable(Touchable.enabled);
             final int day = nextStreakDay();
             title = label("[%140][#FFD966]Daily Reward  [%100][#E9FFF5]Day " + day + " of 7");
+            EmeraldSfx.play(EmeraldSfx.PACK_RUSTLE);
             prize = label("");
             hint = label("[#A9FFD9]Tap the chest to open it");
             addActor(title);
@@ -376,6 +377,8 @@ public final class EmeraldDaily {
                 public void clicked(final InputEvent event, final float x, final float y) {
                     if (openedAt < 0f) {
                         openedAt = t;
+                        EmeraldSfx.play(EmeraldSfx.PACK_BURST, 0.8f, 1.1f);
+                        EmeraldSfx.play(EmeraldSfx.RARE_REVEAL);
                         final String got = openChest();
                         prize.setText("[%130][#FFFFFF]You got " + got.replace("[", "[[") + "!");
                         prize.setVisible(true);

@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * Emerald's Forge emote shop, opened from the Adventure menu's "Emotes" button. Three tabs:
- * Emotes and Sounds to buy (each {@link EmeraldEmotes#PRICE} gold), and My Emotes, where each owned emote
+ * Emotes (still 50 gold, moving 150) and Sounds (100) to buy, and My Emotes, where each owned emote
  * gets one of the owned sounds (or none), changeable any time.
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
@@ -196,8 +196,8 @@ public final class EmeraldEmoteShop {
             tile.add(new EmoteActor(e)).size(size).row();
             tile.add(wrapped(e.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
             final boolean owned = EmeraldEmotes.ownsEmote(e.id);
-            final TextraButton buy = Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.PRICE + " gold",
-                    () -> confirmBuy(e.name, () -> EmeraldEmotes.buyEmote(e.id)));
+            final TextraButton buy = Controls.newTextButton(owned ? "Owned" : e.price() + " gold",
+                    () -> confirmBuy(e.name, e.price(), () -> EmeraldEmotes.buyEmote(e.id)));
             buy.setDisabled(owned);
             tile.add(buy).width(tileW - 8).height(portrait ? 24 : 18);
             content.add(tile).width(tileW).pad(2).padBottom(6);
@@ -214,8 +214,8 @@ public final class EmeraldEmoteShop {
             content.add(Controls.newTextButton("Play", () -> EmeraldEmotes.playSound("preview", s.id)))
                     .width(50).height(portrait ? 24 : 18).padRight(4);
             final boolean owned = EmeraldEmotes.ownsSound(s.id);
-            final TextraButton buy = Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.PRICE + " gold",
-                    () -> confirmBuy(s.name, () -> EmeraldEmotes.buySound(s.id)));
+            final TextraButton buy = Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.SOUND_PRICE + " gold",
+                    () -> confirmBuy(s.name, EmeraldEmotes.SOUND_PRICE, () -> EmeraldEmotes.buySound(s.id)));
             buy.setDisabled(owned);
             content.add(buy).width(portrait ? 76 : 80).height(portrait ? 24 : 18).padTop(2).padBottom(2).row();
         }
@@ -303,13 +303,13 @@ public final class EmeraldEmoteShop {
         show(Tab.MINE);
     }
 
-    private void confirmBuy(final String name, final java.util.function.BooleanSupplier buy) {
-        if (EmeraldEmotes.gold() < EmeraldEmotes.PRICE) {
-            host.showDialog(host.createGenericDialog("", "You need " + EmeraldEmotes.PRICE + " gold to buy " + name + ".",
+    private void confirmBuy(final String name, final int price, final java.util.function.BooleanSupplier buy) {
+        if (EmeraldEmotes.gold() < price) {
+            host.showDialog(host.createGenericDialog("", "You need " + price + " gold to buy " + name + ".",
                     Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
         }
-        host.showDialog(host.createGenericDialog("", "Buy " + name + " for " + EmeraldEmotes.PRICE + " gold?", "Buy",
+        host.showDialog(host.createGenericDialog("", "Buy " + name + " for " + price + " gold?", "Buy",
                 Forge.getLocalizer().getMessage("lblCancel"), () -> {
                     host.removeDialog();
                     if (buy.getAsBoolean()) {

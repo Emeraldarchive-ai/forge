@@ -1,5 +1,8 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.7
+- Battlefield effects: rares burst with gold light when they hit the battlefield, mythics with orange fire. Creatures with 5+ power slam down with a shock ring and shake the screen. Taking 5+ damage at once shakes the screen and flashes your picture red; gaining 5+ life glows green.
+- Pack opening sounds: foil rustle, a charge-up, the burst, a swish for every card dealt, and big reveal stings for rares and mythics (also on the daily chest).
+- New emote prices: still emotes 50 gold, moving emotes 150, sounds 100.
 - Daily quests: three new quests every day (win fights, win in a zone, beat a boss, win in caves, open packs, send emotes, shop for emotes). Claim gold or a free emote or sound on the Daily page.
 - Daily login chest: the first time you enter the world each day, tap the treasure chest. A 7-day streak climbs from 50 gold to a free booster pack on day 7.
 - Collection book: every set you own cards from, how complete it is, and your rare and mythic pulls. Open a set to see which cards you have and which you're missing.
@@ -14,7 +17,7 @@
 - Music now truly shuffles: every track plays once before any repeats.
 - This What's New page.
 ## V.6
-- Emote shop: 160 emotes and 125 sounds, now 100 gold each.
+- Emote shop: 160 emotes and 125 sounds, 100 gold each.
 - Music quiets down while an emote sound plays.
 - Adventure menu backgrounds change every 5 seconds.
 - Battle music for every zone (red, white, black, green, blue, wastes), boss fights, and caves and dungeons.

@@ -408,6 +408,7 @@ public class MatchScreen extends FScreen {
     public void onClose(Consumer<Boolean> canCloseCallback) {
         EmeraldEmoteMatch.reset(); //Emerald's Forge: stop emote sounds when leaving the match
         EmeraldVictory.reset();
+        EmeraldCardFX.reset();
         MatchController.writeMatchPreferences();
         SoundSystem.instance.setBackgroundMusic(MusicPlaylist.MENUS);
         if (chat != null) {
@@ -716,6 +717,19 @@ public class MatchScreen extends FScreen {
         return new Rectangle(0, VPrompt.HEIGHT, scroller.getWidth(), getHeight() - 2 * VPrompt.HEIGHT);
     }
 
+    /** Emerald's Forge: the whole screen shakes when a huge creature lands or a player takes a big hit. */
+    @Override
+    public void draw(Graphics g) {
+        final float shake = EmeraldCardFX.shakeAngle();
+        if (shake == 0f) {
+            super.draw(g);
+            return;
+        }
+        g.startRotateTransform(getWidth() / 2f, getHeight() / 2f, shake);
+        super.draw(g);
+        g.endTransform();
+    }
+
     @Override
     protected void drawOverlay(Graphics g) {
         final GameView game = MatchController.instance.getGameView();
@@ -753,6 +767,8 @@ public class MatchScreen extends FScreen {
 
         drawArcs(g);
         CardFlightOverlay.draw(g, bottomPlayerPanel.getPlayer(), getHeight());
+        EmeraldCardFX.update(game); //Emerald's Forge: rare bursts, big-creature slams, damage flashes
+        EmeraldCardFX.draw(g, this);
         EmeraldEmoteMatch.draw(g, this); //Emerald's Forge: emotes over the players' pictures
         EmeraldVictory.draw(g, getWidth(), getHeight()); //Emerald's Forge: VICTORY / DEFEAT banner
         drawCardPreview(g);

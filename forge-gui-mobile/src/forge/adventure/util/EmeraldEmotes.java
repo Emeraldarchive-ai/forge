@@ -26,11 +26,11 @@ import java.util.Set;
  * <p>
  * The art and sounds ship in the card pack under res/emerald_emotes: emotes/&lt;id&gt;.png is a sprite sheet
  * (frames left to right, then the next row), sounds/&lt;id&gt;.mp3, and catalog.txt lists both.
- * Everything costs {@link #PRICE} Adventure gold. Owned emotes, owned sounds and the pairs are kept in the
+ * Prices in Adventure gold: still emotes {@link #STILL_PRICE}, moving emotes {@link #MOVING_PRICE}, sounds {@link #SOUND_PRICE}. Owned emotes, owned sounds and the pairs are kept in the
  * Adventure save (AdventurePlayer.save/load call {@link #save} and {@link #load}).
  */
 public final class EmeraldEmotes {
-    public static final int PRICE = 100;
+    public static final int STILL_PRICE = 50, MOVING_PRICE = 150, SOUND_PRICE = 100;
     private static final String DIR = "emerald_emotes/";
 
     /** One emote: its sprite sheet layout. */
@@ -47,6 +47,11 @@ public final class EmeraldEmotes {
             this.frameMs = frameMs;
             this.frameW = frameW;
             this.frameH = frameH;
+        }
+
+        /** What it costs: moving emotes more than still ones. */
+        public int price() {
+            return frames > 1 ? MOVING_PRICE : STILL_PRICE;
         }
 
         /** Width / height of a frame. */
@@ -251,9 +256,9 @@ public final class EmeraldEmotes {
         return p == null ? 0 : p.getGold();
     }
 
-    /** Buys an emote for {@link #PRICE} gold. @return whether it was bought */
+    /** Buys an emote for its price. @return whether it was bought */
     public static boolean buyEmote(final String id) {
-        if (emote(id) == null || ownedEmotes.contains(id) || !pay()) {
+        if (emote(id) == null || ownedEmotes.contains(id) || !pay(emote(id).price())) {
             return false;
         }
         ownedEmotes.add(id);
@@ -261,9 +266,9 @@ public final class EmeraldEmotes {
         return true;
     }
 
-    /** Buys an emote sound for {@link #PRICE} gold. @return whether it was bought */
+    /** Buys an emote sound for {@link #SOUND_PRICE} gold. @return whether it was bought */
     public static boolean buySound(final String id) {
-        if (sound(id) == null || ownedSounds.contains(id) || !pay()) {
+        if (sound(id) == null || ownedSounds.contains(id) || !pay(SOUND_PRICE)) {
             return false;
         }
         ownedSounds.add(id);
@@ -303,12 +308,12 @@ public final class EmeraldEmotes {
         return "the " + s.name + " sound";
     }
 
-    private static boolean pay() {
+    private static boolean pay(final int price) {
         final AdventurePlayer p = Current.player();
-        if (p == null || p.getGold() < PRICE) {
+        if (p == null || p.getGold() < price) {
             return false;
         }
-        p.takeGold(PRICE);
+        p.takeGold(price);
         return true;
     }
 

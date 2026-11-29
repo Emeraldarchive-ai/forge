@@ -184,6 +184,7 @@ public final class EmeraldPackOpening extends Group {
         revealAll.setPosition(getWidth() - revealAll.getWidth() - 8, 8);
         revealAll.setVisible(false);
         stage.addActor(revealAll);
+        EmeraldSfx.play(EmeraldSfx.PACK_RUSTLE);
     }
 
     /** The image key of the set's booster picture, picked the way the reward screen picks it. */
@@ -249,6 +250,7 @@ public final class EmeraldPackOpening extends Group {
         phase = Phase.SHAKE;
         t = 0;
         hint.setVisible(false);
+        EmeraldSfx.play(EmeraldSfx.PACK_CHARGE);
     }
 
     /** Puts every card in its place at once. */
@@ -386,6 +388,7 @@ public final class EmeraldPackOpening extends Group {
                 if (t >= SHAKE) {
                     phase = Phase.BURST;
                     t = 0;
+                    EmeraldSfx.play(EmeraldSfx.PACK_BURST);
                     burst(getWidth() / 2f, getHeight() / 2f, Math.min(getWidth(), getHeight()) * 1.5f, BURST_COLOR);
                     for (int i = 0; i < 60; i++) {
                         spark(getWidth() / 2f, getHeight() / 2f, 320f, BURST_COLOR);
@@ -408,6 +411,7 @@ public final class EmeraldPackOpening extends Group {
             case DEAL:
                 while (dealt < cards.size() && t >= dealt * DEAL_GAP) {
                     land((int) dealt, false);
+                    EmeraldSfx.play(EmeraldSfx.CARD_DEAL, 0.7f, MathUtils.random(0.9f, 1.15f));
                     dealt++;
                 }
                 if (dealt >= cards.size() && t >= (cards.size() - 1) * DEAL_GAP + DEAL_TIME) {
@@ -438,6 +442,8 @@ public final class EmeraldPackOpening extends Group {
             if (a.clicked && !wasClicked.get(i)) {
                 wasClicked.set(i, true);
                 if (isRare(a) && phase.ordinal() >= Phase.REVEAL.ordinal()) {
+                    final PaperCard pc = a.getReward().getCard();
+                    EmeraldSfx.play(pc != null && pc.getRarity() == CardRarity.MythicRare ? EmeraldSfx.MYTHIC_REVEAL : EmeraldSfx.RARE_REVEAL);
                     final Vector2 c = centreOf(a);
                     burst(c.x, c.y, a.getHeight() * 2.4f, glowColor(a));
                     for (int k = 0; k < 24; k++) {

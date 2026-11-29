@@ -115,6 +115,18 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `forge-gui-android/assets/emerald/whats_new.txt` (add a "## V.n" block each release). Opens by itself once per
   new version (`emerald_whats_new_seen.txt`).
 
+## Battlefield effects, pack sounds, emote prices (V.7)
+
+- `EmeraldCardFX` (update + draw from `MatchScreen.drawOverlay`) compares battlefields and life totals each frame:
+  new rare -> gold ray burst + `rare_reveal`; new mythic -> orange burst with embers + `mythic_reveal`; creature with
+  power 5+ -> shock ring, low boom, screen shake; 5+ damage at once -> shake + red pulse on the avatar; 5+ life
+  gained -> green glow. `MatchScreen.draw` tilts the whole screen by `shakeAngle()` (decaying, max ~1.4 degrees).
+- `EmeraldSfx` plays `assets/emerald/*.mp3` at the sound-effects volume. Pack sounds were synthesized in code
+  (`forge-duel/tools/synth.py`): pack_rustle, pack_charge, pack_burst, card_deal, rare_reveal, mythic_reveal. Used by
+  the pack opening (drop, shake, burst, each card, rare/mythic reveal) and the daily chest.
+- Emote prices: still emotes 50, moving emotes (more than one frame) 150, sounds 100 (`EmeraldEmotes.Emote.price`,
+  `SOUND_PRICE`).
+
 ## Daily quests, login chest, collection book (V.7)
 
 - `EmeraldDaily` (saved per character: `emeraldQuestDate`, `emeraldQuests`, `emeraldLoginDate`, `emeraldLoginStreak`):
@@ -159,7 +171,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 
 - Adventure menu (start and pause): the "Emotes" button shares the Load row while a game is loaded and opens
   `EmeraldEmoteShop` (scene2d layer on StartScene's stage; Android back closes it). Tabs: Emotes, Sounds
-  (each `EmeraldEmotes.PRICE` = 100 Adventure gold, asks first), My Emotes (pick a sound for each owned
+  (still emotes 50, moving 150, sounds 100 gold; asks first), My Emotes (pick a sound for each owned
   emote, change or remove it any time).
 - Ownership and pairs are saved in the Adventure save (`emeraldEmotes`, `emeraldEmoteSounds`,
   `emeraldEmotePairs`; hooks in `AdventurePlayer.save/load/clear`), so each character has its own.
