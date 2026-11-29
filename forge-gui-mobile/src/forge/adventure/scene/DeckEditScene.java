@@ -31,6 +31,7 @@ public class DeckEditScene extends ForgeScene {
 
     @Override
     public boolean leave() {
+        forge.screens.EmeraldDeckMusic.leave(); //Emerald's Forge: back to the music from before the deck editor
         Adventure.getInstance().renderTransitionScreen = true;
         return super.leave();
     }
@@ -41,6 +42,7 @@ public class DeckEditScene extends ForgeScene {
             ((AdventureDeckEditor) getScreen()).setEvent(null);
         ((AdventureDeckEditor) getScreen()).refresh();
         super.enter();
+        forge.screens.EmeraldDeckMusic.enter(); //Emerald's Forge: deck-building music
     }
 
     @Override

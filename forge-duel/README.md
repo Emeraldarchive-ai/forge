@@ -58,6 +58,11 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - The Adventure menu's buttons are see-through glass (`forge.adventure.util.EmeraldGlass`, applied once in
   `StartScene.enter`): dark emerald glass, thin mint edge, top sheen; pressed = emerald, selected = brighter edge.
 
+- Deck-building music: `forge-gui/res/music/emerald_deckbuilding/` (11 tracks), playlist
+  `MusicPlaylist.DECKBUILDING`. `EmeraldDeckMusic` starts it when a deck editor (`FDeckEditor`, Classic or
+  Adventure) becomes the screen (hook in `Forge.setCurrentScreen`, plus `DeckEditScene.enter/leave`) and
+  shelves the previous music, which resumes where it left off when the editor closes.
+
 ## Rules for changing the mod
 
 - Keep edits to official Forge files small; put new logic in new files

@@ -16,6 +16,7 @@ public enum MusicPlaylist {
     TOWN        ("emerald_town/"), //Emerald's Forge: its own town music (adventure/common/music/emerald_town)
     BOSS        ("boss/"),
     MENUS       ("menus/"),
+    DECKBUILDING("emerald_deckbuilding/"), //Emerald's Forge: music while building decks (res/music/emerald_deckbuilding)
     MATCH       ("match/");
 
     private final String subDir;

@@ -981,6 +981,7 @@ public class Forge implements ApplicationListener {
     }
 
     private static void setCurrentScreen(FScreen screen0) {
+        forge.screens.EmeraldDeckMusic.onScreenChanged(screen0); //Emerald's Forge: deck-building music
         String toNewScreen = screen0 != null ? screen0.toString() : "";
         String previousScreen = currentScreen != null ? currentScreen.toString() : "";
         //update gameInProgress for preload decks
