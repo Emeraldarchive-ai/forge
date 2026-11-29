@@ -55,6 +55,8 @@ Android treat it as a different app and break updates), the `-duel` version suff
   default null elsewhere), drawn by a samplerExternalOES shader. Hooks: `StartScene.enter/leave/render`,
   `Forge.pause` (frees the player; GL context may be lost).
 - Left out on purpose: ukinami-yuzuha-bikini.
+- The Adventure menu's buttons are see-through glass (`forge.adventure.util.EmeraldGlass`, applied once in
+  `StartScene.enter`): dark emerald glass, thin mint edge, top sheen; pressed = emerald, selected = brighter edge.
 
 ## Rules for changing the mod
 

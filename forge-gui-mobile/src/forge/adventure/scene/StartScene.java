@@ -369,6 +369,8 @@ public class StartScene extends UIScene {
         }
     }
 
+    private boolean glassApplied;
+
     @Override
     public boolean leave() {
         forge.screens.EmeraldAdventureBackground.stop();
@@ -419,6 +421,10 @@ public class StartScene extends UIScene {
         //Emerald's Forge: a moving background replaces the menu's picture (its first element) while a video plays
         com.badlogic.gdx.scenes.scene2d.Actor background = ui.getChildren().size > 0 ? ui.getChildren().first() : null;
         forge.screens.EmeraldAdventureBackground.start(background instanceof com.badlogic.gdx.scenes.scene2d.ui.Image ? background : null);
+        if (!glassApplied) { //Emerald's Forge: see-through glass buttons over the moving backgrounds
+            glassApplied = true;
+            forge.adventure.util.EmeraldGlass.apply(ui);
+        }
         if (Config.instance().takeExcludedSetsNotice())
             showDialog(createGenericDialog(Forge.getLocalizer().getMessage("lblExcludedSets"),
                     Forge.getLocalizer().getMessage("lblPlaneIgnoresExcludedSets"), Forge.getLocalizer().getMessage("lblOK"),
