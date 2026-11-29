@@ -368,6 +368,33 @@ public class GameHUD extends Stage {
         super.draw(); //draw the Hud
     }
 
+    //Emerald's Forge: a bought animated avatar replaces the character's picture
+    private TextureRegionDrawable emeraldAvatarDrawable;
+    private boolean emeraldAvatarShown;
+
+    private void updateEmeraldAvatar() {
+        try {
+            final com.badlogic.gdx.graphics.g2d.TextureRegion frame = forge.adventure.util.EmeraldAvatars.currentFrame();
+            if (frame != null) {
+                if (emeraldAvatarDrawable == null) {
+                    emeraldAvatarDrawable = new TextureRegionDrawable(frame);
+                } else {
+                    emeraldAvatarDrawable.setRegion(frame);
+                }
+                if (avatar.getDrawable() != emeraldAvatarDrawable) {
+                    avatar.setDrawable(emeraldAvatarDrawable);
+                }
+                emeraldAvatarShown = true;
+                Gdx.graphics.requestRendering();
+            } else if (emeraldAvatarShown) {
+                emeraldAvatarShown = false;
+                avatar.setDrawable(new TextureRegionDrawable(Current.player().avatar()));
+            }
+        } catch (Exception e) {
+            //keep whatever picture is showing
+        }
+    }
+
     Texture miniMapTexture;
     TextureRegion miniMapRegion;
     public boolean fromWorldMap = false;
@@ -674,6 +701,7 @@ public class GameHUD extends Stage {
     @Override
     public void act(float delta) {
         super.act(delta);
+        updateEmeraldAvatar();
 
         updateBGM();
 
