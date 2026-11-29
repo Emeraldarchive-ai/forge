@@ -21,6 +21,7 @@ public enum MusicPlaylist {
     BLACK_BATTLE("emerald_battle_black/"), //Emerald's Forge: battles in the black zone / swamps (adventure/common/music/emerald_battle_black)
     GREEN_BATTLE("emerald_battle_green/"), //Emerald's Forge: battles in the green zone / forests (adventure/common/music/emerald_battle_green)
     COLORLESS_BATTLE("emerald_battle_colorless/"), //Emerald's Forge: battles in the colorless wastes (adventure/common/music/emerald_battle_colorless)
+    BLUE_BATTLE ("emerald_battle_blue/"), //Emerald's Forge: battles in the blue zone / islands (adventure/common/music/emerald_battle_blue)
     PAUSE       ("emerald_pause/"), //Emerald's Forge: Adventure pause-menu music (adventure/common/music/emerald_pause)
     SHOP        ("emerald_shop/"), //Emerald's Forge: emote shop music (adventure/common/music/emerald_shop)
     DECKBUILDING("emerald_deckbuilding/"), //Emerald's Forge: music while building decks (res/music/emerald_deckbuilding)

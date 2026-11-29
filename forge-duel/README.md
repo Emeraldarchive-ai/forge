@@ -76,6 +76,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `adventure/common/music/emerald_battle_black/` (black_1-7), `MusicPlaylist.BLACK_BATTLE`. Green zone (forests):
   `adventure/common/music/emerald_battle_green/` (green_1-5), `MusicPlaylist.GREEN_BATTLE`. Colorless wastes
   (biome "waste"): `adventure/common/music/emerald_battle_colorless/` (colorless_1-7), `MusicPlaylist.COLORLESS_BATTLE`.
+  Blue zone (islands): `adventure/common/music/emerald_battle_blue/` (blue_1-7), `MusicPlaylist.BLUE_BATTLE`.
 - Boss fights: `adventure/common/music/emerald_boss/` (boss_01-11); `MusicPlaylist.BOSS` points there (only Adventure
   uses it), so Forge's old boss tracks left on phones never play.
   `EmeraldBattleMusic.forCurrentZone` picks it in `DuelScene` (`hostedMatch.startMatch`) from

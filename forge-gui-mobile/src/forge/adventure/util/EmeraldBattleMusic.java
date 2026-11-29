@@ -9,7 +9,8 @@ import forge.sound.MusicPlaylist;
  * player is standing in (red zone / mountains: RED_BATTLE, emerald_battle_red; white zone / plains: WHITE_BATTLE,
  * emerald_battle_white; black zone / swamps: BLACK_BATTLE, emerald_battle_black;
  * green zone / forests: GREEN_BATTLE, emerald_battle_green;
- * colorless wastes ("waste"): COLORLESS_BATTLE, emerald_battle_colorless; all under adventure/common/music).
+ * colorless wastes ("waste"): COLORLESS_BATTLE, emerald_battle_colorless;
+ * blue zone / islands: BLUE_BATTLE, emerald_battle_blue; all under adventure/common/music).
  * Zones without their own battle music, fights inside towns and dungeons, and boss fights keep Forge's music.
  * To give another zone battle music, add its playlist to MusicPlaylist and a case below.
  */
@@ -37,6 +38,9 @@ public final class EmeraldBattleMusic {
             }
             if ("waste".equals(zone)) {
                 return MusicPlaylist.COLORLESS_BATTLE;
+            }
+            if ("blue".equals(zone)) {
+                return MusicPlaylist.BLUE_BATTLE;
             }
         } catch (final Exception e) {
             e.printStackTrace();
