@@ -512,7 +512,7 @@ public class RewardScene extends UIScene {
     }
 
     public void loadRewards(Array<Reward> newRewards, Type type, ShopActor shopActor) {
-        forge.adventure.util.EmeraldPackOpening.clear(); //Emerald's Forge: drop an unfinished pack opening
+        forge.adventure.util.EmeraldPackOpening.clearOpening(); //Emerald's Forge: drop an unfinished pack opening
         // a shop's own warning covers its stock
         exclusionNoticePending = type != Type.Shop && RewardData.takeRewardChangedByExclusions();
         if (Forge.getCurrentScene() == this)

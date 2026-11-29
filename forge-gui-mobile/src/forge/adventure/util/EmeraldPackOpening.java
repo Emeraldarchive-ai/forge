@@ -91,7 +91,7 @@ public final class EmeraldPackOpening extends Group {
     }
 
     /** Removes an opening still on screen (a new reward screen is loading). */
-    public static void clear() {
+    public static void clearOpening() {
         if (current != null) {
             current.finishNow();
             current.remove();
