@@ -115,6 +115,18 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `forge-gui-android/assets/emerald/whats_new.txt` (add a "## V.n" block each release). Opens by itself once per
   new version (`emerald_whats_new_seen.txt`).
 
+## Titles and frames, Shop (V.7)
+
+- `EmeraldCosmetics`: catalog of titles (9 bought 150-2000 gold, 16 earned) and frames (6 bought 300-1500 gold, 5
+  earned). Earned ones have a Goal + target and are never sold; `checkUnlocks` grants them (on Shop open and whenever
+  a counter moves) with a HUD notification. Counters (`emeraldCounters` in the save): FIGHTS, BOSSES, PACKS, QUESTS,
+  bestStreak, DUELS (also bumped in the duel's save file by `AdventureDuel.creditSaveFile`), the six ZONE_*, CAVES;
+  EMOTES and CARDS are counted live. Owned in `emeraldCosmetics`, equipped in `emeraldTitle` / `emeraldFrame`.
+- Frames are painted in code (square ring, per-style colours; rainbow/prism cycle 8 hue steps; some glow).
+- `EmeraldLook` draws your frame and a title ribbon on your picture in matches; in duels each phone sends its look
+  as a tagged lobby chat message (`\u00a7emerald-look|style|title|#color`), drawn on the opponent's picture.
+- The menu button and page are now just "Shop", with tabs Emotes / Sounds / Titles / Frames / Mine.
+
 ## Battlefield effects, pack sounds, emote prices (V.7)
 
 - `EmeraldCardFX` (update + draw from `MatchScreen.drawOverlay`) compares battlefields and life totals each frame:

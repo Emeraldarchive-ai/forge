@@ -1,5 +1,7 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.7
+- Titles and frames: show off a title on your picture and a frame around it in matches, and your friend sees them in duels. Buy them in the Shop, or earn the gold-starred ones by playing (beat bosses, open packs, win duels, conquer each zone and more). Earned ones can never be bought.
+- The Emote Shop is now just the Shop, with new Titles and Frames tabs.
 - Battlefield effects: rares burst with gold light when they hit the battlefield, mythics with orange fire. Creatures with 5+ power slam down with a shock ring and shake the screen. Taking 5+ damage at once shakes the screen and flashes your picture red; gaining 5+ life glows green.
 - Pack opening sounds: foil rustle, a charge-up, the burst, a swish for every card dealt, and big reveal stings for rares and mythics (also on the daily chest).
 - New emote prices: still emotes 50 gold, moving emotes 150, sounds 100.

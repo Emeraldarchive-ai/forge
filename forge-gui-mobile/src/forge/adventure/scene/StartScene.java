@@ -75,10 +75,10 @@ public class StartScene extends UIScene {
         duelButton.setVisible(false);
         ui.addActor(duelButton);
 
-        //Emerald's Forge: the emote shop shares the Load button's row while a game is loaded
+        //Emerald's Forge: the Shop (emotes, sounds, titles, frames) shares the Load button's row while a game is loaded
         loadButton = ui.findActor("Load");
         loadFullWidth = loadButton.getWidth();
-        emotesButton = Controls.newTextButton("Emotes", this::emoteShop);
+        emotesButton = Controls.newTextButton("Shop", this::emoteShop);
         float loadHalf = (loadFullWidth - 4) / 2f;
         emotesButton.setBounds(loadButton.getX() + loadHalf + 4, loadButton.getY(), loadHalf, loadButton.getHeight());
         emotesButton.setVisible(false);

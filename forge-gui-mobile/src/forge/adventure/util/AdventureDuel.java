@@ -264,9 +264,12 @@ public final class AdventureDuel {
             }
         }
         EmeraldDuelStats.record(opponent, draw ? null : won);
+        if (won) {
+            EmeraldCosmetics.count(EmeraldCosmetics.Goal.DUELS); //earns the Duelist title / Champion frame
+        }
 
         FThreads.invokeInBackgroundThread(() -> {
-            final boolean saved = creditSaveFile(coins);
+            final boolean saved = creditSaveFile(coins, won);
             FThreads.invokeInEdtLater(() -> {
                 creditGameInMemory(coins);
                 String msg = (won ? "You won the duel!" : "Good game!")
@@ -298,7 +301,7 @@ public final class AdventureDuel {
     }
 
     /** Adds coins to the auto-save file the duel started from. */
-    private static synchronized boolean creditSaveFile(int coins) {
+    private static synchronized boolean creditSaveFile(int coins, boolean won) {
         if (saveFilePath == null) {
             return false;
         }
@@ -320,6 +323,23 @@ public final class AdventureDuel {
                 return false; // a different character was saved over this slot
             }
             playerData.store("gold", Math.max(0, playerData.readInt("gold") + coins));
+            if (won) { //Emerald's Forge: count the duel win toward titles and frames
+                java.util.List<String> counters = new java.util.ArrayList<>();
+                boolean found = false;
+                if (playerData.containsKey("emeraldCounters")) {
+                    for (String s : (String[]) playerData.readObject("emeraldCounters")) {
+                        if (s.startsWith("DUELS=")) {
+                            s = "DUELS=" + (Integer.parseInt(s.substring(6)) + 1);
+                            found = true;
+                        }
+                        counters.add(s);
+                    }
+                }
+                if (!found) {
+                    counters.add("DUELS=1");
+                }
+                playerData.storeObject("emeraldCounters", counters.toArray(new String[0]));
+            }
             mainData.store("player", playerData);
 
             File tmp = new File(saveFilePath + ".duel.tmp");

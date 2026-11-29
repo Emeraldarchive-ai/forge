@@ -769,6 +769,7 @@ public class MatchScreen extends FScreen {
         CardFlightOverlay.draw(g, bottomPlayerPanel.getPlayer(), getHeight());
         EmeraldCardFX.update(game); //Emerald's Forge: rare bursts, big-creature slams, damage flashes
         EmeraldCardFX.draw(g, this);
+        EmeraldLook.draw(g, this); //Emerald's Forge: frames and titles on the players' pictures
         EmeraldEmoteMatch.draw(g, this); //Emerald's Forge: emotes over the players' pictures
         EmeraldVictory.draw(g, getWidth(), getHeight()); //Emerald's Forge: VICTORY / DEFEAT banner
         drawCardPreview(g);

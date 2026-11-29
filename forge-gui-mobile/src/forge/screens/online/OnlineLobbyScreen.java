@@ -602,6 +602,7 @@ public class OnlineLobbyScreen extends LobbyScreen implements IOnlineLobby, IDra
             if (isHost && AdventureDuel.getAnte() > 0) {
                 AdventureDuel.broadcastAnte();
             }
+            forge.screens.match.EmeraldLook.broadcast(); //my frame and title, for my friend's screen
             revalidate();
         }
         if (!isHost && getLobby() != null && getLobby().getData() != null) {

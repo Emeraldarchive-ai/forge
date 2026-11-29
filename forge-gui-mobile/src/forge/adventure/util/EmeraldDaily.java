@@ -228,17 +228,26 @@ public final class EmeraldDaily {
             return;
         }
         progress(Kind.WIN_FIGHTS, null);
+        EmeraldCosmetics.count(EmeraldCosmetics.Goal.FIGHTS);
         if (boss) {
             progress(Kind.WIN_BOSS, null);
+            EmeraldCosmetics.count(EmeraldCosmetics.Goal.BOSSES);
         }
         try {
             if (MapStage.getInstance().isInMap()) {
                 final String place = GameScene.instance().getAdventurePlayerLocation(false, false);
                 if ("cave".equals(place) || "dungeon".equals(place) || place != null && place.startsWith("sideboss")) {
                     progress(Kind.WIN_CAVE, null);
+                    EmeraldCosmetics.count(EmeraldCosmetics.Goal.CAVES);
                 }
             } else {
-                progress(Kind.WIN_ZONE, GameScene.instance().getAdventurePlayerLocation(false, true));
+                final String zone = GameScene.instance().getAdventurePlayerLocation(false, true);
+                progress(Kind.WIN_ZONE, zone);
+                try {
+                    EmeraldCosmetics.count(EmeraldCosmetics.Goal.valueOf("ZONE_" + zone.toUpperCase()));
+                } catch (final Exception ignored) {
+                    //a zone without a title
+                }
             }
         } catch (final Exception e) {
             e.printStackTrace();
@@ -247,6 +256,7 @@ public final class EmeraldDaily {
 
     public static void onPackOpened() {
         progress(Kind.OPEN_PACKS, null);
+        EmeraldCosmetics.count(EmeraldCosmetics.Goal.PACKS);
     }
 
     public static void onEmoteSent() {
@@ -263,7 +273,9 @@ public final class EmeraldDaily {
             return null;
         }
         q.claimed = true;
-        return giveReward(q.reward);
+        final String got = giveReward(q.reward);
+        EmeraldCosmetics.count(EmeraldCosmetics.Goal.QUESTS);
+        return got;
     }
 
     /** reward: gold, 0 = free emote, -1 = free emote sound. Falls back to gold when everything's owned. */
@@ -318,6 +330,7 @@ public final class EmeraldDaily {
         final int day = nextStreakDay();
         loginStreak = day;
         loginDate = today();
+        EmeraldCosmetics.noteStreak(day);
         final int d = day - 1;
         if (d == 3) {
             return giveReward(0);

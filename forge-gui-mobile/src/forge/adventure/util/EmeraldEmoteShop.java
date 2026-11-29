@@ -27,7 +27,8 @@ import java.util.List;
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
 public final class EmeraldEmoteShop {
-    private enum Tab { EMOTES, SOUNDS, MINE }
+    private enum Tab { EMOTES, SOUNDS, TITLES, FRAMES, MINE }
+    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Titles", "Frames", "Mine"};
 
     private static EmeraldEmoteShop open;
     private static MusicPlaylist musicBefore;
@@ -38,7 +39,7 @@ public final class EmeraldEmoteShop {
     private final Table content = new Table();
     private final ScrollPane scroll;
     private final TypingLabel goldLabel = label("");
-    private final TextraButton[] tabButtons = new TextraButton[3];
+    private final TextraButton[] tabButtons = new TextraButton[TAB_NAMES.length];
     private Tab tab = Tab.EMOTES;
     private String pickingFor; //emote whose sound is being chosen on the My Emotes tab
     private final boolean portrait;
@@ -61,21 +62,20 @@ public final class EmeraldEmoteShop {
         panel.pad(portrait ? 6 : 5);
 
         final Table top = new Table();
-        top.add(label("[%120][#7CFFCB]Emote Shop")).left().expandX();
+        top.add(label("[%120][#7CFFCB]Shop")).left().expandX();
         top.add(goldLabel).right().padRight(8);
         top.add(Controls.newTextButton("Close", EmeraldEmoteShop::close)).width(portrait ? 56 : 52).height(portrait ? 26 : 20);
         panel.add(top).width(panelW - 12).row();
 
         final Table tabs = new Table();
-        final String[] names = {"Emotes", "Sounds", "My Emotes"};
         final Tab[] values = Tab.values();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < TAB_NAMES.length; i++) {
             final Tab t = values[i];
-            tabButtons[i] = Controls.newTextButton(names[i], () -> {
+            tabButtons[i] = Controls.newTextButton(TAB_NAMES[i], () -> {
                 pickingFor = null;
                 show(t);
             });
-            tabs.add(tabButtons[i]).width((panelW - 24) / 3f).height(portrait ? 28 : 20).pad(2);
+            tabs.add(tabButtons[i]).width((panelW - 30) / TAB_NAMES.length).height(portrait ? 28 : 20).pad(2);
         }
         panel.add(tabs).padTop(3).padBottom(3).row();
 
@@ -98,6 +98,7 @@ public final class EmeraldEmoteShop {
                     Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
         }
+        EmeraldCosmetics.checkUnlocks(); //anything earned since last time
         open = new EmeraldEmoteShop(host, stage);
         stage.addActor(open.root);
         startMusic();
@@ -154,16 +155,13 @@ public final class EmeraldEmoteShop {
 
     private void show(final Tab t) {
         tab = t;
-        for (int i = 0; i < 3; i++) {
-            tabButtons[i].setText(i == t.ordinal() ? "[#7CFFCB]" + tabText(i) : tabText(i));
+        for (int i = 0; i < TAB_NAMES.length; i++) {
+            tabButtons[i].setText(i == t.ordinal() ? "[#7CFFCB]" + TAB_NAMES[i] : TAB_NAMES[i]);
         }
         refresh();
         scroll.setScrollY(0);
     }
 
-    private static String tabText(final int i) {
-        return i == 0 ? "Emotes" : i == 1 ? "Sounds" : "My Emotes";
-    }
 
     private void refresh() {
         goldLabel.setText("[+Gold] [GOLD]" + EmeraldEmotes.gold());
@@ -174,6 +172,8 @@ public final class EmeraldEmoteShop {
         switch (tab) {
             case EMOTES: buildEmotes(); break;
             case SOUNDS: buildSounds(); break;
+            case TITLES: buildCosmetics(false); break;
+            case FRAMES: buildCosmetics(true); break;
             default:
                 if (pickingFor != null) {
                     buildSoundPicker();
@@ -222,6 +222,13 @@ public final class EmeraldEmoteShop {
     }
 
     private void buildMine() {
+        final EmeraldCosmetics.Item ft = EmeraldCosmetics.equippedTitle(), ff = EmeraldCosmetics.equippedFrame();
+        final Table look = new Table();
+        look.add(new FramePreview(ff == null ? null : ff.color)).size(portrait ? 56 : 44).padRight(8);
+        look.add(wrapped("[#A9C9BE]Title: " + (ft == null ? "none" : EmeraldCosmetics.titleColor(ft) + ft.name)
+                + "\n[#A9C9BE]Frame: " + (ff == null ? "none" : "[#E9FFF5]" + ff.name)
+                + "\n[#5F8F80]Change them on the Titles and Frames tabs.", panelW - 120)).width(panelW - 120).left();
+        content.add(look).colspan(4).left().padBottom(8).row();
         final List<EmeraldEmotes.Emote> mine = EmeraldEmotes.ownedEmotes();
         if (mine.isEmpty()) {
             content.add(wrapped("You don't own any emotes yet. Buy some on the Emotes tab, then come back here to give each one a sound.",
@@ -294,6 +301,85 @@ public final class EmeraldEmoteShop {
             final TextraButton use = Controls.newTextButton(chosen ? "Chosen" : "Use", () -> pick(e.id, s.id));
             use.setDisabled(chosen);
             content.add(use).width(portrait ? 76 : 80).height(portrait ? 24 : 18).padTop(2).padBottom(2).row();
+        }
+    }
+
+    /** Titles or frames: shop ones to buy, earned ones with their goal and progress, owned ones to equip. */
+    private void buildCosmetics(final boolean frames) {
+        final List<EmeraldCosmetics.Item> items = frames ? EmeraldCosmetics.frames() : EmeraldCosmetics.titles();
+        content.add(wrapped(frames
+                ? "[#A9C9BE]Frames go around your picture in matches. Gold-starred ones can only be earned, never bought."
+                : "[#A9C9BE]Your title shows on your picture in matches. Gold-starred ones can only be earned, never bought.",
+                panelW - 30)).colspan(3).width(panelW - 30).padBottom(6).row();
+        final float preview = portrait ? 46 : 38;
+        final float textW = panelW - (portrait ? 110 : 120) - (frames ? preview + 8 : 0);
+        boolean earnedHeader = false;
+        content.add(typing("[%110][#7CFFCB]In the shop")).colspan(3).left().padBottom(4).row();
+        for (final EmeraldCosmetics.Item i : items) {
+            if (i.earned() && !earnedHeader) {
+                earnedHeader = true;
+                content.add(typing("[%110][#FFD966]\u2605 Earned by playing")).colspan(3).left().padTop(8).padBottom(4).row();
+            }
+            final boolean owned = EmeraldCosmetics.owns(i.id);
+            final boolean worn = owned && (frames ? EmeraldCosmetics.equippedFrame() == i : EmeraldCosmetics.equippedTitle() == i);
+            if (frames) {
+                content.add(new FramePreview(i.color)).size(preview).padLeft(4).padBottom(6);
+            }
+            String detail;
+            if (owned) {
+                detail = worn ? "[#7CFFCB]Wearing it" : "[#A9C9BE]Owned";
+            } else if (i.earned()) {
+                detail = "[#FFD966]\u2605 " + i.goalText() + "  [#A9C9BE](" + Math.min(EmeraldCosmetics.progress(i.goal), i.target) + "/" + i.target + ")";
+            } else {
+                detail = "[#A9C9BE]" + i.price + " gold";
+            }
+            final String name = frames ? "[#E9FFF5]" + i.name : EmeraldCosmetics.titleColor(i) + i.name;
+            content.add(wrapped(name + "\n" + detail, textW)).width(textW).left().padLeft(6).padBottom(6);
+            final TextraButton action;
+            if (owned) {
+                action = Controls.newTextButton(worn ? "Take off" : "Equip", () -> {
+                    EmeraldCosmetics.toggleEquip(i);
+                    refresh();
+                });
+            } else if (i.earned()) {
+                action = Controls.newTextButton("Locked");
+                action.setDisabled(true);
+            } else {
+                action = Controls.newTextButton(i.price + " gold", () -> confirmBuy(i.name, i.price, () -> EmeraldCosmetics.buy(i)));
+            }
+            content.add(action).width(portrait ? 84 : 88).height(portrait ? 28 : 22).padBottom(6).row();
+        }
+    }
+
+    private static TypingLabel typing(final String text) {
+        return label(text);
+    }
+
+    /** The player's picture with a frame style around it (no frame when style is null). */
+    static final class FramePreview extends Widget {
+        private final String style;
+
+        FramePreview(final String style) {
+            this.style = style;
+        }
+
+        @Override
+        public void draw(final Batch batch, final float parentAlpha) {
+            final float pad = getWidth() * EmeraldCosmetics.FRAME_PAD / (1f + 2f * EmeraldCosmetics.FRAME_PAD);
+            final float x = getX() + pad, y = getY() + pad, w = getWidth() - pad * 2f, h = getHeight() - pad * 2f;
+            batch.setColor(1f, 1f, 1f, parentAlpha);
+            try {
+                final TextureRegion avatar = Current.player() == null ? null : Current.player().avatar();
+                if (avatar != null) {
+                    batch.draw(avatar, x, y, w, h);
+                }
+            } catch (final Exception ignored) {
+                //no picture
+            }
+            if (style != null && !style.isEmpty()) {
+                batch.draw(EmeraldCosmetics.frameTexture(style, EmeraldEmotes.time()), getX(), getY(), getWidth(), getHeight());
+            }
+            batch.setColor(Color.WHITE);
         }
     }
 
