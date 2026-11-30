@@ -118,8 +118,12 @@ public final class EmeraldProfile {
                 {"Packs opened", String.valueOf(c.packs)},
                 {"Cards collected", String.valueOf(c.cards)},
                 {"Best login streak", c.bestLogin + (c.bestLogin == 1 ? " day" : " days")},
-                {"Collection", c.emotes + " emotes, " + c.avatars + " avatars, " + c.frames + " frames, " + c.titles + " titles"},
+                {"Collection", n(c.emotes, "emote") + ", " + n(c.avatars, "avatar") + ", " + n(c.frames, "frame") + ", " + n(c.titles, "title")},
         };
+    }
+
+    private static String n(final int count, final String word) {
+        return count + " " + word + (count == 1 ? "" : "s");
     }
 
     // ---- the card in Adventure ----
@@ -144,7 +148,7 @@ public final class EmeraldProfile {
         }
         final Card c = mine();
         final boolean portrait = stage.getHeight() > stage.getWidth();
-        final float panelW = Math.min(stage.getWidth() - (portrait ? 10 : 40), portrait ? 9999 : 420);
+        final float panelW = Math.min(stage.getWidth() - (portrait ? 10 : 40), portrait ? 9999 : 460);
         final Table root = new Table();
         root.setFillParent(true);
         root.setTouchable(Touchable.enabled);
@@ -163,7 +167,7 @@ public final class EmeraldProfile {
             panel.pad(portrait ? 10 : 8);
 
             final Table head = new Table();
-            final float pic = portrait ? 96 : 76;
+            final float pic = portrait ? 96 : 52;
             head.add(new EmeraldEmoteShop.FramePreview(c.frame)).size(pic * (1f + 2f * padFor(c.frame))).padRight(10);
             final Table who = new Table();
             who.defaults().left();
@@ -180,15 +184,29 @@ public final class EmeraldProfile {
             head.add(Controls.newTextButton("Close", EmeraldProfile::close)).width(portrait ? 60 : 54).height(portrait ? 28 : 22).top();
             panel.add(head).width(panelW - 20).padBottom(8).row();
 
+            //one column on tall screens, two on wide ones (which are short)
             final Table stats = new Table();
-            final float valueW = panelW * 0.5f;
-            for (final String[] line : statLines(c)) {
-                stats.add(label("[#A9C9BE]" + line[0])).left().expandX().padBottom(3);
+            final String[][] lines = statLines(c);
+            final int cols = portrait ? 1 : 2;
+            final float colW = (panelW - 20) / cols - (cols > 1 ? 8 : 0);
+            for (int i = 0; i < lines.length; i++) {
+                final String[] line = lines[i];
+                final boolean wide = cols > 1 && i == lines.length - 1; //the collection line takes the whole row
+                final Table cell = new Table();
+                cell.add(label("[#A9C9BE]" + line[0])).left().expandX();
+                final float valueW = (wide ? panelW - 20 : colW) * 0.55f;
                 final TypingLabel v = label("[#E9FFF5]" + line[1]);
                 v.setWrap(true);
                 v.setWidth(valueW);
                 v.layout();
-                stats.add(v).width(valueW).right().padBottom(3).row();
+                cell.add(v).width(valueW).right();
+                if (wide && i % cols != 0) {
+                    stats.row();
+                }
+                stats.add(cell).width(wide ? panelW - 20 : colW).colspan(wide ? cols : 1).padBottom(portrait ? 4 : 2).padRight(cols > 1 && !wide ? 8 : 0);
+                if (wide || (i + 1) % cols == 0) {
+                    stats.row();
+                }
             }
             panel.add(stats).width(panelW - 20).row();
             final TypingLabel hint = label("[#5F8F80]In online duels, your friend can long-press your picture to see this card.");
