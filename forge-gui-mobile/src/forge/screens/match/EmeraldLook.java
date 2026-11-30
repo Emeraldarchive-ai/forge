@@ -108,7 +108,12 @@ public final class EmeraldLook {
             g.drawImage(pic, a.x + (a.width - w) / 2f, a.y + (a.height - h) / 2f, w, h);
             Gdx.graphics.requestRendering();
         }
-        if (frame != null && !frame.isEmpty()) {
+        final com.badlogic.gdx.graphics.g2d.TextureRegion anim = EmeraldCosmetics.animFrame(frame, time);
+        if (anim != null) { //an animated frame from the Shop
+            final float pad = a.width * EmeraldCosmetics.ANIM_PAD;
+            g.drawImage(anim, a.x - pad, a.y - pad, a.width + pad * 2f, a.height + pad * 2f);
+            Gdx.graphics.requestRendering();
+        } else if (frame != null && !frame.isEmpty() && !EmeraldCosmetics.isAnim(frame)) {
             final float pad = a.width * EmeraldCosmetics.FRAME_PAD;
             final Color glow = EmeraldCosmetics.glowColor(frame);
             if (glow != null) {

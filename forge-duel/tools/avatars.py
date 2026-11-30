@@ -1,23 +1,28 @@
 # Emerald's Forge: builds res/emerald_avatars from a folder of animated avatar GIFs (or still images).
 # Usage: python3 avatars.py <avatars folder> forge-gui/res/emerald_avatars
-# Avatars are square-ish, kept small (96 px, at most 30 frames) so a page of them fits in memory.
-# Files named with a long hex hash get "Avatar N"; others keep their file name. Needs Pillow.
+#        python3 avatars.py --frames <frames folder> forge-gui/res/emerald_avatars   (animated picture frames)
+# Avatars are kept small (96 px, at most 30 frames) so a page of them fits in memory. Frames are Steam-style:
+# a 224 px frame around a 184 px picture, kept at 128 px. Files named with a long hex hash get "Avatar N" /
+# "Frame N"; others keep their file name. Needs Pillow.
 import os, re, sys, math
 from PIL import Image, ImageSequence
+FRAMES = sys.argv[1] == '--frames'
+if FRAMES: sys.argv.pop(1)
 SRC = sys.argv[1]; OUT = sys.argv[2]
-MAXDIM, MAXFRAMES, SHEET = 96, 30, 2048
-os.makedirs(OUT + '/avatars', exist_ok=True)
-for old in os.listdir(OUT + '/avatars'):
-    os.remove(os.path.join(OUT + '/avatars', old))
+MAXDIM, MAXFRAMES, SHEET = (128 if FRAMES else 96), 30, 2048
+KIND, SUB, PREFIX, LABEL, CAT = ('frame', 'frames', 'fr_', 'Frame', 'frames.txt') if FRAMES else ('avatar', 'avatars', 'av_', 'Avatar', 'catalog.txt')
+os.makedirs(OUT + '/' + SUB, exist_ok=True)
+for old in os.listdir(OUT + '/' + SUB):
+    os.remove(os.path.join(OUT + '/' + SUB, old))
 def ident(n): return re.sub(r'[^a-z0-9]+', '_', n.lower()).strip('_')[:40]
-lines = ["# Emerald's Forge avatar catalog (made by forge-duel/tools/avatars.py)",
-         '# avatar|id|name|frames|cols|frameMs|frameW|frameH']
+lines = ["# Emerald's Forge %s catalog (made by forge-duel/tools/avatars.py)" % KIND,
+         '# %s|id|name|frames|cols|frameMs|frameW|frameH' % KIND]
 num = 0
 for f in sorted(os.listdir(SRC)):
     base = os.path.splitext(f)[0]
     num += 1
-    name = 'Avatar %d' % num if re.fullmatch(r'[0-9a-f]{20,}', base) else base
-    aid = 'av_' + ident(base)
+    name = '%s %d' % (LABEL, num) if re.fullmatch(r'[0-9a-f]{20,}|ezgif.*', base) else base
+    aid = PREFIX + ident(base)
     im = Image.open(os.path.join(SRC, f))
     frames, durs = [], []
     for fr in ImageSequence.Iterator(im):
@@ -31,7 +36,7 @@ for f in sorted(os.listdir(SRC)):
     sheet = Image.new('RGBA', (cols * fw, rows * fh), (0, 0, 0, 0))
     for k, fr in enumerate(pick):
         sheet.paste(fr.resize((fw, fh), Image.LANCZOS), ((k % cols) * fw, (k // cols) * fh))
-    sheet.quantize(256, method=Image.Quantize.FASTOCTREE).save(f'{OUT}/avatars/{aid}.png', optimize=True)
-    lines.append(f'avatar|{aid}|{name}|{n}|{cols}|{int(round(step)) if n > 1 else 0}|{fw}|{fh}')
-open(OUT + '/catalog.txt', 'w').write('\n'.join(lines) + '\n')
-print(len(lines) - 2, 'avatars')
+    sheet.quantize(256, method=Image.Quantize.FASTOCTREE).save(f'{OUT}/{SUB}/{aid}.png', optimize=True)
+    lines.append(f'{KIND}|{aid}|{name}|{n}|{cols}|{int(round(step)) if n > 1 else 0}|{fw}|{fh}')
+open(OUT + '/' + CAT, 'w').write('\n'.join(lines) + '\n')
+print(len(lines) - 2, SUB)

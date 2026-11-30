@@ -430,6 +430,71 @@ public final class EmeraldEmoteShop {
             }
             content.add(action).width(portrait ? 84 : 88).height(portrait ? 28 : 22).padBottom(6).row();
         }
+        if (frames) {
+            final Table anim = new Table();
+            buildAnimFrames(anim);
+            content.add(anim).colspan(3).padTop(10).row();
+        }
+    }
+
+    private int animFramePage;
+
+    /** The animated frames, in pages like the avatars (their sheets are freed when the page changes). */
+    private void buildAnimFrames(final Table box) {
+        final List<EmeraldCosmetics.Item> all = EmeraldCosmetics.animFrames();
+        if (all.isEmpty()) {
+            return;
+        }
+        final int pages = (all.size() + AVATARS_PER_PAGE - 1) / AVATARS_PER_PAGE;
+        animFramePage = Math.max(0, Math.min(animFramePage, pages - 1));
+        final int cols = portrait ? 3 : 6;
+        final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
+        final float size = Math.min(tileW * 0.8f, portrait ? 100 : 70);
+
+        final Table head = new Table();
+        head.add(typing("[%110][#7CFFCB]Animated frames  [%100][#A9C9BE]" + EmeraldCosmetics.ANIM_FRAME_PRICE + " gold each"))
+                .width(panelW - 200).left();
+        final TextraButton prev = Controls.newTextButton("<", () -> {
+            animFramePage--;
+            refresh();
+        });
+        prev.setDisabled(animFramePage == 0);
+        final TextraButton next = Controls.newTextButton(">", () -> {
+            animFramePage++;
+            refresh();
+        });
+        next.setDisabled(animFramePage >= pages - 1);
+        head.add(prev).width(34).height(portrait ? 26 : 20);
+        head.add(label("[#E9FFF5]" + (animFramePage + 1) + "/" + pages)).width(52).center();
+        head.add(next).width(34).height(portrait ? 26 : 20);
+        box.add(head).colspan(cols).padBottom(6).row();
+
+        final java.util.Set<String> shown = new java.util.HashSet<>();
+        int n = 0;
+        for (int k = animFramePage * AVATARS_PER_PAGE; k < Math.min(all.size(), (animFramePage + 1) * AVATARS_PER_PAGE); k++) {
+            final EmeraldCosmetics.Item i = all.get(k);
+            shown.add(i.id);
+            final Table tile = new Table();
+            tile.add(new FramePreview(i.color)).size(size).row();
+            tile.add(wrapped(i.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
+            final TextraButton action;
+            if (EmeraldCosmetics.owns(i.id)) {
+                final boolean worn = EmeraldCosmetics.equippedFrame() == i;
+                action = Controls.newTextButton(worn ? "[#7CFFCB]Take off" : "Equip", () -> {
+                    EmeraldCosmetics.toggleEquip(i);
+                    refresh();
+                });
+            } else {
+                action = Controls.newTextButton(i.price + " gold", () -> confirmBuy(i.name, i.price, () -> EmeraldCosmetics.buy(i)));
+            }
+            tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
+            box.add(tile).width(tileW).pad(2).padBottom(6);
+            if (++n % cols == 0) {
+                box.row();
+            }
+        }
+        shown.add(EmeraldAvatars.equippedId()); //keep the avatar shown in the previews
+        EmeraldAvatars.unloadExcept(shown);
     }
 
     private static TypingLabel typing(final String text) {
@@ -446,7 +511,9 @@ public final class EmeraldEmoteShop {
 
         @Override
         public void draw(final Batch batch, final float parentAlpha) {
-            final float pad = getWidth() * EmeraldCosmetics.FRAME_PAD / (1f + 2f * EmeraldCosmetics.FRAME_PAD);
+            final boolean anim = EmeraldCosmetics.isAnim(style);
+            final float fp = anim ? EmeraldCosmetics.ANIM_PAD : EmeraldCosmetics.FRAME_PAD;
+            final float pad = getWidth() * fp / (1f + 2f * fp);
             final float x = getX() + pad, y = getY() + pad, w = getWidth() - pad * 2f, h = getHeight() - pad * 2f;
             batch.setColor(1f, 1f, 1f, parentAlpha);
             try {
@@ -460,7 +527,12 @@ public final class EmeraldEmoteShop {
             } catch (final Exception ignored) {
                 //no picture
             }
-            if (style != null && !style.isEmpty()) {
+            if (anim) {
+                final TextureRegion f = EmeraldCosmetics.animFrame(style, EmeraldEmotes.time());
+                if (f != null) {
+                    batch.draw(f, getX(), getY(), getWidth(), getHeight());
+                }
+            } else if (style != null && !style.isEmpty()) {
                 batch.draw(EmeraldCosmetics.frameTexture(style, EmeraldEmotes.time()), getX(), getY(), getWidth(), getHeight());
             }
             batch.setColor(Color.WHITE);

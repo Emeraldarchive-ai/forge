@@ -146,17 +146,70 @@ public final class EmeraldCosmetics {
         return list;
     }
 
+    /** The drawn frames (not the animated ones, which the Shop pages through separately). */
     public static List<Item> frames() {
         final List<Item> list = new ArrayList<>();
         for (final Item i : catalog.values()) {
-            if (i.frame) {
+            if (i.frame && !isAnim(i.color)) {
                 list.add(i);
             }
         }
         return list;
     }
 
+    // ---- animated frames: art in res/emerald_avatars/frames, sold like the other frames ----
+
+    public static final int ANIM_FRAME_PRICE = 200;
+    private static final String ANIM = "anim:";
+    /** Animated frames are Steam-style: a 224 px frame around a 184 px picture. */
+    public static final float ANIM_PAD = 20f / 184f;
+    private static boolean animLoaded;
+
+    private static void loadAnimFrames() {
+        if (animLoaded) {
+            return;
+        }
+        animLoaded = true;
+        for (final EmeraldAvatars.Avatar a : EmeraldAvatars.allFrameSheets()) {
+            catalog.put(a.id, new Item(a.id, a.name, true, ANIM_FRAME_PRICE, null, 0, ANIM + a.id));
+        }
+    }
+
+    public static boolean isAnim(final String style) {
+        return style != null && style.startsWith(ANIM);
+    }
+
+    /** The animated frames, in catalog order. */
+    public static List<Item> animFrames() {
+        loadAnimFrames();
+        final List<Item> list = new ArrayList<>();
+        for (final Item i : catalog.values()) {
+            if (i.frame && isAnim(i.color)) {
+                list.add(i);
+            }
+        }
+        return list;
+    }
+
+    /** The picture of an animated frame style at the given time, or null when the style isn't animated. */
+    public static com.badlogic.gdx.graphics.g2d.TextureRegion animFrame(final String style, final float time) {
+        if (!isAnim(style)) {
+            return null;
+        }
+        final EmeraldAvatars.Avatar a = EmeraldAvatars.frameSheet(style.substring(ANIM.length()));
+        return a == null ? null : a.frame(time);
+    }
+
+    /** Sheet id of the animated frame being worn, or "" (so the Shop doesn't free it). */
+    public static String equippedAnimFrameId() {
+        final Item f = equippedFrame();
+        return f != null && isAnim(f.color) ? f.color.substring(ANIM.length()) : "";
+    }
+
     public static Item item(final String id) {
+        if (id != null && id.startsWith("fr_")) {
+            loadAnimFrames();
+        }
         return id == null ? null : catalog.get(id);
     }
 
@@ -330,6 +383,9 @@ public final class EmeraldCosmetics {
 
     /** The glow colour pulsing behind a frame, or null for none. */
     public static Color glowColor(final String style) {
+        if (style == null || isAnim(style)) {
+            return null;
+        }
         switch (style) {
             case "inferno": return new Color(1f, 0.4f, 0.1f, 1f);
             case "void": return new Color(0.6f, 0.2f, 1f, 1f);
