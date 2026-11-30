@@ -427,8 +427,8 @@ public final class EmeraldEmoteShop {
     private void buildCosmetics(final boolean frames) {
         final List<EmeraldCosmetics.Item> items = frames ? EmeraldCosmetics.frames() : EmeraldCosmetics.titles();
         content.add(wrapped(frames
-                ? "[#A9C9BE]Frames go around your picture in matches. Gold-starred ones can only be earned, never bought."
-                : "[#A9C9BE]Your title shows on your picture in matches. Gold-starred ones can only be earned, never bought.",
+                ? "[#A9C9BE]Frames go around your picture in matches. Gold ones can only be earned, never bought."
+                : "[#A9C9BE]Your title shows on your picture in matches. Gold ones can only be earned, never bought.",
                 panelW - 30)).colspan(3).width(panelW - 30).padBottom(6).row();
         final float preview = portrait ? 46 : 38;
         final float textW = panelW - (portrait ? 110 : 120) - (frames ? preview + 8 : 0);
@@ -437,7 +437,7 @@ public final class EmeraldEmoteShop {
         for (final EmeraldCosmetics.Item i : items) {
             if (i.earned() && !earnedHeader) {
                 earnedHeader = true;
-                content.add(typing("[%110][#FFD966]\u2605 Earned by playing")).colspan(3).left().padTop(8).padBottom(4).row();
+                content.add(typing("[%110][#FFD966]Earned by playing")).colspan(3).left().padTop(8).padBottom(4).row();
             }
             final boolean owned = EmeraldCosmetics.owns(i.id);
             final boolean worn = owned && (frames ? EmeraldCosmetics.equippedFrame() == i : EmeraldCosmetics.equippedTitle() == i);
@@ -448,7 +448,7 @@ public final class EmeraldEmoteShop {
             if (owned) {
                 detail = worn ? "[#7CFFCB]Wearing it" : "[#A9C9BE]Owned";
             } else if (i.earned()) {
-                detail = "[#FFD966]\u2605 " + i.goalText() + "  [#A9C9BE](" + Math.min(EmeraldCosmetics.progress(i.goal), i.target) + "/" + i.target + ")";
+                detail = "[#FFD966]Earn: " + i.goalText() + "  [#A9C9BE](" + Math.min(EmeraldCosmetics.progress(i.goal), i.target) + "/" + i.target + ")";
             } else {
                 detail = "[#A9C9BE]" + i.price + " gold";
             }
@@ -543,14 +543,14 @@ public final class EmeraldEmoteShop {
         return EmeraldExclusives.isExclusive(kind, id);
     }
 
-    /** A gold star before an exclusive's name. */
+    /** Exclusives get gold names (the font has no star glyph). */
     private static String star(final EmeraldExclusives.Reward r) {
-        return r == null ? "" : "[#FFD966]\u2605 []";
+        return r == null ? "" : "[#FFD966]";
     }
 
     /** The button on an exclusive the player hasn't earned: it explains the goal. */
     private TextraButton earnButton(final String name, final EmeraldExclusives.Reward r) {
-        return Controls.newTextButton("[#FFD966]\u2605 Earn it", () -> host.showDialog(host.createGenericDialog("",
+        return Controls.newTextButton("[#FFD966]Earn it", () -> host.showDialog(host.createGenericDialog("",
                 name + " is an exclusive: it can't be bought, only earned.\n" + EmeraldExclusives.goalLine(r),
                 Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null)));
     }
