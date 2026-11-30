@@ -228,7 +228,9 @@ public class QuestController {
         this.currentEvent = currentEvent;
     }
 
-    public static IStorage<PreconDeck> getPrecons() {
+    // Emerald's Forge: synchronized. The Duel lobby's player panels can ask for the precons from two background threads
+    // at once; both then filled preconDeals together and corrupted it (a NullPointerException inside TreeMap.put).
+    public static synchronized IStorage<PreconDeck> getPrecons() {
         if (null == preconManager) {
             // read with a special class, that will fill sell rules as it processes each PreconDeck
             preconManager = new StorageBase<>("Quest shop decks", new PreconDeck.Reader(new File(ForgeConstants.QUEST_PRECON_DIR)) {
@@ -242,7 +244,7 @@ public class QuestController {
         }
         return QuestController.preconManager;
     }
-    private final static Map<String, SellRules> preconDeals = new TreeMap<>();
+    private final static Map<String, SellRules> preconDeals = java.util.Collections.synchronizedMap(new TreeMap<>());
     public static SellRules getPreconDeals(PreconDeck deck) {
         return preconDeals.get(deck.getName());
     }
