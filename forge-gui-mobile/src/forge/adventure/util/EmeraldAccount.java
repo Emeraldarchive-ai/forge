@@ -25,7 +25,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * Emerald's Forge user profile: one per phone, shared by every Adventure save (V.13).
+ * Emerald's Forge user profile: one per phone, shared by every Adventure save (V.12).
  * <ul>
  * <li>Username: chosen the first time you open Adventure, changeable any time; it's your name in duels.</li>
  * <li>Gems: the Shop's money. Earned by playing, levelling up, daily rewards, milestones, or trading gold.</li>

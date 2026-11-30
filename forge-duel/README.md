@@ -284,3 +284,19 @@ Android treat it as a different app and break updates), the `-duel` version suff
   shows before a save loads); first run = all defaults on.
 - `EmeraldAdventureBackground` shuffles the switched-on ones every 5 s (none on = the plain menu picture). Shop tab "Menus":
   on/off toggles and a full-screen preview (the shop hides; tap to return).
+
+## Profile, gems and levels (V.12)
+
+- `EmeraldAccount` keeps one profile per phone in `USER_DIR/emerald_account.dat`: username, gems, XP, wins,
+  paid milestones and every Emerald item (the same keys the saves use). The first time it is made, the items in
+  every `.sav` of the plane are merged in; after that each loaded save is merged (owned lists joined, counters
+  at their highest, the profile's picks first, the newer daily quests).
+- The Shop charges gems (`EmeraldAccount.spend`); prices are a tenth of the old gold ones. Trade gold in the
+  Shop: 100 gold = 1 gem, no limit.
+- Fights and online duels: win 10 gems / 100 XP, boss 25 / 300, loss 2 / 25. Daily quest 50 XP. Milestones at
+  1, 10, 50, 100 wins and every 100 after. XP to the next level: 500 + 72 x (level - 1). Each level 20 gems;
+  every 10th a player background, other 5ths a sleeve (5, 25, 45...) or a title (15, 35...).
+- Username (`EmeraldAccountUi.askName`) is required on the Adventure menu before anything else, and becomes the
+  match name (GUI player and `PLAYER_NAME`). The profile card sends the level as field 20 of the look.
+- Sounds: Adventure/pause menu buttons play `assets/emerald/menu_ok.mp3` (`EmeraldGlass.menuSounds`), other
+  buttons Forge's press, and the Shop's Buy button `assets/emerald/buy.mp3`.
