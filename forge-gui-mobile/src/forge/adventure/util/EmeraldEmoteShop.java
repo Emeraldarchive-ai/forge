@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * Emerald's Forge emote shop, opened from the Adventure menu's "Emotes" button. Three tabs:
- * Emotes (still 50 gold, moving 150) and Sounds (100) to buy, and My Emotes, where each owned emote
+ * Emotes (still 5 gems, moving 15) and Sounds (10) to buy, and My Emotes, where each owned emote
  * gets one of the owned sounds (or none), changeable any time.
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
@@ -76,7 +76,9 @@ public final class EmeraldEmoteShop {
 
         final Table top = new Table();
         top.add(label("[%120][#7CFFCB]Shop")).left().expandX();
+        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 22 : 16).right().padRight(2);
         top.add(goldLabel).right().padRight(8);
+        top.add(Controls.newTextButton("Trade gold", this::showTrade)).width(portrait ? 90 : 76).height(portrait ? 26 : 20).padRight(6);
         top.add(Controls.newTextButton("Close", EmeraldEmoteShop::close)).width(portrait ? 56 : 52).height(portrait ? 26 : 20);
         panel.add(top).width(panelW - 12).row();
 
@@ -157,8 +159,12 @@ public final class EmeraldEmoteShop {
         EmeraldMenuBackgrounds.unloadExcept(null);
         EmeraldAvatars.unloadExcept(null); //free the avatar pictures the shop loaded (keeps the one worn)
         EmeraldEmotes.unloadExcept(null); //and the emote pictures (keeps the pinned ones)
+        if (open.trade != null) {
+            open.trade.remove();
+        }
         open.root.remove();
         open = null;
+        EmeraldAccount.saveModules(); //what was bought or put on goes into the profile
         stopMusic();
         forge.screens.EmeraldAdventureBackground.setOverride(null); //back to the menu's moving backgrounds
         return true;
@@ -207,7 +213,7 @@ public final class EmeraldEmoteShop {
 
 
     private void refresh() {
-        goldLabel.setText("[+Gold] [GOLD]" + EmeraldEmotes.gold());
+        goldLabel.setText("[#7CFFCB]" + EmeraldEmotes.gold() + " gems");
         goldLabel.skipToTheEnd();
         final float y = scroll.getScrollY();
         content.clearChildren();
@@ -273,7 +279,7 @@ public final class EmeraldEmoteShop {
             final EmeraldExclusives.Reward ex = EmeraldExclusives.of(EmeraldExclusives.Kind.EMOTE, e.id);
             tile.add(wrapped(star(ex) + e.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final boolean owned = EmeraldEmotes.ownsEmote(e.id);
-            final TextraButton buy = owned || ex == null ? Controls.newTextButton(owned ? "Owned" : e.price() + " gold",
+            final TextraButton buy = owned || ex == null ? Controls.newTextButton(owned ? "Owned" : e.price() + " gems",
                     () -> confirmBuy(e.name, e.price(), () -> EmeraldEmotes.buyEmote(e.id))) : earnButton(e.name, ex);
             buy.setDisabled(owned);
             tile.add(buy).width(tileW - 8).height(portrait ? 24 : 18);
@@ -301,7 +307,7 @@ public final class EmeraldEmoteShop {
 
         final Table head = new Table();
         head.add(wrapped("[#A9C9BE]An avatar replaces your picture on the map and in matches, and your friend sees it in duels. "
-                + EmeraldAvatars.PRICE + " gold each.", panelW - 200)).width(panelW - 200).left();
+                + EmeraldAvatars.PRICE + " gems each.", panelW - 200)).width(panelW - 200).left();
         final TextraButton prev = Controls.newTextButton("<", () -> {
             avatarPage--;
             refresh();
@@ -338,7 +344,7 @@ public final class EmeraldEmoteShop {
                     refresh();
                 });
             } else {
-                action = Controls.newTextButton(EmeraldAvatars.PRICE + " gold",
+                action = Controls.newTextButton(EmeraldAvatars.PRICE + " gems",
                         () -> confirmBuy(a.name, EmeraldAvatars.PRICE, () -> EmeraldAvatars.buy(a)));
             }
             tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
@@ -360,7 +366,7 @@ public final class EmeraldEmoteShop {
             content.add(Controls.newTextButton("Play", () -> EmeraldEmotes.playSound("preview", s.id)))
                     .width(50).height(portrait ? 24 : 18).padRight(4);
             final boolean owned = EmeraldEmotes.ownsSound(s.id);
-            final TextraButton buy = owned || ex == null ? Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.SOUND_PRICE + " gold",
+            final TextraButton buy = owned || ex == null ? Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.SOUND_PRICE + " gems",
                     () -> confirmBuy(s.name, EmeraldEmotes.SOUND_PRICE, () -> EmeraldEmotes.buySound(s.id))) : earnButton(s.name, ex);
             buy.setDisabled(owned);
             content.add(buy).width(portrait ? 76 : 80).height(portrait ? 24 : 18).padTop(2).padBottom(2).row();
@@ -482,7 +488,7 @@ public final class EmeraldEmoteShop {
             } else if (i.earned()) {
                 detail = "[#FFD966]Earn: " + i.goalText() + "  [#A9C9BE](" + Math.min(EmeraldCosmetics.progress(i.goal), i.target) + "/" + i.target + ")";
             } else {
-                detail = "[#A9C9BE]" + i.price + " gold";
+                detail = "[#A9C9BE]" + i.price + " gems";
             }
             final String name = frames ? "[#E9FFF5]" + i.name : EmeraldCosmetics.titleColor(i) + i.name;
             content.add(wrapped(name + "\n" + detail, textW)).width(textW).left().padLeft(6).padBottom(6);
@@ -496,7 +502,7 @@ public final class EmeraldEmoteShop {
                 action = Controls.newTextButton("Locked");
                 action.setDisabled(true);
             } else {
-                action = Controls.newTextButton(i.price + " gold", () -> confirmBuy(i.name, i.price, () -> EmeraldCosmetics.buy(i)));
+                action = Controls.newTextButton(i.price + " gems", () -> confirmBuy(i.name, i.price, () -> EmeraldCosmetics.buy(i)));
             }
             content.add(action).width(portrait ? 84 : 88).height(portrait ? 28 : 22).padBottom(6).row();
         }
@@ -523,7 +529,7 @@ public final class EmeraldEmoteShop {
         final float size = Math.min(tileW * 0.8f, portrait ? 100 : 70);
 
         final Table head = new Table();
-        head.add(typing("[%110][#7CFFCB]Animated frames  [%100][#A9C9BE]" + EmeraldCosmetics.ANIM_FRAME_PRICE + " gold each"))
+        head.add(typing("[%110][#7CFFCB]Animated frames  [%100][#A9C9BE]" + EmeraldCosmetics.ANIM_FRAME_PRICE + " gems each"))
                 .width(panelW - 200).left();
         final TextraButton prev = Controls.newTextButton("<", () -> {
             animFramePage--;
@@ -559,7 +565,7 @@ public final class EmeraldEmoteShop {
                     refresh();
                 });
             } else {
-                action = Controls.newTextButton(i.price + " gold", () -> confirmBuy(i.name, i.price, () -> EmeraldCosmetics.buy(i)));
+                action = Controls.newTextButton(i.price + " gems", () -> confirmBuy(i.name, i.price, () -> EmeraldCosmetics.buy(i)));
             }
             tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
             box.add(tile).width(tileW).pad(2).padBottom(6);
@@ -589,7 +595,7 @@ public final class EmeraldEmoteShop {
         final int on = EmeraldMenuBackgrounds.activeCount();
         content.add(wrapped("[#A9C9BE]These play behind the Adventure menu and the pause menu. Switch on the ones you want: with more than one on, "
                 + "they shuffle every 5 seconds. [#E9FFF5]" + on + " on." + (on == 0 ? " [#FFD966]Switch one on, or the menu shows its plain picture." : "")
-                + " [#A9C9BE]Free ones are yours; the rest are " + EmeraldMenuBackgrounds.PRICE + " gold. [#5F8F80]Tap a picture to preview it.",
+                + " [#A9C9BE]Free ones are yours; the rest are " + EmeraldMenuBackgrounds.PRICE + " gems. [#5F8F80]Tap a picture to preview it.",
                 panelW - 30)).colspan(cols).width(panelW - 30).padBottom(6).row();
         final Table head = new Table();
         head.add(label("[#A9C9BE]" + all.size() + " backgrounds, " + EmeraldMenuBackgrounds.ownedCount() + " yours")).width(panelW - 200).left();
@@ -636,7 +642,7 @@ public final class EmeraldEmoteShop {
                         EmeraldMenuBackgrounds.toggleActive(b);
                         refresh();
                     })
-                    : Controls.newTextButton(EmeraldMenuBackgrounds.PRICE + " gold",
+                    : Controls.newTextButton(EmeraldMenuBackgrounds.PRICE + " gems",
                         () -> confirmBuy(b.name, EmeraldMenuBackgrounds.PRICE, () -> EmeraldMenuBackgrounds.buy(b)));
             tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
             content.add(tile).width(tileW).pad(2).padBottom(8);
@@ -716,7 +722,7 @@ public final class EmeraldEmoteShop {
         }
     }
 
-    /** Sleeves: card backs in pages, 250 gold each; the one in use shows on your cards in matches. */
+    /** Sleeves: card backs in pages, 25 gems each; the one in use shows on your cards in matches. */
     private void buildSleeves() {
         final List<EmeraldSleeves.Sleeve> all = EmeraldSleeves.all();
         if (all.isEmpty()) {
@@ -731,7 +737,7 @@ public final class EmeraldEmoteShop {
         final float picW = Math.min(tileW - 10, portrait ? 110 : 96), picH = picW * 500f / 360f;
 
         content.add(wrapped("[#A9C9BE]A sleeve is the back of your cards in matches: your library, face-down cards and cards flipping in. "
-                + "Your friend sees it in duels. " + EmeraldSleeves.PRICE + " gold each.", panelW - 30))
+                + "Your friend sees it in duels. " + EmeraldSleeves.PRICE + " gems each.", panelW - 30))
                 .colspan(cols).width(panelW - 30).padBottom(6).row();
         final Table head = new Table();
         head.add(label("[#A9C9BE]" + all.size() + " sleeves, " + EmeraldSleeves.ownedCount() + " owned")).width(panelW - 200).left();
@@ -768,7 +774,7 @@ public final class EmeraldEmoteShop {
                         EmeraldSleeves.toggleEquip(sl);
                         refresh();
                     })
-                    : Controls.newTextButton(EmeraldSleeves.PRICE + " gold", () -> confirmBuy(sl.name, EmeraldSleeves.PRICE, () -> EmeraldSleeves.buy(sl)));
+                    : Controls.newTextButton(EmeraldSleeves.PRICE + " gems", () -> confirmBuy(sl.name, EmeraldSleeves.PRICE, () -> EmeraldSleeves.buy(sl)));
             tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
             content.add(tile).width(tileW).pad(2).padBottom(8);
             if (++i % cols == 0) {
@@ -811,7 +817,7 @@ public final class EmeraldEmoteShop {
         }
     }
 
-    /** Backgrounds: stills in pages; tap one to see it move. 5000 gold, or free every 10 wins in catalog order. */
+    /** Backgrounds: stills in pages; tap one to see it move. 500 gems, or free every 10 wins in catalog order. */
     private void buildBackgrounds() {
         final List<EmeraldBackgrounds.Background> all = EmeraldBackgrounds.all();
         if (all.isEmpty()) {
@@ -829,7 +835,7 @@ public final class EmeraldEmoteShop {
         final java.util.Map<String, Integer> freeAt = EmeraldBackgrounds.freeAt();
         final EmeraldBackgrounds.Background next = EmeraldBackgrounds.nextFree(0);
         content.add(wrapped("[#A9C9BE]Your background moves behind your profile card, and your friend sees it in duels. "
-                + EmeraldBackgrounds.PRICE + " gold each, or win them: every " + EmeraldBackgrounds.WINS_PER_UNLOCK
+                + EmeraldBackgrounds.PRICE + " gems each, or win them: every " + EmeraldBackgrounds.WINS_PER_UNLOCK
                 + " Adventure fights you win gives you the next one you don't own, in this order. [#E9FFF5]You've won " + wins + "."
                 + (next == null ? "" : " [#FFD966]Next free: " + next.name + " at " + freeAt.get(next.id) + " wins.")
                 + " [#5F8F80]Tap a picture to see it move.", panelW - 30)).colspan(cols).width(panelW - 30).padBottom(6).row();
@@ -894,7 +900,7 @@ public final class EmeraldEmoteShop {
                 refresh();
             });
         }
-        return Controls.newTextButton(EmeraldBackgrounds.PRICE + " gold", () -> {
+        return Controls.newTextButton(EmeraldBackgrounds.PRICE + " gems", () -> {
             if (inPreview) {
                 closePreview();
             }
@@ -924,7 +930,7 @@ public final class EmeraldEmoteShop {
         final int wins = EmeraldBackgrounds.wins();
         final String status = EmeraldBackgrounds.owns(b.id) ? "[#A9C9BE]You own it."
                 : "[#FFD966]Free at " + EmeraldBackgrounds.freeAt().getOrDefault(b.id, 0) + " wins [#A9C9BE](you have " + wins + "), or "
-                + EmeraldBackgrounds.PRICE + " gold.";
+                + EmeraldBackgrounds.PRICE + " gems.";
         box.add(wrapped("[%115][#E9FFF5]" + b.name + "\n[%100]" + status, w - 200)).width(w - 200).left().padTop(6);
         final Table buttons = new Table();
         buttons.add(backgroundAction(b, true)).width(96).height(portrait ? 28 : 22).padRight(6);
@@ -1048,13 +1054,65 @@ public final class EmeraldEmoteShop {
         show(Tab.MINE);
     }
 
+    private Table trade;
+
+    /** Trade gold for gems: {@link EmeraldAccount#GOLD_PER_GEM} gold each, as many as you like. */
+    private void showTrade() {
+        if (trade != null) {
+            trade.remove();
+        }
+        final Stage stage = root.getStage();
+        if (stage == null) {
+            return;
+        }
+        final boolean portrait = stage.getHeight() > stage.getWidth();
+        final Table box = new Table();
+        box.setFillParent(true);
+        box.setTouchable(Touchable.enabled);
+        box.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.02f, 0.03f, 0.55f)));
+        final Table panel = new Table();
+        panel.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.92f)));
+        panel.pad(portrait ? 12 : 8);
+        panel.add(label("[%120][#7CFFCB]Trade gold for gems")).colspan(4).padBottom(4).row();
+        final TypingLabel info = label("");
+        panel.add(info).colspan(4).padBottom(8).row();
+        final Runnable update = () -> {
+            final int gold = Current.player() == null ? 0 : Current.player().getGold();
+            info.setText("[#A9C9BE]" + EmeraldAccount.GOLD_PER_GEM + " gold = 1 gem.  You have [#FFD966]" + gold
+                    + " gold[#A9C9BE] and [#7CFFCB]" + EmeraldAccount.gems() + " gems");
+            info.skipToTheEnd();
+            refresh();
+        };
+        update.run();
+        final float bw = portrait ? 90 : 74, bh = portrait ? 28 : 22;
+        for (final int n : new int[] {1, 10, 100}) {
+            panel.add(Controls.newTextButton(n + (n == 1 ? " gem" : " gems"), () -> {
+                EmeraldAccount.tradeGold(n);
+                update.run();
+            })).width(bw).height(bh).pad(2);
+        }
+        panel.add(Controls.newTextButton("All", () -> {
+            EmeraldAccount.tradeGold(Integer.MAX_VALUE);
+            update.run();
+        })).width(bw).height(bh).pad(2).row();
+        panel.add(Controls.newTextButton("Done", () -> {
+            box.remove();
+            trade = null;
+        })).colspan(4).width(bw).height(bh).padTop(6).row();
+        box.add(panel);
+        EmeraldGlass.apply(box);
+        trade = box;
+        stage.addActor(box);
+        box.toFront();
+    }
+
     private void confirmBuy(final String name, final int price, final java.util.function.BooleanSupplier buy) {
         if (EmeraldEmotes.gold() < price) {
-            host.showDialog(host.createGenericDialog("", "You need " + price + " gold to buy " + name + ".",
+            host.showDialog(host.createGenericDialog("", "You need " + price + " gems to buy " + name + ". Earn gems by playing, levelling up and daily rewards, or trade gold for them (Trade gold, at the top).",
                     Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
         }
-        host.showDialog(host.createGenericDialog("", "Buy " + name + " for " + price + " gold?", "Buy",
+        host.showDialog(host.createGenericDialog("", "Buy " + name + " for " + price + " gems?", "Buy",
                 Forge.getLocalizer().getMessage("lblCancel"), () -> {
                     host.removeDialog();
                     if (buy.getAsBoolean()) {

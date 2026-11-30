@@ -361,9 +361,11 @@ public final class AdventureDuel {
                     EmeraldCosmetics.count(EmeraldCosmetics.Goal.DUELS); //earns the Duelist title / Champion frame
                 }
                 creditGameInMemory(coins);
+                final java.util.List<String> news = EmeraldAccount.onMatchEnd(won, false); //gems and XP
                 String msg = (won ? "You won the duel!" : "Good game!")
                         + "\n" + characterName + (coins >= 0 ? " earned " + coins : " lost " + (-coins)) + " coins"
-                        + (stake > 0 ? " (ante " + stake + ")." : ".");
+                        + (stake > 0 ? " (ante " + stake + ")." : ".")
+                        + "\n" + String.join("\n", news);
                 if (!saved) {
                     msg += "\n\nThe coins could not be written to your Adventure save file. "
                             + "Use Resume (not Continue) when you go back to Adventure, then save.";

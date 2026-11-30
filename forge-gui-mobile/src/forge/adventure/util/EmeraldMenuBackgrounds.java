@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import forge.adventure.player.AdventurePlayer;
 import forge.localinstance.properties.ForgeConstants;
 
 import java.io.File;
@@ -26,7 +25,7 @@ import java.util.Set;
  * thumbs/&lt;id&gt;.jpg and catalog.txt ("menubg|id|name|default" or "...|shop").
  */
 public final class EmeraldMenuBackgrounds {
-    public static final int PRICE = 1000;
+    public static final int PRICE = 100; //gems
     private static final String DIR = ForgeConstants.ADVENTURE_COMMON_DIR + "emerald_menu_backgrounds" + File.separator;
     private static final String ACTIVE_FILE = ForgeConstants.USER_DIR + "emerald_menu_backgrounds.txt";
 
@@ -193,7 +192,7 @@ public final class EmeraldMenuBackgrounds {
      */
     public static List<File> activeFiles() {
         loadCatalog();
-        final boolean checkOwned = EmeraldEmotes.hasPlayer();
+        final boolean checkOwned = EmeraldAccount.itemsReady();
         final List<File> files = new ArrayList<>();
         for (final String id : active()) {
             final MenuBackground b = all.get(id);
@@ -213,11 +212,9 @@ public final class EmeraldMenuBackgrounds {
         if (b == null || owns(b)) {
             return false;
         }
-        final AdventurePlayer p = Current.player();
-        if (p == null || p.getGold() < PRICE) {
+        if (!EmeraldAccount.spend(PRICE)) {
             return false;
         }
-        p.takeGold(PRICE);
         owned.add(b.id);
         active().add(b.id);
         saveActive();

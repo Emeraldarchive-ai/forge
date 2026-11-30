@@ -84,18 +84,22 @@ public class StartScene extends UIScene {
         emotesButton.setVisible(false);
         ui.addActor(emotesButton);
 
-        //Emerald's Forge: one Extras button opens What's New, Daily and Collection. Landscape has room in the
-        //top-right corner; in portrait the buttons span the whole width, so it shares the Classic button's row.
-        TextraButton extras = Controls.newTextButton("Extras", this::showExtras);
-        if (ui.getHeight() > ui.getWidth()) {
-            com.badlogic.gdx.scenes.scene2d.Actor classic = ui.findActor("Switch");
-            float half = (classic.getWidth() - 4) / 2f;
-            classic.setWidth(half);
-            extras.setBounds(classic.getX() + half + 4, classic.getY(), half, classic.getHeight());
-        } else {
-            extras.setBounds(ui.getWidth() - 90, ui.getHeight() - 28, 84, 22);
-        }
-        ui.addActor(extras);
+        //Emerald's Forge (V.13): What's New?, Daily and Collection down the top-right corner, and your picture
+        //(your profile) in the top-left corner
+        TextraButton whatsNewButton = Controls.newTextButton("What's New?", this::whatsNew);
+        TextraButton dailyButton = Controls.newTextButton("Daily", this::daily);
+        TextraButton collectionButton = Controls.newTextButton("Collection", this::collection);
+        float cornerW = 84, cornerH = 22, cornerX = ui.getWidth() - cornerW - 6, cornerTop = ui.getHeight() - 6;
+        whatsNewButton.setBounds(cornerX, cornerTop - cornerH, cornerW, cornerH);
+        dailyButton.setBounds(cornerX, cornerTop - cornerH * 2 - 4, cornerW, cornerH);
+        collectionButton.setBounds(cornerX, cornerTop - cornerH * 3 - 8, cornerW, cornerH);
+        ui.addActor(whatsNewButton);
+        ui.addActor(dailyButton);
+        ui.addActor(collectionButton);
+        profilePicture = forge.adventure.util.EmeraldAccountUi.pictureButton(stage, 30);
+        profilePicture.pack();
+        profilePicture.setPosition(6, ui.getHeight() - profilePicture.getHeight() - 4);
+        ui.addActor(profilePicture);
         version.setHeight(5);
         version.skipToTheEnd();
         ui.addActor(version);
@@ -138,67 +142,26 @@ public class StartScene extends UIScene {
         return true;
     }
 
-    private com.badlogic.gdx.scenes.scene2d.ui.Table extrasMenu;
+    private com.badlogic.gdx.scenes.scene2d.ui.Table profilePicture;
     private boolean menuShown = true;
 
-    /** Emerald's Forge: the Extras list (What's New, Daily, Collection), over the menu. */
-    private boolean showExtras() {
+    /** Emerald's Forge: opens the Daily page. */
+    public boolean daily() {
         closeEmeraldPages();
-        com.badlogic.gdx.scenes.scene2d.ui.Table root = new com.badlogic.gdx.scenes.scene2d.ui.Table();
-        root.setFillParent(true);
-        root.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
-        root.setBackground(Controls.getSkin().newDrawable("white-pixel", new com.badlogic.gdx.graphics.Color(0f, 0.02f, 0.03f, 0.55f)));
-        root.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
-            @Override
-            public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent event, float x, float y) {
-                if (event.getTarget() == root) {
-                    closeEmeraldPages(); //tap outside the list
-                }
-            }
-        });
-        com.badlogic.gdx.scenes.scene2d.ui.Table list = new com.badlogic.gdx.scenes.scene2d.ui.Table();
-        list.setBackground(Controls.getSkin().newDrawable("white-pixel", new com.badlogic.gdx.graphics.Color(0.02f, 0.08f, 0.09f, 0.85f)));
-        list.pad(8);
-        boolean portrait = stage.getHeight() > stage.getWidth();
-        float w = portrait ? 200 : 160, h = portrait ? 40 : 26;
-        list.add(Controls.newTextraLabel("[%120][#7CFFCB]Extras")).padBottom(6).row();
-        list.add(Controls.newTextButton("What's New?", () -> {
-            closeEmeraldPages();
-            forge.adventure.util.EmeraldWhatsNew.show(stage);
-        })).width(w).height(h).pad(3).row();
-        list.add(Controls.newTextButton("Daily", () -> {
-            closeEmeraldPages();
-            forge.adventure.util.EmeraldDaily.showPage(this, stage);
-        })).width(w).height(h).pad(3).row();
-        list.add(Controls.newTextButton("Collection", () -> {
-            closeEmeraldPages();
-            forge.adventure.util.EmeraldCollection.show(this, stage);
-        })).width(w).height(h).pad(3).row();
-        list.add(Controls.newTextButton("Profile", () -> {
-            closeEmeraldPages();
-            if (!forge.adventure.util.EmeraldEmotes.hasPlayer()) {
-                showDialog(createGenericDialog("", "Load an Adventure game to see your profile card.",
-                        Forge.getLocalizer().getMessage("lblOK"), null, this::removeDialog, null));
-                return;
-            }
-            forge.adventure.util.EmeraldProfile.show(stage);
-        })).width(w).height(h).pad(3).row();
-        list.add(Controls.newTextButton("Close", this::closeEmeraldPages)).width(w).height(h).pad(3).padTop(8).row();
-        root.add(list);
-        forge.adventure.util.EmeraldGlass.apply(root);
-        stage.addActor(root);
-        extrasMenu = root;
+        forge.adventure.util.EmeraldDaily.showPage(this, stage);
+        return true;
+    }
+
+    /** Emerald's Forge: opens the Collection (it needs a loaded game: the cards are the save's). */
+    public boolean collection() {
+        closeEmeraldPages();
+        forge.adventure.util.EmeraldCollection.show(this, stage);
         return true;
     }
 
     /** Emerald's Forge: closes any of the mod's pages that are open over the menu. */
     private boolean closeEmeraldPages() {
         boolean any = false;
-        if (extrasMenu != null) {
-            extrasMenu.remove();
-            extrasMenu = null;
-            any = true;
-        }
         any |= forge.adventure.util.EmeraldEmoteShop.close();
         any |= forge.adventure.util.EmeraldWhatsNew.close();
         any |= forge.adventure.util.EmeraldDaily.closePage();
@@ -496,7 +459,7 @@ public class StartScene extends UIScene {
     public void render() {
         //Emerald's Forge: the menu's buttons hide while one of the mod's pages is open over it, so they don't
         //show through (the first element, the menu's picture, stays)
-        boolean pageOpen = extrasMenu != null || forge.adventure.util.EmeraldEmoteShop.isOpen()
+        boolean pageOpen = forge.adventure.util.EmeraldAccountUi.isAsking() || forge.adventure.util.EmeraldEmoteShop.isOpen()
                 || forge.adventure.util.EmeraldWhatsNew.isOpen() || forge.adventure.util.EmeraldDaily.isPageOpen()
                 || forge.adventure.util.EmeraldCollection.isOpen() || forge.adventure.util.EmeraldProfile.isOpen();
         if (pageOpen == menuShown) {
@@ -556,7 +519,17 @@ public class StartScene extends UIScene {
             glassApplied = true;
             forge.adventure.util.EmeraldGlass.apply(ui);
         }
-        forge.adventure.util.EmeraldWhatsNew.showIfNew(stage); //Emerald's Forge: opens by itself once after each update
+        //Emerald's Forge (V.13): the profile is shared by every save; before any save is loaded the menu shows its items.
+        //The first time, the player makes it (types a username) before anything else.
+        if (!forge.adventure.util.EmeraldAccount.itemsReady()) {
+            forge.adventure.util.EmeraldAccount.applyToModules();
+        }
+        if (!forge.adventure.util.EmeraldAccount.exists()) {
+            forge.adventure.util.EmeraldAccountUi.askName(stage, true, () -> forge.adventure.util.EmeraldWhatsNew.showIfNew(stage));
+        } else {
+            forge.adventure.util.EmeraldAccount.applyName();
+            forge.adventure.util.EmeraldWhatsNew.showIfNew(stage); //Emerald's Forge: opens by itself once after each update
+        }
         if (Config.instance().takeExcludedSetsNotice())
             showDialog(createGenericDialog(Forge.getLocalizer().getMessage("lblExcludedSets"),
                     Forge.getLocalizer().getMessage("lblPlaneIgnoresExcludedSets"), Forge.getLocalizer().getMessage("lblOK"),

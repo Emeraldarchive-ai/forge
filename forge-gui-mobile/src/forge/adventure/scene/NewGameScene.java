@@ -361,6 +361,7 @@ public class NewGameScene extends MenuScene {
                     getStartingEdition(), 0);
             AdventurePlayer.current().setModifiers(chosenModifiers);
             GamePlayerUtil.getGuiPlayer().setName(selectedName.getText());
+            forge.adventure.util.EmeraldAccount.applyName(); //Emerald's Forge: your username is your name in matches
             SoundSystem.instance.changeBackgroundTrack();
             WorldStage.getInstance().enterSpawnPOI();
             if (AdventurePlayer.current().getQuests().stream().noneMatch(q -> q.getID() == 28)) {
@@ -409,6 +410,7 @@ public class NewGameScene extends MenuScene {
                     modes.get(mode.getCurrentIndex()), colorId.getCurrentIndex(),
                     getStartingEdition(), 0);
             GamePlayerUtil.getGuiPlayer().setName(selectedName.getText());
+            forge.adventure.util.EmeraldAccount.applyName(); //Emerald's Forge: your username is your name in matches
             Forge.switchScene(GameScene.instance());
         }
 

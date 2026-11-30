@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
-import forge.adventure.player.AdventurePlayer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -88,15 +87,15 @@ public final class EmeraldCosmetics {
 
     static {
         //titles to buy
-        title("t_card_shark", "Card Shark", 200, "#7FD3FF");
-        title("t_lucky", "The Lucky", 150, "#7CFF9E");
-        title("t_mana_goblin", "Mana Goblin", 150, "#9CFF57");
-        title("t_big_brain", "Big Brain", 250, "#FF9EE0");
-        title("t_chaos_gremlin", "Chaos Gremlin", 250, "#FF7A45");
-        title("t_top_deck_king", "Top Deck King", 300, "#FFD966");
-        title("t_unbothered", "Unbothered", 200, "#C9D6E3");
-        title("t_emerald_royalty", "Emerald Royalty", 1000, "#3DFFB0");
-        title("t_legend", "Legend", 2000, "#FFB347");
+        title("t_card_shark", "Card Shark", 20, "#7FD3FF");
+        title("t_lucky", "The Lucky", 15, "#7CFF9E");
+        title("t_mana_goblin", "Mana Goblin", 15, "#9CFF57");
+        title("t_big_brain", "Big Brain", 25, "#FF9EE0");
+        title("t_chaos_gremlin", "Chaos Gremlin", 25, "#FF7A45");
+        title("t_top_deck_king", "Top Deck King", 30, "#FFD966");
+        title("t_unbothered", "Unbothered", 20, "#C9D6E3");
+        title("t_emerald_royalty", "Emerald Royalty", 100, "#3DFFB0");
+        title("t_legend", "Legend", 200, "#FFB347");
         //titles to earn
         earnedTitle("t_veteran", "Veteran", Goal.FIGHTS, 100, "#E9FFF5");
         earnedTitle("t_pack_ripper", "Pack Ripper", Goal.PACKS, 10, "#FFD966");
@@ -114,18 +113,18 @@ public final class EmeraldCosmetics {
         earnedTitle("t_wasteland_drifter", "Wasteland Drifter", Goal.ZONE_WASTE, 25, "#D9C7A8");
         earnedTitle("t_deep_delver", "Deep Delver", Goal.CAVES, 25, "#9FB4C7");
         //frames to buy
-        frame("f_emerald", "Emerald", 300, "emerald");
-        frame("f_frost", "Frost", 400, "frost");
-        frame("f_gold", "Gold", 500, "gold");
-        frame("f_inferno", "Inferno", 800, "inferno");
-        frame("f_void", "Void", 800, "void");
-        frame("f_rainbow", "Rainbow", 1500, "rainbow");
+        frame("f_emerald", "Emerald", 30, "emerald");
+        frame("f_frost", "Frost", 40, "frost");
+        frame("f_gold", "Gold", 50, "gold");
+        frame("f_inferno", "Inferno", 80, "inferno");
+        frame("f_void", "Void", 80, "void");
+        frame("f_rainbow", "Rainbow", 150, "rainbow");
         //these used to be earned; their goals now earn animated exclusives (EmeraldExclusives), so they're sold
-        frame("f_boss_crown", "Boss Crown", 1200, "crown");
-        frame("f_champion", "Champion", 1500, "champion");
-        frame("f_pack_master", "Pack Master", 1000, "packmaster");
-        frame("f_devotee", "Devotee", 1000, "devotee");
-        frame("f_prism", "Collector's Prism", 2000, "prism");
+        frame("f_boss_crown", "Boss Crown", 120, "crown");
+        frame("f_champion", "Champion", 150, "champion");
+        frame("f_pack_master", "Pack Master", 100, "packmaster");
+        frame("f_devotee", "Devotee", 100, "devotee");
+        frame("f_prism", "Collector's Prism", 200, "prism");
     }
 
     private static final Set<String> owned = new LinkedHashSet<>();
@@ -159,7 +158,7 @@ public final class EmeraldCosmetics {
 
     // ---- animated frames: art in res/emerald_avatars/frames, sold like the other frames ----
 
-    public static final int ANIM_FRAME_PRICE = 200;
+    public static final int ANIM_FRAME_PRICE = 20; //gems
     private static final String ANIM = "anim:";
     /** Animated frames are Steam-style: a 224 px frame around a 184 px picture. */
     public static final float ANIM_PAD = 20f / 184f;
@@ -254,13 +253,27 @@ public final class EmeraldCosmetics {
 
     /** Buys a shop title or frame. Earned ones can't be bought. @return whether it was bought */
     public static boolean buy(final Item i) {
-        final AdventurePlayer p = Current.player();
-        if (i == null || i.earned() || owns(i.id) || p == null || p.getGold() < i.price) {
+        if (i == null || i.earned() || owns(i.id) || !EmeraldAccount.spend(i.price)) {
             return false;
         }
-        p.takeGold(i.price);
         owned.add(i.id);
         return true;
+    }
+
+    /** Gives a random Shop title not owned yet (a level reward). @return its name, or null when all are owned */
+    static String giveRandomTitle() {
+        final List<Item> missing = new ArrayList<>();
+        for (final Item i : titles()) {
+            if (!i.earned() && !owned.contains(i.id)) {
+                missing.add(i);
+            }
+        }
+        if (missing.isEmpty()) {
+            return null;
+        }
+        final Item i = missing.get(new java.util.Random().nextInt(missing.size()));
+        owned.add(i.id);
+        return i.name;
     }
 
     // ---- earning ----

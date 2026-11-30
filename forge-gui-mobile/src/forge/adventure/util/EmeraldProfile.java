@@ -20,6 +20,7 @@ public final class EmeraldProfile {
     /** Everything on a card. Your own is read from the save; your friend's arrives in their look. */
     public static final class Card {
         public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "", background = "";
+        public int level;
         public int duelWins, duelLosses, bestDuelStreak, fights, bosses, packs, cards, bestLogin, emotes, avatars, frames, titles;
     }
 
@@ -31,7 +32,8 @@ public final class EmeraldProfile {
     public static Card mine() {
         final Card c = new Card();
         try {
-            c.name = Current.player() == null || Current.player().getName() == null ? "" : Current.player().getName();
+            c.name = EmeraldAccount.username();
+            c.level = EmeraldAccount.level();
             final EmeraldCosmetics.Item t = EmeraldCosmetics.equippedTitle(), f = EmeraldCosmetics.equippedFrame();
             c.title = t == null ? "" : t.name;
             c.titleColor = t == null ? "" : t.color;
@@ -70,7 +72,8 @@ public final class EmeraldProfile {
                 String.valueOf(c.duelWins), String.valueOf(c.duelLosses), String.valueOf(c.bestDuelStreak), String.valueOf(c.fights),
                 String.valueOf(c.bosses), String.valueOf(c.packs), String.valueOf(c.cards), String.valueOf(c.bestLogin),
                 String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles),
-                clean(c.background)); //added in V.10; older versions read only the first 18 fields
+                clean(c.background), //added in V.10; older versions read only the first 18 fields
+                String.valueOf(c.level)); //added in V.13
     }
 
     /** @return the card, or null when the text isn't one (an older version sends none) */
@@ -110,6 +113,11 @@ public final class EmeraldProfile {
         c.frames = n[10];
         c.titles = n[11];
         c.background = p.length > 18 ? p[18] : "";
+        try {
+            c.level = p.length > 19 ? Integer.parseInt(p[19]) : 0;
+        } catch (final NumberFormatException ignored) {
+            c.level = 0;
+        }
         return c;
     }
 
@@ -148,7 +156,7 @@ public final class EmeraldProfile {
 
     /** Opens your card over the given stage (the Adventure map's HUD or the Adventure menu). */
     public static void show(final Stage stage) {
-        if (page != null || !EmeraldEmotes.hasPlayer()) {
+        if (page != null || !EmeraldAccount.exists()) {
             return;
         }
         final Card c = mine();
@@ -178,7 +186,10 @@ public final class EmeraldProfile {
             head.add(new EmeraldEmoteShop.FramePreview(c.frame)).size(pic * (1f + 2f * padFor(c.frame))).padRight(10);
             final Table who = new Table();
             who.defaults().left();
-            who.add(label("[%130][#E9FFF5]" + (c.name.isEmpty() ? "Adventurer" : c.name))).row();
+            final Table nameRow = new Table();
+            nameRow.add(label("[%130][#E9FFF5]" + (c.name.isEmpty() ? "Adventurer" : c.name.replace("[", "[[")))).padRight(6);
+            nameRow.add(label("[" + EmeraldAccount.levelColor(c.level) + "]Lv " + c.level));
+            who.add(nameRow).left().row();
             who.add(label(c.title.isEmpty() ? "[#5F8F80]No title" : "[" + c.titleColor + "]" + c.title)).padTop(2).row();
             final EmeraldEmotes.Emote fav = EmeraldEmotes.emote(c.favEmote);
             if (fav != null) {
@@ -188,8 +199,24 @@ public final class EmeraldProfile {
                 who.add(favRow).padTop(4).row();
             }
             head.add(who).expandX().left();
-            head.add(Controls.newTextButton("Close", EmeraldProfile::close)).width(portrait ? 60 : 54).height(portrait ? 28 : 22).top();
-            panel.add(head).width(panelW - 20).padBottom(8).row();
+            final Table buttons = new Table();
+            buttons.add(Controls.newTextButton("Close", EmeraldProfile::close)).width(portrait ? 96 : 84).height(portrait ? 28 : 22).row();
+            buttons.add(Controls.newTextButton("Change name", () -> {
+                close();
+                EmeraldAccountUi.askName(stage, false, () -> show(stage));
+            })).width(portrait ? 96 : 84).height(portrait ? 28 : 22).padTop(4).row();
+            head.add(buttons).top();
+            panel.add(head).width(panelW - 20).padBottom(6).row();
+
+            //level, XP to the next one, and gems
+            final Table levelRow = new Table();
+            final int into = EmeraldAccount.xpIntoLevel(), need = EmeraldAccount.xpToNext(c.level);
+            levelRow.add(label("[#A9C9BE]Level " + c.level)).padRight(6);
+            levelRow.add(new EmeraldAccountUi.XpBar(into / (float) need)).width((panelW - 20) * 0.4f).height(portrait ? 10 : 7).padRight(6);
+            levelRow.add(label("[#5F8F80]" + into + " / " + need + " XP")).expandX().left();
+            levelRow.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 22 : 16).padRight(3);
+            levelRow.add(label("[#7CFFCB]" + EmeraldAccount.gems() + " gems"));
+            panel.add(levelRow).width(panelW - 20).padBottom(8).row();
 
             //one column on tall screens, two on wide ones (which are short)
             final Table stats = new Table();

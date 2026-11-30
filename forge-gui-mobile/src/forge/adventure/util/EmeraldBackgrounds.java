@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import forge.adventure.player.AdventurePlayer;
 import forge.localinstance.properties.ForgeConstants;
 
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ import java.util.Set;
 
 /**
  * Emerald's Forge player backgrounds: moving pictures behind your profile card (and behind your card when your
- * friend opens it in a duel). Each costs {@link #PRICE} gold, or comes free with wins: every 10 Adventure fights won
+ * friend opens it in a duel). Each costs {@link #PRICE} gems, or comes free with wins: every 10 Adventure fights won
  * gives the next background you don't own yet, in catalog order (so buying one never wastes a free one).
  * <p>
  * The art ships in the card pack under res/emerald_backgrounds: sheets/&lt;id&gt;.jpg is a sprite sheet (frames left
@@ -29,7 +28,7 @@ import java.util.Set;
  * Owned backgrounds and the one in use are kept in the Adventure save.
  */
 public final class EmeraldBackgrounds {
-    public static final int PRICE = 5000;
+    public static final int PRICE = 500; //gems
     /** Wins between free backgrounds. */
     public static final int WINS_PER_UNLOCK = 10;
     private static final String DIR = "emerald_backgrounds/";
@@ -224,16 +223,14 @@ public final class EmeraldBackgrounds {
         return EmeraldCosmetics.progress(EmeraldCosmetics.Goal.FIGHTS);
     }
 
-    /** Buys a background for {@link #PRICE} gold and puts it on. @return whether it was bought */
+    /** Buys a background for {@link #PRICE} gems and puts it on. @return whether it was bought */
     public static boolean buy(final Background b) {
         if (b == null || owned.contains(b.id)) {
             return false;
         }
-        final AdventurePlayer p = Current.player();
-        if (p == null || p.getGold() < PRICE) {
+        if (!EmeraldAccount.spend(PRICE)) {
             return false;
         }
-        p.takeGold(PRICE);
         owned.add(b.id);
         equipped = b.id;
         EmeraldDaily.onEmoteShopPurchase();
@@ -254,6 +251,16 @@ public final class EmeraldBackgrounds {
             unlocked.add(next.name);
         }
         return unlocked;
+    }
+
+    /** Gives the next background not owned yet (a level reward). @return its name, or null when all are owned */
+    static String giveNext() {
+        final Background next = nextFree(0);
+        if (next == null) {
+            return null;
+        }
+        owned.add(next.id);
+        return next.name;
     }
 
     /** The k-th (from 0) background not owned yet, in catalog order: the order wins give them. */
