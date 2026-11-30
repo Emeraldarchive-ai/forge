@@ -249,33 +249,113 @@ public final class EmeraldAccountUi {
         return gem;
     }
 
-    /** The gem currency's icon: the gem picture (a drawn emerald if the picture is missing). */
+    private static Texture glow, sparkle;
+
+    /** A soft round glow, white, fading to nothing at the edge. */
+    private static Texture glow() {
+        if (glow == null) {
+            final int n = 64;
+            final Pixmap p = new Pixmap(n, n, Pixmap.Format.RGBA8888);
+            p.setBlending(Pixmap.Blending.None);
+            for (int y = 0; y < n; y++) {
+                for (int x = 0; x < n; x++) {
+                    final float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    final float d = Math.min(1f, (float) Math.sqrt(dx * dx + dy * dy));
+                    final float a = (1f - d) * (1f - d);
+                    p.setColor(1f, 1f, 1f, a);
+                    p.drawPixel(x, y);
+                }
+            }
+            glow = new Texture(p);
+            glow.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            p.dispose();
+        }
+        return glow;
+    }
+
+    /** A four-pointed star glint with a bright centre. */
+    private static Texture sparkle() {
+        if (sparkle == null) {
+            final int n = 64;
+            final Pixmap p = new Pixmap(n, n, Pixmap.Format.RGBA8888);
+            p.setBlending(Pixmap.Blending.None);
+            for (int y = 0; y < n; y++) {
+                for (int x = 0; x < n; x++) {
+                    final float dx = Math.abs((x + 0.5f) / n * 2f - 1f), dy = Math.abs((y + 0.5f) / n * 2f - 1f);
+                    final float rayX = (1f - dx) * (float) Math.exp(-dy * dy * 220f);
+                    final float rayY = (1f - dy) * (float) Math.exp(-dx * dx * 220f);
+                    final float core = (float) Math.exp(-(dx * dx + dy * dy) * 40f);
+                    final float a = Math.min(1f, Math.max(rayX, rayY) * 0.9f + core);
+                    p.setColor(1f, 1f, 1f, a);
+                    p.drawPixel(x, y);
+                }
+            }
+            sparkle = new Texture(p);
+            sparkle.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            p.dispose();
+        }
+        return sparkle;
+    }
+
+    /**
+     * The gem currency's icon: the gem picture (a drawn emerald if the picture is missing), with a clean effect:
+     * a soft glow that breathes, a gentle float, and a star glint that flashes across a facet every few seconds.
+     */
     public static final class GemIcon extends Widget {
+        private static final float GLINT_EVERY = 3.2f, GLINT_LENGTH = 0.55f;
+
         @Override
         public void draw(final Batch batch, final float parentAlpha) {
             final float a = parentAlpha * getColor().a;
-            final Texture t = gemTexture();
-            if (t != null) {
-                final float s = Math.min(getWidth(), getHeight());
-                batch.setColor(1f, 1f, 1f, a);
-                batch.draw(t, getX() + (getWidth() - s) / 2f, getY() + (getHeight() - s) / 2f, s, s);
-                batch.setColor(Color.WHITE);
-                return;
+            final float t = (System.nanoTime() / 1_000_000L % 1_000_000L) / 1000f; //seconds, wrapping every ~16 minutes
+            final Texture tex = gemTexture();
+            final float s = Math.min(getWidth(), getHeight());
+            final float cx = getX() + getWidth() / 2f, cy = getY() + getHeight() / 2f + s * 0.035f * (float) Math.sin(t * 1.7f);
+            final int src = batch.getBlendSrcFunc(), dst = batch.getBlendDstFunc();
+            //glow behind, breathing slowly, in the gem's own colours
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+            final float g = s * 1.5f, pulse = 0.28f + 0.14f * (float) Math.sin(t * 2.1f);
+            batch.setColor(0.75f, 0.55f, 1f, pulse * a);
+            batch.draw(glow(), cx - g / 2f, cy - g / 2f, g, g);
+            batch.setColor(0.35f, 0.95f, 0.9f, pulse * 0.7f * a);
+            batch.draw(glow(), cx - g * 0.35f, cy - g * 0.42f, g * 0.7f, g * 0.7f);
+            batch.setBlendFunction(src, dst);
+            //the gem
+            batch.setColor(1f, 1f, 1f, a);
+            if (tex != null) {
+                batch.draw(tex, cx - s / 2f, cy - s / 2f, s, s);
+            } else {
+                final float e = s * 0.62f;
+                batch.setColor(0.03f, 0.35f, 0.22f, a); //dark edge
+                drawDiamond(batch, cx, cy, e * 1.12f);
+                batch.setColor(0.18f, 0.86f, 0.55f, a); //body
+                drawDiamond(batch, cx, cy, e);
+                batch.setColor(0.62f, 1f, 0.84f, a); //top facet
+                drawDiamond(batch, cx - e * 0.12f, cy + e * 0.16f, e * 0.42f);
             }
-            final float s = Math.min(getWidth(), getHeight()) * 0.62f;
-            final float cx = getX() + getWidth() / 2f, cy = getY() + getHeight() / 2f;
-            batch.setColor(0.03f, 0.35f, 0.22f, a); //dark edge
-            draw(batch, cx, cy, s * 1.12f);
-            batch.setColor(0.18f, 0.86f, 0.55f, a); //body
-            draw(batch, cx, cy, s);
-            batch.setColor(0.62f, 1f, 0.84f, a); //top facet
-            draw(batch, cx - s * 0.12f, cy + s * 0.16f, s * 0.42f);
-            batch.setColor(1f, 1f, 1f, 0.9f * a); //sparkle
-            batch.draw(white(), cx - s * 0.22f, cy + s * 0.28f, s * 0.08f, s * 0.08f);
+            //glints: a big one on the upper-left facet, a small one on the right half a cycle later
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+            glint(batch, t, 0f, cx - s * 0.17f, cy + s * 0.2f, s * 0.62f, a);
+            glint(batch, t, GLINT_EVERY / 2f, cx + s * 0.2f, cy - s * 0.02f, s * 0.36f, a);
+            batch.setBlendFunction(src, dst);
             batch.setColor(Color.WHITE);
+            Gdx.graphics.requestRendering(); //keeps moving
         }
 
-        private static void draw(final Batch batch, final float cx, final float cy, final float s) {
+        private static void glint(final Batch batch, final float t, final float offset, final float x, final float y,
+                                  final float size, final float a) {
+            final float phase = ((t + offset) % GLINT_EVERY) / GLINT_LENGTH;
+            if (phase >= 1f) {
+                return;
+            }
+            final float k = (float) Math.sin(phase * Math.PI); //grows in, shrinks out
+            final float w = size * k;
+            batch.setColor(1f, 1f, 1f, 0.95f * k * a);
+            batch.draw(sparkle(), x - w / 2f, y - w / 2f, w / 2f, w / 2f, w, w, 1f, 1f, phase * 45f,
+                    0, 0, 64, 64, false, false);
+        }
+
+        private static void drawDiamond(final Batch batch, final float cx, final float cy, final float s) {
             batch.draw(white(), cx - s / 2f, cy - s / 2f, s / 2f, s / 2f, s, s, 1f, 1.3f, 45f, 0, 0, 1, 1, false, false);
         }
     }
