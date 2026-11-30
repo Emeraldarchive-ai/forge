@@ -382,7 +382,8 @@ public final class EmeraldEmoteShop {
 
         final Table head = new Table();
         head.add(wrapped("[#A9C9BE]An avatar replaces your picture on the map and in matches, and your friend sees it in duels. "
-                + EmeraldAvatars.PRICE + " gems each.", panelW - 200)).width(panelW - 200).left();
+                + (customize ? "Wear one, or take it off to use your character's picture." : EmeraldAvatars.PRICE + " gems each."),
+                panelW - 200)).width(panelW - 200).left();
         final TextraButton prev = Controls.newTextButton("<", () -> {
             avatarPage--;
             refresh();
@@ -624,7 +625,7 @@ public final class EmeraldEmoteShop {
         final float size = Math.min(tileW * 0.8f, portrait ? 100 : 70);
 
         final Table head = new Table();
-        head.add(typing("[%110][#7CFFCB]Animated frames  [%100][#A9C9BE]" + EmeraldCosmetics.ANIM_FRAME_PRICE + " gems each"))
+        head.add(typing("[%110][#7CFFCB]Animated frames" + (customize ? "" : "  [%100][#A9C9BE]" + EmeraldCosmetics.ANIM_FRAME_PRICE + " gems each")))
                 .width(panelW - 200).left();
         final TextraButton prev = Controls.newTextButton("<", () -> {
             animFramePage--;
@@ -693,7 +694,8 @@ public final class EmeraldEmoteShop {
         final int on = EmeraldMenuBackgrounds.activeCount();
         content.add(wrapped("[#A9C9BE]These play behind the Adventure menu and the pause menu. Switch on the ones you want: with more than one on, "
                 + "they shuffle every 5 seconds. [#E9FFF5]" + on + " on." + (on == 0 ? " [#FFD966]Switch one on, or the menu shows its plain picture." : "")
-                + " [#A9C9BE]Free ones are yours; the rest are " + EmeraldMenuBackgrounds.PRICE + " gems. [#5F8F80]Tap a picture to preview it.",
+                + (customize ? "" : " [#A9C9BE]Free ones are yours; the rest are " + EmeraldMenuBackgrounds.PRICE + " gems.")
+                + " [#5F8F80]Tap a picture to preview it.",
                 panelW - 30)).colspan(cols).width(panelW - 30).padBottom(6).row();
         final Table head = new Table();
         head.add(label("[#A9C9BE]" + all.size() + " backgrounds, " + EmeraldMenuBackgrounds.ownedCount() + " yours")).width(panelW - 200).left();
@@ -842,7 +844,7 @@ public final class EmeraldEmoteShop {
         final float picW = Math.min(tileW - 10, portrait ? 110 : 96), picH = picW * 500f / 360f;
 
         content.add(wrapped("[#A9C9BE]A sleeve is the back of your cards in matches: your library, face-down cards and cards flipping in. "
-                + "Your friend sees it in duels. " + EmeraldSleeves.PRICE + " gems each.", panelW - 30))
+                + "Your friend sees it in duels." + (customize ? "" : " " + EmeraldSleeves.PRICE + " gems each."), panelW - 30))
                 .colspan(cols).width(panelW - 30).padBottom(6).row();
         final Table head = new Table();
         head.add(label("[#A9C9BE]" + all.size() + " sleeves, " + EmeraldSleeves.ownedCount() + " owned")).width(panelW - 200).left();
@@ -946,7 +948,8 @@ public final class EmeraldEmoteShop {
 
         final java.util.Map<String, Integer> freeAt = EmeraldBackgrounds.freeAt();
         final EmeraldBackgrounds.Background next = EmeraldBackgrounds.nextFree(0);
-        content.add(wrapped("[#A9C9BE]Your background moves behind your profile card, and your friend sees it in duels. "
+        content.add(wrapped(customize ? "[#A9C9BE]Your background moves behind your profile card, and your friend sees it in duels."
+                + " [#5F8F80]Tap a picture to see it move." : "[#A9C9BE]Your background moves behind your profile card, and your friend sees it in duels. "
                 + EmeraldBackgrounds.PRICE + " gems each, or win them: every " + EmeraldBackgrounds.WINS_PER_UNLOCK
                 + " Adventure fights you win gives you the next one you don't own, in this order. [#E9FFF5]You've won " + wins + "."
                 + (next == null ? "" : " [#FFD966]Next free: " + next.name + " at " + freeAt.get(next.id) + " wins.")

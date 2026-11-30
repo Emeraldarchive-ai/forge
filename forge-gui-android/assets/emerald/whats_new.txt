@@ -5,7 +5,7 @@
 - New startup screen: a sharp emerald-crystal background made for the sideways screen (the old one was blurry).
 - Close buttons have their own sound.
 - Fixed: opening Duel could crash ("NullPointerException ... TreeMap") while the lobby loaded the deck lists.
-- New gem icon: gems now show as a rainbow crystal in the Shop, on your profile card and on the Daily page.
+- New gem icon: gems now show as a rainbow crystal in the Shop, on your profile card and on the Daily page, with a soft glow and a sparkle.
 ## V.12
 - Your profile: the first time you open Adventure, you make your profile by typing a username. It's your name in duels, and you can change it any time (tap your picture, then Change name).
 - One profile for all your saves: your username, level, gems and everything from the Shop go with you into every save. Things you bought in older saves are all in your profile now.
