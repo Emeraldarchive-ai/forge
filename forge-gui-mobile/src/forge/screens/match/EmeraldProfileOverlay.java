@@ -68,8 +68,16 @@ final class EmeraldProfileOverlay extends FOverlay {
         }
         EmeraldLook.drawPicture(g, a, card.avatar, card.frame, "", "");
 
-        //name, title and favourite emote beside it
-        final float tx = a.x + pic + framePad + pad, tw = panel.x + panel.width - pad - tx;
+        //their sleeve in the top-right corner
+        final forge.adventure.util.EmeraldSleeves.Sleeve sleeve = forge.adventure.util.EmeraldSleeves.get(card.sleeve);
+        final TextureRegion sleeveArt = sleeve == null ? null : sleeve.picture();
+        final float sh = pic * 0.9f, sw = sleeveArt == null ? 0f : sh * 360f / 500f;
+        if (sleeveArt != null) {
+            g.drawImage(sleeveArt, panel.x + panel.width - pad - sw, panel.y + pad, sw, sh);
+        }
+
+        //name, title and showcased emote beside the picture
+        final float tx = a.x + pic + framePad + pad, tw = panel.x + panel.width - pad - tx - (sw > 0 ? sw + pad : 0);
         float y = panel.y + pad;
         final String name = (card.name.isEmpty() ? fallbackName : card.name) + (card.level > 0 ? "   Lv " + card.level : "");
         g.drawText(name, nameFont, TEXT, tx, y, tw, nameFont.getLineHeight(), false, Align.left, false);
@@ -88,8 +96,8 @@ final class EmeraldProfileOverlay extends FOverlay {
         final TextureRegion favFrame = fav == null ? null : fav.frame(EmeraldEmotes.time());
         if (favFrame != null) {
             final float es = Utils.scale(30);
-            g.drawText("Favourite emote", small, DIM, tx, y, tw, es, false, Align.left, true);
-            final float fw = small.getBounds("Favourite emote ").width;
+            g.drawText("Showcase", small, DIM, tx, y, tw, es, false, Align.left, true);
+            final float fw = small.getBounds("Showcase ").width;
             g.drawImage(favFrame, tx + fw + Utils.scale(4), y, es * fav.aspect(), es);
         }
 

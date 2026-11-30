@@ -353,7 +353,7 @@ public final class EmeraldAccount {
             "emeraldMenuBackgrounds"));
     private static final Set<String> COUNTS = new LinkedHashSet<>(Arrays.asList("emeraldCounters", "emeraldEmoteUse"));
     private static final Set<String> EQUIPPED = new LinkedHashSet<>(Arrays.asList("emeraldTitle", "emeraldFrame",
-            "emeraldAvatar", "emeraldBackground", "emeraldSleeve"));
+            "emeraldAvatar", "emeraldBackground", "emeraldSleeve", "emeraldShowcase"));
     private static final String[] DAILY_STRINGS = {"emeraldQuestDate", "emeraldLoginDate"};
 
     /** Profile items + one save's items: owned lists joined, counters at their highest, the profile's picks first. */

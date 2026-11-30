@@ -1,5 +1,7 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.13
+- Customize: on your profile card, tap Customize (bottom-right) to pick your avatar, frame, title, sleeve, background and menu backgrounds, pin your match emotes, and change your name. Everything you own from the Shop is there.
+- Your profile card now shows off your avatar, frame, sleeve and one showcased emote (choose it in Customize > Emotes). Your friend sees the same in duels.
 - New startup screen: a sharp emerald-crystal background made for the sideways screen (the old one was blurry).
 - New gem icon: gems now show as a rainbow crystal in the Shop, on your profile card and on the Daily page.
 ## V.12

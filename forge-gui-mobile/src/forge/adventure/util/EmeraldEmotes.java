@@ -374,7 +374,20 @@ public final class EmeraldEmotes {
 
     // ---- save file ----
 
+    /** The one emote shown on your profile card (V.12), or "" for none. */
+    private static String showcase = "";
+
+    public static Emote showcase() {
+        return showcase.isEmpty() || !ownedEmotes.contains(showcase) ? null : emote(showcase);
+    }
+
+    /** Shows this emote on your profile card, or takes it off if it's the one shown. */
+    public static void toggleShowcase(final String id) {
+        showcase = id == null || id.equals(showcase) ? "" : id;
+    }
+
     public static void clear() {
+        showcase = "";
         ownedEmotes.clear();
         ownedSounds.clear();
         pairs.clear();
@@ -391,6 +404,7 @@ public final class EmeraldEmotes {
         }
         data.storeObject("emeraldEmotePairs", list.toArray(new String[0]));
         data.storeObject("emeraldEmoteFavorites", favorites.toArray(new String[0]));
+        data.store("emeraldShowcase", showcase);
         final List<String> used = new ArrayList<>();
         for (final Map.Entry<String, Integer> e : uses.entrySet()) {
             used.add(e.getKey() + "=" + e.getValue());
@@ -418,6 +432,9 @@ public final class EmeraldEmotes {
                         }
                     }
                 }
+            }
+            if (data.containsKey("emeraldShowcase")) {
+                showcase = data.readString("emeraldShowcase");
             }
             if (data.containsKey("emeraldEmoteFavorites")) {
                 Collections.addAll(favorites, (String[]) data.readObject("emeraldEmoteFavorites"));

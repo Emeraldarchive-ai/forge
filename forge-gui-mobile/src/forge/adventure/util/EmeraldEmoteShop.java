@@ -43,6 +43,12 @@ public final class EmeraldEmoteShop {
     private static final int AVATARS_PER_PAGE = 18;
     private int avatarPage;
 
+    /** Customize (V.12): the same screen with only your own items, to put them on; opened from the profile card. */
+    private static final Tab[] CUSTOMIZE_TABS = {Tab.AVATARS, Tab.FRAMES, Tab.TITLES, Tab.SLEEVES, Tab.BACKGROUNDS, Tab.MENUS, Tab.MINE};
+    private static final String[] CUSTOMIZE_NAMES = {"Avatar", "Frame", "Title", "Sleeve", "Background", "Menus", "Emotes"};
+    private final boolean customize;
+    private Runnable afterClose;
+
     private static EmeraldEmoteShop open;
     private static MusicPlaylist musicBefore;
 
@@ -58,8 +64,9 @@ public final class EmeraldEmoteShop {
     private final boolean portrait;
     private final float panelW, panelH;
 
-    private EmeraldEmoteShop(final UIScene host, final Stage stage) {
+    private EmeraldEmoteShop(final UIScene host, final Stage stage, final boolean customize) {
         this.host = host;
+        this.customize = customize;
         this.stage = stage;
         portrait = stage.getHeight() > stage.getWidth();
         panelW = stage.getWidth() - (portrait ? 10 : 16);
@@ -75,24 +82,30 @@ public final class EmeraldEmoteShop {
         panel.pad(portrait ? 6 : 5);
 
         final Table top = new Table();
-        top.add(label("[%120][#7CFFCB]Shop")).left().expandX();
-        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 26 : 20).right().padRight(2);
-        top.add(goldLabel).right().padRight(8);
-        top.add(Controls.newTextButton("Trade gold", this::showTrade)).width(portrait ? 90 : 76).height(portrait ? 26 : 20).padRight(6);
+        if (customize) {
+            top.add(label("[%120][#7CFFCB]Customize")).left().expandX();
+            top.add(Controls.newTextButton("Change name", () -> EmeraldAccountUi.askName(stage, false, null)))
+                    .width(portrait ? 110 : 90).height(portrait ? 26 : 20).padRight(6);
+        } else {
+            top.add(label("[%120][#7CFFCB]Shop")).left().expandX();
+            top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 26 : 20).right().padRight(2);
+            top.add(goldLabel).right().padRight(8);
+            top.add(Controls.newTextButton("Trade gold", this::showTrade)).width(portrait ? 90 : 76).height(portrait ? 26 : 20).padRight(6);
+        }
         top.add(Controls.newTextButton("Close", EmeraldEmoteShop::close)).width(portrait ? 56 : 52).height(portrait ? 26 : 20);
         panel.add(top).width(panelW - 12).row();
 
         final Table tabs = new Table();
-        final Tab[] values = Tab.values();
-        final int perRow = portrait ? 4 : 5; //9 tabs: two rows (three on tall screens), so the names fit
-        final int tabRows = (TAB_NAMES.length + perRow - 1) / perRow;
-        for (int i = 0; i < TAB_NAMES.length; i++) {
+        final Tab[] values = customize ? CUSTOMIZE_TABS : Tab.values();
+        final int perRow = customize ? (portrait ? 4 : 7) : (portrait ? 4 : 5); //Shop: 9 tabs in two rows; Customize: 7 in one
+        final int tabRows = (values.length + perRow - 1) / perRow;
+        for (int i = 0; i < values.length; i++) {
             final Tab t = values[i];
-            tabButtons[i] = Controls.newTextButton(TAB_NAMES[i], () -> {
+            tabButtons[t.ordinal()] = Controls.newTextButton(tabName(t), () -> {
                 pickingFor = null;
                 show(t);
             });
-            tabs.add(tabButtons[i]).width((panelW - 30) / perRow).height(portrait ? 28 : 20).pad(2);
+            tabs.add(tabButtons[t.ordinal()]).width((panelW - 30) / perRow).height(portrait ? 28 : 20).pad(2);
             if ((i + 1) % perRow == 0) {
                 tabs.row();
             }
@@ -108,6 +121,42 @@ public final class EmeraldEmoteShop {
         EmeraldGlass.apply(root);
     }
 
+    /**
+     * Opens Customize: your own avatars, frames, titles, sleeves, backgrounds, menu backgrounds and emotes, to put on,
+     * plus Change name. host may be null (the Adventure map); then messages show as notices. after runs when it closes.
+     */
+    public static void showCustomize(final UIScene host, final Stage stage, final Runnable after) {
+        if (open != null) {
+            return;
+        }
+        final EmeraldEmoteShop shop;
+        try {
+            shop = new EmeraldEmoteShop(host, stage, true);
+        } catch (final Exception e) {
+            e.printStackTrace();
+            return;
+        }
+        shop.afterClose = after;
+        open = shop;
+        stage.addActor(open.root);
+        try {
+            open.show(Tab.AVATARS);
+            stage.setScrollFocus(open.scroll);
+        } catch (final Exception e) {
+            e.printStackTrace();
+            close();
+        }
+    }
+
+    /** A message: a dialog over the menu, or a notice on the map. */
+    private void say(final String text) {
+        if (host != null) {
+            host.showDialog(host.createGenericDialog("", text, Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
+        } else {
+            EmeraldAccount.notify(java.util.Collections.singletonList(text));
+        }
+    }
+
     /** Opens the shop over the given menu. */
     public static void show(final UIScene host, final Stage stage) {
         if (open != null) {
@@ -121,7 +170,7 @@ public final class EmeraldEmoteShop {
         EmeraldCosmetics.checkUnlocks(); //anything earned since last time
         final EmeraldEmoteShop shop;
         try {
-            shop = new EmeraldEmoteShop(host, stage);
+            shop = new EmeraldEmoteShop(host, stage, false);
         } catch (final Exception e) {
             e.printStackTrace();
             return;
@@ -163,10 +212,16 @@ public final class EmeraldEmoteShop {
             open.trade.remove();
         }
         open.root.remove();
+        final EmeraldEmoteShop closed = open;
         open = null;
         EmeraldAccount.saveModules(); //what was bought or put on goes into the profile
-        stopMusic();
-        forge.screens.EmeraldAdventureBackground.setOverride(null); //back to the menu's moving backgrounds
+        if (!closed.customize) {
+            stopMusic();
+            forge.screens.EmeraldAdventureBackground.setOverride(null); //back to the menu's moving backgrounds
+        }
+        if (closed.afterClose != null) {
+            closed.afterClose.run();
+        }
         return true;
     }
 
@@ -202,10 +257,23 @@ public final class EmeraldEmoteShop {
         return open != null;
     }
 
+    private String tabName(final Tab t) {
+        if (customize) {
+            for (int i = 0; i < CUSTOMIZE_TABS.length; i++) {
+                if (CUSTOMIZE_TABS[i] == t) {
+                    return CUSTOMIZE_NAMES[i];
+                }
+            }
+        }
+        return TAB_NAMES[t.ordinal()];
+    }
+
     private void show(final Tab t) {
         tab = t;
         for (int i = 0; i < TAB_NAMES.length; i++) {
-            tabButtons[i].setText(i == t.ordinal() ? "[#7CFFCB]" + TAB_NAMES[i] : TAB_NAMES[i]);
+            if (tabButtons[i] != null) {
+                tabButtons[i].setText(i == t.ordinal() ? "[#7CFFCB]" + tabName(Tab.values()[i]) : tabName(Tab.values()[i]));
+            }
         }
         refresh();
         scroll.setScrollY(0);
@@ -293,6 +361,13 @@ public final class EmeraldEmoteShop {
 
     private void buildAvatars() {
         final List<EmeraldAvatars.Avatar> all = EmeraldAvatars.all();
+        if (customize) {
+            all.removeIf(a -> !EmeraldAvatars.owns(a.id));
+            if (all.isEmpty()) {
+                content.add(wrapped("[#A9C9BE]You don't have any avatars yet. Get them in the Shop.", panelW - 30)).width(panelW - 30).padTop(20);
+                return;
+            }
+        }
         all.sort((a, b) -> Boolean.compare(!isEx(EmeraldExclusives.Kind.AVATAR, a.id), !isEx(EmeraldExclusives.Kind.AVATAR, b.id))); //exclusives first
         if (all.isEmpty()) {
             content.add(wrapped("The avatars aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
@@ -385,7 +460,7 @@ public final class EmeraldEmoteShop {
                 + "\n[#A9C9BE]Background: " + (bg == null ? "none" : "[#E9FFF5]" + bg.name)
                 + "\n[#A9C9BE]Sleeve: " + (EmeraldSleeves.equipped() == null ? "none" : "[#E9FFF5]" + EmeraldSleeves.equipped().name)
                 + "\n[#5F8F80]Change them on the Avatars, Titles, Frames, Backgrounds and Sleeves tabs.", panelW - 120)).width(panelW - 120).left();
-        content.add(look).colspan(4).left().padBottom(8).row();
+        content.add(look).colspan(customize ? 5 : 4).left().padBottom(8).row();
         final List<EmeraldEmotes.Emote> mine = EmeraldEmotes.ownedEmotes();
         if (mine.isEmpty()) {
             content.add(wrapped("You don't own any emotes yet. Buy some on the Emotes tab, then come back here to give each one a sound.",
@@ -393,10 +468,11 @@ public final class EmeraldEmoteShop {
             return;
         }
         content.add(wrapped("[#A9C9BE]In a match, tap your own picture to send an emote. Pin up to "
-                + EmeraldEmotes.MAX_FAVORITES + " for the one-tap bar above your picture.", panelW - 30))
-                .colspan(4).width(panelW - 30).padBottom(4).row();
+                + EmeraldEmotes.MAX_FAVORITES + " for the one-tap bar above your picture."
+                + (customize ? " Showcase one to show it on your profile card." : ""), panelW - 30))
+                .colspan(customize ? 5 : 4).width(panelW - 30).padBottom(4).row();
         final float size = portrait ? 44 : 34;
-        final float textW = panelW - size - (portrait ? 170 : 180);
+        final float textW = panelW - size - (portrait ? 170 : 180) - (customize ? (portrait ? 96 : 88) : 0);
         for (final EmeraldEmotes.Emote e : mine) {
             final String soundId = EmeraldEmotes.soundFor(e.id);
             final EmeraldEmotes.EmoteSound sound = EmeraldEmotes.sound(soundId);
@@ -413,12 +489,20 @@ public final class EmeraldEmoteShop {
             final boolean pinned = EmeraldEmotes.isFavorite(e.id);
             content.add(Controls.newTextButton(pinned ? "[#7CFFCB]Pinned" : "Pin", () -> {
                 if (!EmeraldEmotes.toggleFavorite(e.id)) {
-                    host.showDialog(host.createGenericDialog("", "You can pin " + EmeraldEmotes.MAX_FAVORITES
-                            + " emotes. Unpin one first.", Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
+                    say("You can pin " + EmeraldEmotes.MAX_FAVORITES + " emotes. Unpin one first.");
                     return;
                 }
                 refresh();
-            })).width(portrait ? 58 : 60).height(portrait ? 26 : 20).padLeft(4).row();
+            })).width(portrait ? 58 : 60).height(portrait ? 26 : 20).padLeft(4);
+            if (customize) {
+                final EmeraldEmotes.Emote sc = EmeraldEmotes.showcase();
+                final boolean shown = sc != null && sc.id.equals(e.id);
+                content.add(Controls.newTextButton(shown ? "[#7CFFCB]Showcased" : "Showcase", () -> {
+                    EmeraldEmotes.toggleShowcase(e.id);
+                    refresh();
+                })).width(portrait ? 92 : 84).height(portrait ? 26 : 20).padLeft(4);
+            }
+            content.row();
         }
     }
 
@@ -463,7 +547,10 @@ public final class EmeraldEmoteShop {
 
     /** Titles or frames: shop ones to buy, earned ones with their goal and progress, owned ones to equip. */
     private void buildCosmetics(final boolean frames) {
-        final List<EmeraldCosmetics.Item> items = frames ? EmeraldCosmetics.frames() : EmeraldCosmetics.titles();
+        final List<EmeraldCosmetics.Item> items = new java.util.ArrayList<>(frames ? EmeraldCosmetics.frames() : EmeraldCosmetics.titles());
+        if (customize) {
+            items.removeIf(i -> !EmeraldCosmetics.owns(i.id));
+        }
         content.add(wrapped(frames
                 ? "[#A9C9BE]Frames go around your picture in matches. Gold ones can only be earned, never bought."
                 : "[#A9C9BE]Your title shows on your picture in matches. Gold ones can only be earned, never bought.",
@@ -471,9 +558,14 @@ public final class EmeraldEmoteShop {
         final float preview = portrait ? 46 : 38;
         final float textW = panelW - (portrait ? 110 : 120) - (frames ? preview + 8 : 0);
         boolean earnedHeader = false;
-        content.add(typing("[%110][#7CFFCB]In the shop")).colspan(3).left().padBottom(4).row();
+        if (!customize) {
+            content.add(typing("[%110][#7CFFCB]In the shop")).colspan(3).left().padBottom(4).row();
+        } else if (items.isEmpty() && !frames) {
+            content.add(wrapped("[#A9C9BE]You don't have any titles yet. Get them in the Shop or earn them by playing.", panelW - 30))
+                    .colspan(3).width(panelW - 30).padTop(10).row();
+        }
         for (final EmeraldCosmetics.Item i : items) {
-            if (i.earned() && !earnedHeader) {
+            if (!customize && i.earned() && !earnedHeader) {
                 earnedHeader = true;
                 content.add(typing("[%110][#FFD966]Earned by playing")).colspan(3).left().padTop(8).padBottom(4).row();
             }
@@ -517,7 +609,10 @@ public final class EmeraldEmoteShop {
 
     /** The animated frames, in pages like the avatars (their sheets are freed when the page changes). */
     private void buildAnimFrames(final Table box) {
-        final List<EmeraldCosmetics.Item> all = EmeraldCosmetics.animFrames();
+        final List<EmeraldCosmetics.Item> all = new java.util.ArrayList<>(EmeraldCosmetics.animFrames());
+        if (customize) {
+            all.removeIf(i -> !EmeraldCosmetics.owns(i.id));
+        }
         if (all.isEmpty()) {
             return;
         }
@@ -581,7 +676,10 @@ public final class EmeraldEmoteShop {
 
     /** Menus: the moving backgrounds of the Adventure menu and pause menu. Free ones and bought ones; switch any on. */
     private void buildMenus() {
-        final List<EmeraldMenuBackgrounds.MenuBackground> all = EmeraldMenuBackgrounds.all();
+        final List<EmeraldMenuBackgrounds.MenuBackground> all = new java.util.ArrayList<>(EmeraldMenuBackgrounds.all());
+        if (customize) {
+            all.removeIf(b -> !EmeraldMenuBackgrounds.owns(b));
+        }
         if (all.isEmpty()) {
             content.add(wrapped("The menu backgrounds aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
                     .width(panelW - 30).padTop(20);
@@ -724,7 +822,14 @@ public final class EmeraldEmoteShop {
 
     /** Sleeves: card backs in pages, 25 gems each; the one in use shows on your cards in matches. */
     private void buildSleeves() {
-        final List<EmeraldSleeves.Sleeve> all = EmeraldSleeves.all();
+        final List<EmeraldSleeves.Sleeve> all = new java.util.ArrayList<>(EmeraldSleeves.all());
+        if (customize) {
+            all.removeIf(sl -> !EmeraldSleeves.owns(sl.id));
+        }
+        if (customize && all.isEmpty()) {
+            content.add(wrapped("[#A9C9BE]You don't have any sleeves yet. Get them in the Shop.", panelW - 30)).width(panelW - 30).padTop(20);
+            return;
+        }
         if (all.isEmpty()) {
             content.add(wrapped("The sleeves aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
                     .width(panelW - 30).padTop(20);
@@ -819,7 +924,14 @@ public final class EmeraldEmoteShop {
 
     /** Backgrounds: stills in pages; tap one to see it move. 500 gems, or free every 10 wins in catalog order. */
     private void buildBackgrounds() {
-        final List<EmeraldBackgrounds.Background> all = EmeraldBackgrounds.all();
+        final List<EmeraldBackgrounds.Background> all = new java.util.ArrayList<>(EmeraldBackgrounds.all());
+        if (customize) {
+            all.removeIf(b -> !EmeraldBackgrounds.owns(b.id));
+        }
+        if (customize && all.isEmpty()) {
+            content.add(wrapped("[#A9C9BE]You don't have any backgrounds yet. Get them in the Shop.", panelW - 30)).width(panelW - 30).padTop(20);
+            return;
+        }
         if (all.isEmpty()) {
             content.add(wrapped("The backgrounds aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
                     .width(panelW - 30).padTop(20);
