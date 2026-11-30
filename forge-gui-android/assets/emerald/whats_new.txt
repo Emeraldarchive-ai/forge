@@ -3,6 +3,8 @@
 - Profile card: tap your picture on the Adventure map (or Extras > Profile) to see your avatar, frame, title, favourite emote and stats: duel record and best streak, fights won, bosses beaten, packs opened, cards collected, best login streak and your collection.
 - In online duels, long-press your friend's picture to see their profile card.
 - Tapping your picture on the map now opens your profile instead of making the panel see-through (double-tap still hides it).
+- Exclusives: 25 gold-starred items that can't be bought, only earned by playing: 6 avatars (Inferno Knight, Storm Dragon, Plague Doctor, Lich King, The Old One, Event Horizon), 8 animated frames (Boss Throne, Champion's Blaze, Starlight, Devoted Gold, Prismatic, Toxic Works, Dragon Hoard, Thunderclap), 6 emotes (Nuke, Diamond, Lucky Coins, Stacks, Cosmic Cat, All-Seeing Eye) and 5 sounds. They're first in each Shop tab; tap "Earn it" to see the goal.
+- The old earned frames (Boss Crown, Champion, Pack Master, Devotee, Collector's Prism) can now be bought. If you already earned them, they're still yours.
 ## V.9
 - 325 new animated emotes in the Shop (150 gold each), for 485 in all. The Emotes tab now shows them in pages with < > buttons.
 - Animated avatars: 248 moving pictures in the new Avatars tab of the Shop, 150 gold each. Wear one and it replaces your character's picture on the map and in matches, and your friend sees it in duels.

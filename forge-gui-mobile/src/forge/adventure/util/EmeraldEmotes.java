@@ -307,7 +307,8 @@ public final class EmeraldEmotes {
 
     /** Buys an emote for its price. @return whether it was bought */
     public static boolean buyEmote(final String id) {
-        if (emote(id) == null || ownedEmotes.contains(id) || !pay(emote(id).price())) {
+        if (emote(id) == null || ownedEmotes.contains(id) || EmeraldExclusives.isExclusive(EmeraldExclusives.Kind.EMOTE, id)
+                || !pay(emote(id).price())) {
             return false;
         }
         ownedEmotes.add(id);
@@ -317,7 +318,8 @@ public final class EmeraldEmotes {
 
     /** Buys an emote sound for {@link #SOUND_PRICE} gold. @return whether it was bought */
     public static boolean buySound(final String id) {
-        if (sound(id) == null || ownedSounds.contains(id) || !pay(SOUND_PRICE)) {
+        if (sound(id) == null || ownedSounds.contains(id) || EmeraldExclusives.isExclusive(EmeraldExclusives.Kind.SOUND, id)
+                || !pay(SOUND_PRICE)) {
             return false;
         }
         ownedSounds.add(id);
@@ -325,11 +327,21 @@ public final class EmeraldEmotes {
         return true;
     }
 
+    /** Gives an exclusive emote that was earned. @return whether it was new */
+    static boolean grantEmote(final String id) {
+        return emote(id) != null && ownedEmotes.add(id);
+    }
+
+    /** Gives an exclusive sound that was earned. @return whether it was new */
+    static boolean grantSound(final String id) {
+        return sound(id) != null && ownedSounds.add(id);
+    }
+
     /** Gives a random emote the player doesn't own yet (a daily reward). @return its name, or null if all are owned */
     public static String giveRandomEmote() {
         final List<Emote> missing = new ArrayList<>();
         for (final Emote e : allEmotes()) {
-            if (!ownedEmotes.contains(e.id)) {
+            if (!ownedEmotes.contains(e.id) && !EmeraldExclusives.isExclusive(EmeraldExclusives.Kind.EMOTE, e.id)) {
                 missing.add(e);
             }
         }
@@ -345,7 +357,7 @@ public final class EmeraldEmotes {
     public static String giveRandomSound() {
         final List<EmoteSound> missing = new ArrayList<>();
         for (final EmoteSound s : allSounds()) {
-            if (!ownedSounds.contains(s.id)) {
+            if (!ownedSounds.contains(s.id) && !EmeraldExclusives.isExclusive(EmeraldExclusives.Kind.SOUND, s.id)) {
                 missing.add(s);
             }
         }
