@@ -27,8 +27,11 @@ import java.util.List;
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
 public final class EmeraldEmoteShop {
-    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, MINE }
-    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Mine"};
+    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, SLEEVES, MINE }
+    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Sleeves", "Mine"};
+    /** Sleeves per page: their pictures are freed when the page changes. */
+    private static final int SLEEVES_PER_PAGE = 12;
+    private int sleevePage;
     /** Backgrounds per page: their stills are freed when the page changes. */
     private static final int BACKGROUNDS_PER_PAGE = 12;
     private int backgroundPage;
@@ -76,7 +79,7 @@ public final class EmeraldEmoteShop {
 
         final Table tabs = new Table();
         final Tab[] values = Tab.values();
-        final int perRow = portrait ? 4 : TAB_NAMES.length; //two rows on tall screens, so the names fit
+        final int perRow = portrait ? 4 : TAB_NAMES.length; //8 tabs: two rows of 4 on tall screens //two rows on tall screens, so the names fit
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final Tab t = values[i];
             tabButtons[i] = Controls.newTextButton(TAB_NAMES[i], () -> {
@@ -142,6 +145,7 @@ public final class EmeraldEmoteShop {
         }
         EmeraldEmotes.stopSound("preview");
         EmeraldBackgrounds.unloadExcept(null); //free the background pictures (keeps the one in use)
+        EmeraldSleeves.unloadExcept(null, null); //and the sleeves (keeps the one in use)
         EmeraldAvatars.unloadExcept(null); //free the avatar pictures the shop loaded (keeps the one worn)
         EmeraldEmotes.unloadExcept(null); //and the emote pictures (keeps the pinned ones)
         open.root.remove();
@@ -206,6 +210,7 @@ public final class EmeraldEmoteShop {
             case TITLES: buildCosmetics(false); break;
             case FRAMES: buildCosmetics(true); break;
             case BACKGROUNDS: buildBackgrounds(); break;
+            case SLEEVES: buildSleeves(); break;
             default:
                 if (pickingFor != null) {
                     buildSoundPicker();
@@ -362,7 +367,8 @@ public final class EmeraldEmoteShop {
                 + "\n[#A9C9BE]Title: " + (ft == null ? "none" : EmeraldCosmetics.titleColor(ft) + ft.name)
                 + "\n[#A9C9BE]Frame: " + (ff == null ? "none" : "[#E9FFF5]" + ff.name)
                 + "\n[#A9C9BE]Background: " + (bg == null ? "none" : "[#E9FFF5]" + bg.name)
-                + "\n[#5F8F80]Change them on the Avatars, Titles, Frames and Backgrounds tabs.", panelW - 120)).width(panelW - 120).left();
+                + "\n[#A9C9BE]Sleeve: " + (EmeraldSleeves.equipped() == null ? "none" : "[#E9FFF5]" + EmeraldSleeves.equipped().name)
+                + "\n[#5F8F80]Change them on the Avatars, Titles, Frames, Backgrounds and Sleeves tabs.", panelW - 120)).width(panelW - 120).left();
         content.add(look).colspan(4).left().padBottom(8).row();
         final List<EmeraldEmotes.Emote> mine = EmeraldEmotes.ownedEmotes();
         if (mine.isEmpty()) {
@@ -553,6 +559,101 @@ public final class EmeraldEmoteShop {
         }
         shown.add(EmeraldAvatars.equippedId()); //keep the avatar shown in the previews
         EmeraldAvatars.unloadExcept(shown);
+    }
+
+    /** Sleeves: card backs in pages, 250 gold each; the one in use shows on your cards in matches. */
+    private void buildSleeves() {
+        final List<EmeraldSleeves.Sleeve> all = EmeraldSleeves.all();
+        if (all.isEmpty()) {
+            content.add(wrapped("The sleeves aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
+                    .width(panelW - 30).padTop(20);
+            return;
+        }
+        final int pages = (all.size() + SLEEVES_PER_PAGE - 1) / SLEEVES_PER_PAGE;
+        sleevePage = Math.max(0, Math.min(sleevePage, pages - 1));
+        final int cols = portrait ? 3 : 6;
+        final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
+        final float picW = Math.min(tileW - 10, portrait ? 110 : 96), picH = picW * 500f / 360f;
+
+        content.add(wrapped("[#A9C9BE]A sleeve is the back of your cards in matches: your library, face-down cards and cards flipping in. "
+                + "Your friend sees it in duels. " + EmeraldSleeves.PRICE + " gold each.", panelW - 30))
+                .colspan(cols).width(panelW - 30).padBottom(6).row();
+        final Table head = new Table();
+        head.add(label("[#A9C9BE]" + all.size() + " sleeves, " + EmeraldSleeves.ownedCount() + " owned")).width(panelW - 200).left();
+        final TextraButton prev = Controls.newTextButton("<", () -> {
+            sleevePage--;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        prev.setDisabled(sleevePage == 0);
+        final TextraButton nextPage = Controls.newTextButton(">", () -> {
+            sleevePage++;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        nextPage.setDisabled(sleevePage >= pages - 1);
+        head.add(prev).width(34).height(portrait ? 26 : 20);
+        head.add(label("[#E9FFF5]" + (sleevePage + 1) + "/" + pages)).width(52).center();
+        head.add(nextPage).width(34).height(portrait ? 26 : 20);
+        content.add(head).colspan(cols).padBottom(6).row();
+
+        final java.util.Set<String> shown = new java.util.HashSet<>();
+        int i = 0;
+        for (int k = sleevePage * SLEEVES_PER_PAGE; k < Math.min(all.size(), (sleevePage + 1) * SLEEVES_PER_PAGE); k++) {
+            final EmeraldSleeves.Sleeve sl = all.get(k);
+            shown.add(sl.id);
+            final Table tile = new Table();
+            tile.add(new SleeveActor(sl)).size(picW, picH).row();
+            final boolean owned = EmeraldSleeves.owns(sl.id);
+            final boolean inUse = EmeraldSleeves.equipped() == sl;
+            tile.add(wrapped("[#E9FFF5]" + sl.name + "\n" + (inUse ? "[#7CFFCB]In use" : owned ? "[#A9C9BE]Owned" : "[#A9C9BE]" + EmeraldSleeves.PRICE + " gold"),
+                    tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(2).row();
+            final TextraButton action = owned
+                    ? Controls.newTextButton(inUse ? "[#7CFFCB]Take off" : "Use", () -> {
+                        EmeraldSleeves.toggleEquip(sl);
+                        refresh();
+                    })
+                    : Controls.newTextButton(EmeraldSleeves.PRICE + " gold", () -> confirmBuy(sl.name, EmeraldSleeves.PRICE, () -> EmeraldSleeves.buy(sl)));
+            tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
+            content.add(tile).width(tileW).pad(2).padBottom(8);
+            if (++i % cols == 0) {
+                content.row();
+            }
+        }
+        EmeraldSleeves.unloadExcept(shown, null); //free the pictures of other pages
+    }
+
+    /** A sleeve picture, with a glowing edge when it's the one in use. */
+    static final class SleeveActor extends Widget {
+        private final EmeraldSleeves.Sleeve sleeve;
+
+        SleeveActor(final EmeraldSleeves.Sleeve sleeve) {
+            this.sleeve = sleeve;
+        }
+
+        @Override
+        public void draw(final Batch batch, final float parentAlpha) {
+            final TextureRegion r = sleeve.picture();
+            final float a = getColor().a * parentAlpha;
+            if (r != null) {
+                batch.setColor(1f, 1f, 1f, a);
+                batch.draw(r, getX(), getY(), getWidth(), getHeight());
+            }
+            if (EmeraldSleeves.equipped() == sleeve) {
+                EmeraldBackgrounds.drawEdge(batch, getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4, a);
+            }
+            batch.setColor(Color.WHITE);
+        }
+
+        @Override
+        public float getPrefWidth() {
+            return 72;
+        }
+
+        @Override
+        public float getPrefHeight() {
+            return 100;
+        }
     }
 
     /** Backgrounds: stills in pages; tap one to see it move. 5000 gold, or free every 10 wins in catalog order. */

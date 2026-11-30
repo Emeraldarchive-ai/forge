@@ -1,0 +1,196 @@
+# Emerald's Forge sleeves, in Shop order (sources were the owner's uploads in chat)
+/mnt/user-data/uploads/5877f402-image.jpg|Silver Elf Mage
+/mnt/user-data/uploads/cbd52341-image.jpg|Silver Qipao
+/mnt/user-data/uploads/489acfa3-image.jpg|Pencil Sketch
+/mnt/user-data/uploads/b6246b8e-image.jpg|Pink Cat Chef
+/mnt/user-data/uploads/5ff5f4d7-image.jpg|Cozy Reading Nook
+/mnt/user-data/uploads/29a83090-image.jpg|Deku Smile
+/mnt/user-data/uploads/323b4948-image.webp|Deku Charge
+/mnt/user-data/uploads/eeaf1d9e-image.webp|Tattooed Blade
+/mnt/user-data/uploads/edadcb02-image.webp|Sakura Blade
+/mnt/user-data/uploads/a850a56b-image.webp|Neon Ronin
+/mnt/user-data/uploads/546b8dc8-image.jpg|Train Gunner
+/mnt/user-data/uploads/964b85bd-image.jpg|Capsule Gunner
+/mnt/user-data/uploads/c7f27119-image.webp|Pixel Cat Girl
+/mnt/user-data/uploads/ec556c7f-image.webp|Ace of Spades
+/mnt/user-data/uploads/1853c893-image.jpg|Idol Card 1;Idol Card 2;Idol Card 3;Idol Card 4;Idol Card 5;Idol Card 6
+/mnt/user-data/uploads/fc677409-image.webp|Mangekyo Shadow
+/mnt/user-data/uploads/e2a32b81-image.webp|Eternal Sharingan
+/mnt/user-data/uploads/61a10011-image.webp|Crimson Sharingan
+/mnt/user-data/uploads/b5692de6-image.jpg|Itachi Crow
+/mnt/user-data/uploads/cbfbc81e-image.jpg|Itachi Lanterns
+/mnt/user-data/uploads/42cccb49-image.jpg|Naruto Festival
+/mnt/user-data/uploads/e1ad58ec-image.jpg|Sasuke Summer
+/mnt/user-data/uploads/0752e7f2-image.jpg|Neji
+/mnt/user-data/uploads/0f2b8ced-image.webp|Team 7 Night Market
+/mnt/user-data/uploads/1c4c9862-image.jpg|Frozen Crystal
+/mnt/user-data/uploads/254fbd67-image.jpg|Snowfall Valley
+/mnt/user-data/uploads/413b9c2b-image.jpg|Sunset Pines
+/mnt/user-data/uploads/49c1ead1-image.jpg|Glass Forest
+/mnt/user-data/uploads/70ad3625-image.jpg|Phoenix Glass
+/mnt/user-data/uploads/9436c0ff-image.jpg|Eye of the Void
+/mnt/user-data/uploads/072cbf36-image.webp|Neon Black Lotus
+/mnt/user-data/uploads/39de8b56-image.jpg|Lotus Pond
+/mnt/user-data/uploads/8655ad15-image.jpg|Cyber Lotus
+/mnt/user-data/uploads/beb8fd87-image.jpg|Arcane Lotus
+/mnt/user-data/uploads/848b6263-image.jpg|Rising Sun Samurai
+/mnt/user-data/uploads/e9e8e35a-image.png|Neon Samurai
+/mnt/user-data/uploads/cdcffa73-image.jpg|Hannya
+/mnt/user-data/uploads/4a3f71b8-image.jpg|Spider Princess
+/mnt/user-data/uploads/e0ef304b-image.jpg|Hundred-Eyed Oni
+/mnt/user-data/uploads/04cb6d13-image.jpg|Crab Samurai
+/mnt/user-data/uploads/07915cee-image.jpg|Oni Executioner
+/mnt/user-data/uploads/b28b8fd7-image.jpg|Fire Wheel
+/mnt/user-data/uploads/b1eb43bd-image.jpg|Fox Mask Ninja
+/mnt/user-data/uploads/0bda29e2-image.jpg|Cat Monk
+/mnt/user-data/uploads/4cfb8d79-image.jpg|Golden Quill
+/mnt/user-data/uploads/f21dbb4a-image.png|Forest Queen
+/mnt/user-data/uploads/9b144511-image.jpg|Lorehold Flame
+/mnt/user-data/uploads/007160d0-image.jpg|Fractal Wolves
+/mnt/user-data/uploads/08be06be-image.webp|Crimson Dragon
+/mnt/user-data/uploads/3662b504-image.webp|Into the Fire
+/mnt/user-data/uploads/911a8180-image.jpg|Storm Beast
+/mnt/user-data/uploads/7e0bea0e-image.jpg|Plains Glass
+/mnt/user-data/uploads/777cf679-image.jpg|Island Glass
+/mnt/user-data/uploads/515937aa-image.jpg|Swamp Glass
+/mnt/user-data/uploads/802f33df-image.jpg|Cheshire Glass
+/mnt/user-data/uploads/6ac30ec5-image.webp|Island Mage
+/mnt/user-data/uploads/a39d92f8-image.jpg|Forest Mage
+/mnt/user-data/uploads/90bc0417-image.jpg|Glitch Warlock
+/mnt/user-data/uploads/5c439d4c-image.jpg|Kraken
+/mnt/user-data/uploads/fe125143-image.png|Storm Mage
+/mnt/user-data/uploads/15bb71d9-image.jpg|Arcane Scholar
+/mnt/user-data/uploads/34c14e28-image.jpg|Moonlit Rogue
+/mnt/user-data/uploads/184b9e8a-image.jpg|Assassin's Leap
+/mnt/user-data/uploads/d714ca6b-image.jpg|Red Sash Assassin
+/mnt/user-data/uploads/3245ccf9-image.jpg|Frieren
+/mnt/user-data/uploads/74a0a879-image.jpg|Frieren Nouveau
+/mnt/user-data/uploads/fda45c54-image.jpg|Lucy
+/mnt/user-data/uploads/ef120b6e-image.jpg|Candy Punk;Bubblegum Gunner
+/mnt/user-data/uploads/56072ae1-image.webp|Iono Streamer;Iono Bolt;Iono Wink;Iono Gamer
+/mnt/user-data/uploads/7264ab27-image.jpg|Rebecca
+/mnt/user-data/uploads/67a1639d-image.jpg|Only Kill
+/mnt/user-data/uploads/74b2cc7f-image.jpg|Red-Eyed Ninja Clan
+/mnt/user-data/uploads/20098840-image.jpg|Rooftop Assassin
+/mnt/user-data/uploads/f2448b58-image.jpg|Shark Rider
+/mnt/user-data/uploads/c831917e-image.webp|I Love Trash
+/mnt/user-data/uploads/95670a2f-image.jpg|Smoke 'em
+/mnt/user-data/uploads/e8264434-image.webp|Dead Man's Hand
+/mnt/user-data/uploads/fa9e4234-image.jpg|Skeleton Gunslinger
+/mnt/user-data/uploads/04c192bd-image.jpg|Bandit Skeleton
+/mnt/user-data/uploads/f5b8a7d5-image.webp|Samurai Honor
+/mnt/user-data/uploads/d491921a-image.jpg|Skull Samurai
+/mnt/user-data/uploads/fd5b13be-image.jpg|Bone Weaver
+/mnt/user-data/uploads/9ddb587c-image.jpg|Tree of Life Glass
+/mnt/user-data/uploads/90689d87-image.jpg@415,355,940,1045|Rose Window
+/mnt/user-data/uploads/2d9edd08-image.jpg|Teenage Werewolf
+/mnt/user-data/uploads/dc210c78-image.jpg|Feral Werewolf
+/mnt/user-data/uploads/67861e17-image.jpg|Moonlit Pack
+/mnt/user-data/uploads/86de0417-image.jpg|Blood Moon Wolf
+/mnt/user-data/uploads/23bc088d-image.webp|Teeth in Snow
+/mnt/user-data/uploads/08c51067-image.jpg|Violet Lotus
+/mnt/user-data/uploads/db00c3af-image.jpg|Ink Angel
+/mnt/user-data/uploads/491a2051-image.jpg|Celestial Host
+/mnt/user-data/uploads/43a08f30-image.jpg|Golgotha
+/mnt/user-data/uploads/ae97d3a3-image.jpg|Grinning Moon
+/mnt/user-data/uploads/1a51c1bc-image.jpg|Clockwork Sun
+/mnt/user-data/uploads/0dae7745-image.jpg|Seraph of Spikes
+/mnt/user-data/uploads/16bcedfc-image.jpg|Golden Watcher
+/mnt/user-data/uploads/3f3bdad5-image.jpg|Archangel Tree
+/mnt/user-data/uploads/b54e803a-image.jpg|Serpent Tree
+/mnt/user-data/uploads/439a5385-image.jpg|Winged Sigil
+/mnt/user-data/uploads/f4c38e4d-image.jpg|Star Chart
+/mnt/user-data/uploads/fd9b970d-image.jpg|Void Crystal
+/mnt/user-data/uploads/a76f320d-image.jpg|Hanging Spire
+/mnt/user-data/uploads/919a6b10-image.jpg|Eclipse Star
+/mnt/user-data/uploads/ee6d75d6-image.jpg|Marionettes
+/mnt/user-data/uploads/17043d7d-image.jpg|Bone Embrace
+/mnt/user-data/uploads/939f5e8c-image.jpg|Golden Thorn Queen
+/mnt/user-data/uploads/d3dd7c9e-image.jpg|Veiled Giant
+/mnt/user-data/uploads/34103c57-image.jpg|Stained Glass Duel
+/mnt/user-data/uploads/23c00df2-image.jpg|Fairy Sundial
+/mnt/user-data/uploads/30394719-image.jpg|Golden Map
+/mnt/user-data/uploads/eeb16039-image.jpg|Peacock Court
+/mnt/user-data/uploads/d269b25d-image.jpg|Behind the Door
+/mnt/user-data/uploads/51afc488-image.jpg|Skull Tide
+/mnt/user-data/uploads/a3fee584-image.jpg|Crimson Strings
+/mnt/user-data/uploads/1cb7a2aa-image.jpg|Good Shepherd
+/mnt/user-data/uploads/af0ca738-image.jpg|Radiant Cross
+/mnt/user-data/uploads/4141ddfa-image.jpg|Library Beast
+/mnt/user-data/uploads/067541a3-image.jpg|Shieldwall Saint
+/mnt/user-data/uploads/190c014d-image.jpg|Winged Valkyrie
+/mnt/user-data/uploads/504a4485-image.jpg|Zodiac Floor
+/mnt/user-data/uploads/03ea1daa-image.jpg|Veiled Mother
+/mnt/user-data/uploads/7976e765-image.jpg|Anointed
+/mnt/user-data/uploads/068bd45b-image.jpg|Throne of Veils
+/mnt/user-data/uploads/676df92b-image.jpg|Chained Crown
+/mnt/user-data/uploads/e14b7fd2-image.jpg|Three Angels
+/mnt/user-data/uploads/f5400ad5-image.jpg|Temperance
+/mnt/user-data/uploads/83de35be-image.jpg|Bone Altar
+/mnt/user-data/uploads/dbca385d-image.jpg|Many-Eyed Watcher
+/mnt/user-data/uploads/7e2bb2a7-image.jpg|Plague Mask
+/mnt/user-data/uploads/bcb6e5ab-image.jpg|Reaching Hands
+/mnt/user-data/uploads/d3782503-image.jpg|Ink Wraith
+/mnt/user-data/uploads/8ff634c8-image.jpg|Shadow Child
+/mnt/user-data/uploads/c283333c-image.jpg|Haloed Shade
+/mnt/user-data/uploads/1633bf0a-image.jpg|Ascension
+/mnt/user-data/uploads/aaf8b6eb-image.jpg|Event Horizon Eye
+/mnt/user-data/uploads/63901c78-image.jpg|Neural Bloom
+/mnt/user-data/uploads/67ab4e69-image.jpg|Black Sun Hands
+/mnt/user-data/uploads/94b07a45-image.jpg|Many-Eyed Seraph
+/mnt/user-data/uploads/bfe6deb6-image.jpg|Broken Halo
+/mnt/user-data/uploads/0ebf9862-image.jpg|Void Shepherd
+/mnt/user-data/uploads/e863fbd8-image.jpg|Spindle Saint
+/mnt/user-data/uploads/30c5c2fc-image.jpg|Antlered Wendigo
+/mnt/user-data/uploads/6b9f27b6-image.jpg|Thorn Dryad
+/mnt/user-data/uploads/ea8e4fa2-image.jpg|Weeping Prophet
+/mnt/user-data/uploads/2480d851-image.jpg|Elder Eye
+/mnt/user-data/uploads/f3f2de26-image.jpg|Pyramid Maw
+/mnt/user-data/uploads/c7f9ff63-image.jpg|Chainsaw Man The Real
+/mnt/user-data/uploads/a6fa0d82-image.jpg|Forest Stalker
+/mnt/user-data/uploads/5d4b3970-image.jpg|Skull Pillar
+/mnt/user-data/uploads/a3f4714b-image.jpg|Alley Maw
+/mnt/user-data/uploads/bedeb7d8-image.jpg|Rooftop Yoru
+/mnt/user-data/uploads/8be26306-image.jpg|Yoru Hush
+/mnt/user-data/uploads/187c8235-image.jpg|Yoru Blush
+/mnt/user-data/uploads/1e048511-image.jpg|Fox Girl Grin
+/mnt/user-data/uploads/3dac827e-image.jpg|Fox Girl Pout
+/mnt/user-data/uploads/bc9de9f5-image.jpg|Hush Devil
+/mnt/user-data/uploads/0360b5a7-image.jpg|Finger Halo
+/mnt/user-data/uploads/ab9c8418-image.jpg|Hate Like Me
+/mnt/user-data/uploads/0cc9b8b3-image.jpg|Ain't Nothin Free
+/mnt/user-data/uploads/a9841bbd-image.jpg|Thousand Hands
+/mnt/user-data/uploads/01531605-image.jpg|Rune Ring Reaper
+/mnt/user-data/uploads/1851a307-image.jpg|Crimson Angel
+/mnt/user-data/uploads/50976e2d-image.jpg|Winged Cross
+/mnt/user-data/uploads/011ebdcd-image.jpg|Fallen Halo
+/mnt/user-data/uploads/b4d301a5-image.jpg|Griffin Knight
+/mnt/user-data/uploads/987c2f1f-image.jpg|Starcrown Archer
+/mnt/user-data/uploads/b483c3d5-image.jpg|Silver Priestess
+/mnt/user-data/uploads/759ba7d3-image.jpg|Feathered Grin
+/mnt/user-data/uploads/3d6bfea0-image.jpg|Raven Crown
+/mnt/user-data/uploads/cf3984d9-image.jpg|Elf Embrace
+/mnt/user-data/uploads/221be47b-image.jpg|Bunny Maid
+/mnt/user-data/uploads/9f6d0b05-image.jpg|Skull Screen
+/mnt/user-data/uploads/28e7200c-image.jpg|Rage Scroll
+/mnt/user-data/uploads/63386b89-image.jpg|Strawberry Cream
+/mnt/user-data/uploads/addced07-image.jpg|Heart Healer
+/mnt/user-data/uploads/8d7f82b3-image.jpg|Seraph Nurse
+/mnt/user-data/uploads/5363092f-image.jpg|The Star
+/mnt/user-data/uploads/44bef606-image.jpg|The High Priestess
+/mnt/user-data/uploads/344ac316-image.jpg|Death
+/mnt/user-data/uploads/7ae13665-image.jpg|Seer
+/mnt/user-data/uploads/fd6e0778-image.jpg|Lily of the Valley
+/mnt/user-data/uploads/833378a1-image.jpg|Poetry Bloom
+/mnt/user-data/uploads/08353a9c-image.jpg|Heart Star
+/mnt/user-data/uploads/d299c4d3-image.jpg|Moon Antlers
+/mnt/user-data/uploads/16cc569b-image.jpg|Starlight Pose
+/mnt/user-data/uploads/b6c95da3-image.jpg|Violet Halo
+/mnt/user-data/uploads/c42cedb4-image.jpg|Fox Lady Qipao
+/mnt/user-data/uploads/988d0a69-image.jpg|Fox Lady Meadow
+/mnt/user-data/uploads/91a4337f-image.jpg|Fox Lady Beach
+/mnt/user-data/uploads/a30af1f5-image.jpg|Fox Lady Reflection
+/mnt/user-data/uploads/3f096b46-image.jpg|Hope Never Dies
+/mnt/user-data/uploads/552ba833-image.jpg|Evidence Never Lies
+/mnt/user-data/uploads/55300493-image.jpg|Glitch Shades
+/mnt/user-data/uploads/d497f716-image.jpg|Livestream Queen

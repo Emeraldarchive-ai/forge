@@ -197,6 +197,9 @@ public class MatchController extends NetworkGuiGame {
     public static FImage getPlayerSleeve(final PlayerView p) {
         if (p == null)
             return FSkinImage.UNKNOWN;
+        final FImage emerald = EmeraldLook.sleeveFor(p); //Emerald's Forge: a sleeve from the Shop
+        if (emerald != null)
+            return emerald;
         final String artKey = p.getSleeveArtKey();
         if (!StringUtils.isEmpty(artKey)) {
             return new CardSleeveImage(artKey, p.getSleeveArtOffset()); // card-art sleeve: cover-cropped to the sleeve aspect

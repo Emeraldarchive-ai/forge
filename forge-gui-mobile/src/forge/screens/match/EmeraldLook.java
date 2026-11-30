@@ -34,7 +34,7 @@ import java.util.Map;
  */
 public final class EmeraldLook {
     private static final String TAG = "§emerald-look|";
-    private static String theirFrame = "", theirTitle = "", theirColor = "", theirAvatar = "";
+    private static String theirFrame = "", theirTitle = "", theirColor = "", theirAvatar = "", theirSleeve = "";
     private static forge.adventure.util.EmeraldProfile.Card theirCard;
     private static final Map<String, Texture> glows = new HashMap<>();
 
@@ -69,6 +69,7 @@ public final class EmeraldLook {
         theirColor = p.length > 2 ? p[2] : "";
         theirAvatar = p.length > 3 ? p[3] : ""; //an older version sends no avatar
         theirCard = p.length > 4 ? forge.adventure.util.EmeraldProfile.decode(p[4]) : null;
+        theirSleeve = p.length > 5 ? p[5] : ""; //an older version sends no sleeve
         return true;
     }
 
@@ -87,6 +88,66 @@ public final class EmeraldLook {
             }
         } catch (final Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private static final Map<String, SleeveImage> sleeveImages = new HashMap<>();
+
+    /**
+     * The Shop sleeve to draw on this player's card backs: mine on my cards (Adventure fights and duels), my friend's on
+     * theirs in online duels. Null means Forge's own sleeve (the AI, or no sleeve chosen).
+     */
+    public static forge.assets.FImage sleeveFor(final forge.game.player.PlayerView player) {
+        try {
+            final MatchController mc = MatchController.instance;
+            if (player == null || mc == null) {
+                return null;
+            }
+            final String id;
+            if (mc.isLocalPlayer(player)) {
+                if (!forge.adventure.util.EmeraldEmotes.hasPlayer()) {
+                    return null; //Classic mode keeps its own sleeves
+                }
+                id = forge.adventure.util.EmeraldSleeves.equippedId();
+            } else if (forge.gui.GuiBase.isNetPlay(mc)) {
+                id = theirSleeve;
+            } else {
+                return null;
+            }
+            final forge.adventure.util.EmeraldSleeves.Sleeve s = forge.adventure.util.EmeraldSleeves.get(id);
+            if (s == null || s.picture() == null) {
+                return null;
+            }
+            return sleeveImages.computeIfAbsent(s.id, k -> new SleeveImage(s));
+        } catch (final Exception e) {
+            return null;
+        }
+    }
+
+    /** A Shop sleeve as a card back. */
+    private static final class SleeveImage implements forge.assets.FImage {
+        private final forge.adventure.util.EmeraldSleeves.Sleeve sleeve;
+
+        SleeveImage(final forge.adventure.util.EmeraldSleeves.Sleeve sleeve) {
+            this.sleeve = sleeve;
+        }
+
+        @Override
+        public float getWidth() {
+            return 360f;
+        }
+
+        @Override
+        public float getHeight() {
+            return 500f;
+        }
+
+        @Override
+        public void draw(final Graphics g, final float x, final float y, final float w, final float h) {
+            final com.badlogic.gdx.graphics.g2d.TextureRegion r = sleeve.picture();
+            if (r != null) {
+                g.drawImage(r, x, y, w, h);
+            }
         }
     }
 

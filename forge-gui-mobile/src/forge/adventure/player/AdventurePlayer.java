@@ -133,6 +133,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         forge.adventure.util.EmeraldCosmetics.clear();
         forge.adventure.util.EmeraldAvatars.clear();
         forge.adventure.util.EmeraldBackgrounds.clear();
+        forge.adventure.util.EmeraldSleeves.clear();
         maxLife = 20;
         life = 20;
         shards = 0;
@@ -500,6 +501,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         forge.adventure.util.EmeraldCosmetics.load(data); //Emerald's Forge: titles, frames and their counters
         forge.adventure.util.EmeraldAvatars.load(data); //Emerald's Forge: animated avatars
         forge.adventure.util.EmeraldBackgrounds.load(data); //Emerald's Forge: player backgrounds
+        forge.adventure.util.EmeraldSleeves.load(data); //Emerald's Forge: card sleeves
         this.statistic.load(data.readSubData("statistic"));
         this.difficultyData.startingLife = data.readInt("startingLife");
         // Support for old typo
@@ -1047,6 +1049,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         forge.adventure.util.EmeraldCosmetics.save(data); //Emerald's Forge: titles, frames and their counters
         forge.adventure.util.EmeraldAvatars.save(data); //Emerald's Forge: animated avatars
         forge.adventure.util.EmeraldBackgrounds.save(data); //Emerald's Forge: player backgrounds
+        forge.adventure.util.EmeraldSleeves.save(data); //Emerald's Forge: card sleeves
 
         return data;
     }

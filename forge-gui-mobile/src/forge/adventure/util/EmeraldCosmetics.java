@@ -513,6 +513,7 @@ public final class EmeraldCosmetics {
     public static String lookString() {
         final Item f = equippedFrame(), t = equippedTitle();
         return (f == null ? "" : f.color) + "|" + (t == null ? "" : t.name.replace("|", " ")) + "|" + (t == null ? "" : t.color)
-                + "|" + EmeraldAvatars.equippedId() + "|" + EmeraldProfile.encode(EmeraldProfile.mine());
+                + "|" + EmeraldAvatars.equippedId() + "|" + EmeraldProfile.encode(EmeraldProfile.mine())
+                + "|" + EmeraldSleeves.equippedId(); //added in V.10; older versions read only the first 5 parts
     }
 }
