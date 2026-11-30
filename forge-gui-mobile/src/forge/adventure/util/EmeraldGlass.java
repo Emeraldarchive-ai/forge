@@ -23,7 +23,7 @@ import forge.model.FModel;
  * up emerald, the selected one (gamepad / hover) gets a brighter edge, disabled ones fade.
  *
  * The button images are drawn here at 4x and scaled down, so the rounded corners stay smooth.
- * Pressing one of these buttons plays the Emerald's Forge menu click (assets/emerald/menu_click.mp3)
+ * The Adventure menu and pause menu buttons play the Emerald's Forge menu sound (assets/emerald/menu_ok.mp3, see menuSounds)
  * instead of the default button sound, at Forge's sound-effects volume.
  */
 public final class EmeraldGlass {
@@ -32,7 +32,7 @@ public final class EmeraldGlass {
 
     private static Texture upTex, overTex, downTex, disabledTex;
     private static NinePatchDrawable up, over, down, disabled;
-    private static final String CLICK_FILE = "emerald/menu_click.mp3";
+    private static final String CLICK_FILE = "emerald/menu_ok.mp3";
     private static Sound click;
     private static boolean clickLoaded;
 
@@ -68,13 +68,28 @@ public final class EmeraldGlass {
         s.overFontColor = Color.WHITE;
         s.downFontColor = Color.WHITE;
         s.disabledFontColor = new Color(0.7f, 0.75f, 0.72f, 0.6f);
-        if (button instanceof Controls.TextButtonFix) {
-            ((Controls.TextButtonFix) button).clickSound = EmeraldGlass::playClick;
-        }
         final String text = button.getText();
         button.setStyle(s);
         if (text != null) {
             button.setText(text); //lay the label out again with the restored font
+        }
+    }
+
+    /** The Adventure menu / pause menu buttons in the group play the menu sound; every other button keeps Forge's press. */
+    public static void menuSounds(final com.badlogic.gdx.scenes.scene2d.Group group) {
+        for (final com.badlogic.gdx.scenes.scene2d.Actor a : group.getChildren()) {
+            if (a instanceof Controls.TextButtonFix) {
+                ((Controls.TextButtonFix) a).clickSound = EmeraldGlass::playClick;
+            } else if (a instanceof com.badlogic.gdx.scenes.scene2d.Group && !(a instanceof TextraButton)) {
+                menuSounds((com.badlogic.gdx.scenes.scene2d.Group) a);
+            }
+        }
+    }
+
+    /** Silences a button's own press (its action plays a sound of its own). */
+    public static void silence(final com.badlogic.gdx.scenes.scene2d.Actor button) {
+        if (button instanceof Controls.TextButtonFix) {
+            ((Controls.TextButtonFix) button).clickSound = () -> { };
         }
     }
 

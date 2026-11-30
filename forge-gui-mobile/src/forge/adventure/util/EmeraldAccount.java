@@ -76,7 +76,7 @@ public final class EmeraldAccount {
         if (typed == null) {
             return "";
         }
-        String s = typed.replaceAll("[\\p{Cntrl}~|\\[\\]{}]", "").replaceAll("\\s+", " ").trim();
+        String s = typed.replaceAll("[\\p{Cntrl}~|\\[\\]\\{\\}]", "").replaceAll("\\s+", " ").trim();
         if (s.length() > NAME_MAX) {
             s = s.substring(0, NAME_MAX).trim();
         }
