@@ -196,6 +196,12 @@ public class Main extends AndroidApplication {
         heapHeartbeatHandler.postDelayed(heapHeartbeat, HEAP_HEARTBEAT_MS);
 
         super.onCreate(savedInstanceState);
+        //Emerald's Forge: draw into the camera notch / cutout too, so landscape fills the whole screen edge to edge
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            final android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
         try {
             PackageInfo pInfo = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             versionString = pInfo.versionName;
@@ -530,7 +536,7 @@ public class Main extends AndroidApplication {
         config.useCompass = false;
         config.useGyroscope = false;
         config.useRotationVectorSensor = false;
-        config.useImmersiveMode = false;
+        config.useImmersiveMode = true; //Emerald's Forge: full screen, the system bars slide in only when swiped
         config.nativeLoader = () -> ReLinker.loadLibrary(getContext(), "gdx");
 
         if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {

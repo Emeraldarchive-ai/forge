@@ -1,4 +1,6 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.12
+- Full screen: the game now fills the whole screen sideways, including the camera notch area, and the phone's navigation bar hides (swipe from the edge to bring it back).
 ## V.11
 - New Set Collection: your sets as badges, each ringed by how much of it you own (sort newest, oldest, most collected or A to Z; show your sets or all sets). Tap a set to see its stats: release date, and how many you own by rarity and by colour.
 - Tap Collection to see that set's cards: the ones you own in full colour with a diamond for each copy, the ones you don't greyed out. Filter by colour or owned/missing, and tap a card to see it big.
