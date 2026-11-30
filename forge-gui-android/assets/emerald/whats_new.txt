@@ -1,5 +1,6 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.9
+- 325 new animated emotes in the Shop (150 gold each), for 485 in all. The Emotes tab now shows them in pages with < > buttons.
 - Animated avatars: 248 moving pictures in the new Avatars tab of the Shop, 150 gold each. Wear one and it replaces your character's picture on the map and in matches, and your friend sees it in duels.
 - Animated frames: 184 moving frames at the bottom of the Frames tab, 200 gold each. They go around your picture (or avatar) in matches.
 - Anti-cheat for online duels: if anyone quits (concedes, or leaves and the AI takes over), nobody gets coins, the ante isn't paid and the match doesn't count on the rivalry board or toward titles.
