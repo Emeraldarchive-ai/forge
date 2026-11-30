@@ -73,7 +73,7 @@ public final class EmeraldProfile {
                 String.valueOf(c.bosses), String.valueOf(c.packs), String.valueOf(c.cards), String.valueOf(c.bestLogin),
                 String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles),
                 clean(c.background), //added in V.10; older versions read only the first 18 fields
-                String.valueOf(c.level)); //added in V.13
+                String.valueOf(c.level)); //added in V.12
     }
 
     /** @return the card, or null when the text isn't one (an older version sends none) */

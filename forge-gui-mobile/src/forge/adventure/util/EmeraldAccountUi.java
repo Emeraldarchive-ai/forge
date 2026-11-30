@@ -15,7 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.github.tommyettinger.textra.TypingLabel;
 
-/** Emerald's Forge profile pieces: the username box, your picture button, the gem icon and the XP bar (V.13). */
+/** Emerald's Forge profile pieces: the username box, your picture button, the gem icon and the XP bar (V.12). */
 public final class EmeraldAccountUi {
     private static Texture white;
     private static Table nameBox;

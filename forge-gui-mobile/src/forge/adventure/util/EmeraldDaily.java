@@ -49,7 +49,7 @@ public final class EmeraldDaily {
     private static final String[] ZONE_NAMES = {"the red zone", "the white zone", "the black zone", "the green zone",
             "the blue zone", "the wastes"};
     /** Login rewards for days 1-7 of a streak: gold, with day 4 a free emote and day 7 a booster pack. */
-    private static final int[] LOGIN_GOLD = {5, 8, 10, 0, 15, 20, 25}; //gems since V.13
+    private static final int[] LOGIN_GOLD = {5, 8, 10, 0, 15, 20, 25}; //gems since V.12
 
     /** One daily quest. reward: gold amount, or 0 for a free emote, -1 for a free emote sound. */
     public static final class Quest {
@@ -281,7 +281,7 @@ public final class EmeraldDaily {
         return got + ", " + EmeraldAccount.QUEST_XP + " XP" + (news.isEmpty() ? "" : "\n" + String.join("\n", news));
     }
 
-    /** Quests saved before V.13 hold their reward in gold: 10 gold = 1 gem. */
+    /** Quests saved before V.12 hold their reward in gold: 10 gold = 1 gem. */
     static int gemsFor(final int reward) {
         return reward > 30 ? Math.max(1, reward / 10) : reward;
     }

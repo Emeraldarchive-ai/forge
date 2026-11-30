@@ -285,7 +285,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 - `EmeraldAdventureBackground` shuffles the switched-on ones every 5 s (none on = the plain menu picture). Shop tab "Menus":
   on/off toggles and a full-screen preview (the shop hides; tap to return).
 
-## Profile, gems and levels (V.13)
+## Profile, gems and levels (V.12)
 
 - `EmeraldAccount` keeps one profile per phone in `USER_DIR/emerald_account.dat`: username, gems, XP, wins,
   paid milestones and every Emerald item (the same keys the saves use). The first time it is made, the items in
