@@ -17,8 +17,8 @@ import java.util.Set;
 
 /**
  * Emerald's Forge player backgrounds: moving pictures behind your profile card (and behind your card when your
- * friend opens it in a duel). Each costs {@link #PRICE} gold, or comes free with wins: the first in the catalog
- * unlocks at 10 Adventure fights won, the second at 20, and so on.
+ * friend opens it in a duel). Each costs {@link #PRICE} gold, or comes free with wins: every 10 Adventure fights won
+ * gives the next background you don't own yet, in catalog order (so buying one never wastes a free one).
  * <p>
  * The art ships in the card pack under res/emerald_backgrounds: sheets/&lt;id&gt;.jpg is a sprite sheet (frames left
  * to right, then the next row), thumbs/&lt;id&gt;.jpg a still for the Shop grid, and catalog.txt lists them (made by
@@ -34,7 +34,7 @@ public final class EmeraldBackgrounds {
     /** One background: its sprite sheet layout and place in the catalog. */
     public static final class Background {
         public final String id, name;
-        /** Position in the catalog, from 0: background k is free at (k + 1) * 10 wins. */
+        /** Position in the catalog, from 0 (the order free ones are given in). */
         public final int index;
         final int frames, cols, frameMs, frameW, frameH;
         private Texture texture, thumbTexture;
@@ -51,11 +51,6 @@ public final class EmeraldBackgrounds {
             this.frameMs = frameMs;
             this.frameW = frameW;
             this.frameH = frameH;
-        }
-
-        /** How many Adventure fights won make this one free. */
-        public int winsNeeded() {
-            return (index + 1) * WINS_PER_UNLOCK;
         }
 
         /** The moving picture's frame at the given time in seconds, or null when the art isn't there. */
@@ -128,6 +123,8 @@ public final class EmeraldBackgrounds {
     private static Map<String, Background> backgrounds;
     private static final Set<String> owned = new LinkedHashSet<>();
     private static String equipped = "";
+    /** How many backgrounds wins have given so far (one per 10 wins). */
+    private static int winGrants;
 
     private EmeraldBackgrounds() { }
 
@@ -219,19 +216,43 @@ public final class EmeraldBackgrounds {
         return true;
     }
 
-    /** Gives every background whose win count is reached. @return the names given now */
+    /** Gives one background for every 10 wins not yet rewarded: the next ones not owned. @return the names given now */
     static List<String> checkUnlocks() {
         final List<String> unlocked = new ArrayList<>();
-        final int wins = wins();
-        for (final Background b : all()) {
-            if (b.winsNeeded() > wins) {
-                break; //catalog order is unlock order
+        final int earned = wins() / WINS_PER_UNLOCK;
+        while (winGrants < earned) {
+            final Background next = nextFree(0);
+            if (next == null) {
+                break; //owns them all
             }
-            if (owned.add(b.id)) {
-                unlocked.add(b.name);
-            }
+            owned.add(next.id);
+            winGrants++;
+            unlocked.add(next.name);
         }
         return unlocked;
+    }
+
+    /** The k-th (from 0) background not owned yet, in catalog order: the order wins give them. */
+    public static Background nextFree(final int k) {
+        int n = 0;
+        for (final Background b : all()) {
+            if (!owned.contains(b.id) && n++ == k) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /** Wins at which each background not owned comes free (owned ones aren't listed). */
+    public static Map<String, Integer> freeAt() {
+        final Map<String, Integer> map = new LinkedHashMap<>();
+        int k = 0;
+        for (final Background b : all()) {
+            if (!owned.contains(b.id)) {
+                map.put(b.id, (winGrants + ++k) * WINS_PER_UNLOCK);
+            }
+        }
+        return map;
     }
 
     /** Frees loaded pictures except the ones in keep (and the one in use). */
@@ -275,11 +296,13 @@ public final class EmeraldBackgrounds {
     public static void clear() {
         owned.clear();
         equipped = "";
+        winGrants = 0;
     }
 
     public static void save(final SaveFileData data) {
         data.storeObject("emeraldBackgrounds", owned.toArray(new String[0]));
         data.store("emeraldBackground", equipped);
+        data.store("emeraldBgWinGrants", winGrants);
     }
 
     public static void load(final SaveFileData data) {
@@ -290,6 +313,9 @@ public final class EmeraldBackgrounds {
             }
             if (data.containsKey("emeraldBackground")) {
                 equipped = data.readString("emeraldBackground");
+            }
+            if (data.containsKey("emeraldBgWinGrants")) {
+                winGrants = data.readInt("emeraldBgWinGrants");
             }
         } catch (final Exception e) {
             e.printStackTrace();

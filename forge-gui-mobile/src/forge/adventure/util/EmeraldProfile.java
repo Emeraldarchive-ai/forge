@@ -172,7 +172,7 @@ public final class EmeraldProfile {
             final Table panel = new Table();
             final EmeraldBackgrounds.Background bg = EmeraldBackgrounds.get(c.background);
             panel.setBackground(bg == null ? Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.88f))
-                    : new BackgroundDrawable(bg, Controls.getSkin().newDrawable("white-pixel", new Color(0.01f, 0.05f, 0.06f, 0.5f))));
+                    : new BackgroundDrawable(bg, Controls.getSkin().newDrawable("white-pixel", new Color(0.01f, 0.05f, 0.06f, 0.58f))));
             panel.pad(portrait ? 10 : 8);
 
             final Table head = new Table();
