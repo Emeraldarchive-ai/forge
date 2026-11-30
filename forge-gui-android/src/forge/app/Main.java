@@ -561,7 +561,9 @@ public class Main extends AndroidApplication {
         }
         //enforce orientation based on whether device is a tablet and user preference
         adapter.switchOrientationFile = ASSETS_DIR + "switch_orientation.ini";
-        boolean landscapeMode = adapter.isTablet == !FileUtil.doesFileExist(adapter.switchOrientationFile);
+        //Emerald's Forge is always sideways (either way round), on phones and tablets alike
+        boolean landscapeMode = true;
+        FileUtil.deleteFile(adapter.switchOrientationFile);
 
         String info = totalRAM < 3500 || Build.VERSION.SDK_INT < Build.VERSION_CODES.R ? "Device Specification Check\n" + getDeviceName()
                 + "\n" + "Android " + Build.VERSION.RELEASE + "\n" + "RAM " + totalRAM + "MB\n\nRecommended API:" : "";
@@ -569,7 +571,7 @@ public class Main extends AndroidApplication {
         String lowV = Build.VERSION.SDK_INT < Build.VERSION_CODES.R ? "\nAPI: Android 11 or higher" : "";
         // also show minimum Device RAM
         String lowM = totalRAM < 3500 ? "\nRAM: 4GB RAM or higher" : "";
-        if (landscapeMode && Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) { //Android 11 onwards
+        if (landscapeMode) { //Emerald's Forge: lock sideways right away, on every Android version
             Main.this.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         }
         loadGame(hwInfo, info, lowV + lowM, landscapeMode, adapter, permissiongranted, isTabletDevice, config, false, "");

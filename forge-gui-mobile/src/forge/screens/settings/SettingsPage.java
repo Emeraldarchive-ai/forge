@@ -122,7 +122,7 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                 }
             };
         lstSettings.addItem(settingCJKFonts, 0);
-        if (GuiBase.isAndroid()) {
+        if (GuiBase.isAndroid() && !Forge.EMERALD_LANDSCAPE_ONLY) { //Emerald's Forge is always sideways: no portrait switch
             lstSettings.addItem(new BooleanSetting(FPref.UI_LANDSCAPE_MODE,
                 Forge.getLocalizer().getMessage("lblLandscapeMode"),
                 Forge.getLocalizer().getMessage("nlLandscapeMode")) {
