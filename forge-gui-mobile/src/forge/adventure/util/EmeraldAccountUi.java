@@ -228,11 +228,40 @@ public final class EmeraldAccountUi {
 
     // ---- small pieces ----
 
-    /** A faceted emerald: the gem currency's icon. */
+    private static Texture gem;
+    private static boolean gemTried;
+
+    /** The gem picture (assets/emerald/gem.png), or null when the build has none. */
+    static Texture gemTexture() {
+        if (!gemTried) {
+            gemTried = true;
+            try {
+                final com.badlogic.gdx.files.FileHandle f = Gdx.files.internal("emerald/gem.png");
+                if (f.exists()) {
+                    gem = new Texture(f, true);
+                    gem.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+                }
+            } catch (final Exception e) {
+                e.printStackTrace();
+                gem = null;
+            }
+        }
+        return gem;
+    }
+
+    /** The gem currency's icon: the gem picture (a drawn emerald if the picture is missing). */
     public static final class GemIcon extends Widget {
         @Override
         public void draw(final Batch batch, final float parentAlpha) {
             final float a = parentAlpha * getColor().a;
+            final Texture t = gemTexture();
+            if (t != null) {
+                final float s = Math.min(getWidth(), getHeight());
+                batch.setColor(1f, 1f, 1f, a);
+                batch.draw(t, getX() + (getWidth() - s) / 2f, getY() + (getHeight() - s) / 2f, s, s);
+                batch.setColor(Color.WHITE);
+                return;
+            }
             final float s = Math.min(getWidth(), getHeight()) * 0.62f;
             final float cx = getX() + getWidth() / 2f, cy = getY() + getHeight() / 2f;
             batch.setColor(0.03f, 0.35f, 0.22f, a); //dark edge

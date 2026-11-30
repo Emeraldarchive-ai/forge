@@ -214,7 +214,7 @@ public final class EmeraldProfile {
             levelRow.add(label("[#A9C9BE]Level " + c.level)).padRight(6);
             levelRow.add(new EmeraldAccountUi.XpBar(into / (float) need)).width((panelW - 20) * 0.4f).height(portrait ? 10 : 7).padRight(6);
             levelRow.add(label("[#5F8F80]" + into + " / " + need + " XP")).expandX().left();
-            levelRow.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 22 : 16).padRight(3);
+            levelRow.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 26 : 20).padRight(3);
             levelRow.add(label("[#7CFFCB]" + EmeraldAccount.gems() + " gems"));
             panel.add(levelRow).width(panelW - 20).padBottom(8).row();
 

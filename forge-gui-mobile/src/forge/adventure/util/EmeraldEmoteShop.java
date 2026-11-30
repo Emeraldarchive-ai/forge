@@ -76,7 +76,7 @@ public final class EmeraldEmoteShop {
 
         final Table top = new Table();
         top.add(label("[%120][#7CFFCB]Shop")).left().expandX();
-        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 22 : 16).right().padRight(2);
+        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 26 : 20).right().padRight(2);
         top.add(goldLabel).right().padRight(8);
         top.add(Controls.newTextButton("Trade gold", this::showTrade)).width(portrait ? 90 : 76).height(portrait ? 26 : 20).padRight(6);
         top.add(Controls.newTextButton("Close", EmeraldEmoteShop::close)).width(portrait ? 56 : 52).height(portrait ? 26 : 20);
