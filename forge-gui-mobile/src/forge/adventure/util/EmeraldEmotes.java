@@ -37,6 +37,7 @@ public final class EmeraldEmotes {
     public static final class Emote {
         public final String id, name;
         final int frames, cols, frameMs, frameW, frameH;
+        private Texture texture;
         private TextureRegion[] regions;
 
         Emote(final String id, final String name, final int frames, final int cols, final int frameMs, final int frameW, final int frameH) {
@@ -72,6 +73,7 @@ public final class EmeraldEmotes {
                     final FileHandle f = Gdx.files.absolute(ForgeConstants.RES_DIR + DIR + "emotes/" + id + ".png");
                     if (f.exists()) {
                         final Texture t = new Texture(f);
+                        texture = t;
                         t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
                         regions = new TextureRegion[frames];
                         for (int i = 0; i < frames; i++) {
@@ -90,6 +92,27 @@ public final class EmeraldEmotes {
             }
             final int i = (int) (Math.max(0f, seconds) * 1000f / frameMs) % regions.length;
             return regions[i];
+        }
+
+        /** Frees the sheet; it loads again the next time it is drawn. */
+        public void unload() {
+            if (texture != null) {
+                texture.dispose();
+                texture = null;
+            }
+            regions = null;
+        }
+    }
+
+    /** Frees the sheets of every emote except the ones in keep and the pinned ones (the Shop pages through them). */
+    public static void unloadExcept(final java.util.Set<String> keep) {
+        if (emotes == null) {
+            return;
+        }
+        for (final Emote e : emotes.values()) {
+            if ((keep == null || !keep.contains(e.id)) && !favorites.contains(e.id)) {
+                e.unload();
+            }
         }
     }
 

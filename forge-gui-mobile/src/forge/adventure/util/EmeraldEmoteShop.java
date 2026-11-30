@@ -130,6 +130,7 @@ public final class EmeraldEmoteShop {
         }
         EmeraldEmotes.stopSound("preview");
         EmeraldAvatars.unloadExcept(null); //free the avatar pictures the shop loaded (keeps the one worn)
+        EmeraldEmotes.unloadExcept(null); //and the emote pictures (keeps the pinned ones)
         open.root.remove();
         open = null;
         stopMusic();
@@ -203,13 +204,40 @@ public final class EmeraldEmoteShop {
         scroll.setScrollY(y);
     }
 
+    private int emotePage;
+
     private void buildEmotes() {
         final int cols = portrait ? 3 : 6;
         //each tile is padded 2 on both sides; the scroll area is panelW - 10 wide, minus room for its scroll bar
         final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
         final float size = tileW * 0.72f;
+        //pages of 24, freeing the pictures of other pages, so hundreds of emotes stay light on memory
+        final List<EmeraldEmotes.Emote> all = EmeraldEmotes.allEmotes();
+        final int perPage = 24;
+        final int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
+        emotePage = Math.max(0, Math.min(emotePage, pages - 1));
+        final Table head = new Table();
+        head.add(label("[#A9C9BE]" + all.size() + " emotes")).width(panelW - 200).left();
+        final TextraButton prev = Controls.newTextButton("<", () -> {
+            emotePage--;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        prev.setDisabled(emotePage == 0);
+        final TextraButton next = Controls.newTextButton(">", () -> {
+            emotePage++;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        next.setDisabled(emotePage >= pages - 1);
+        head.add(prev).width(34).height(portrait ? 26 : 20);
+        head.add(label("[#E9FFF5]" + (emotePage + 1) + "/" + pages)).width(52).center();
+        head.add(next).width(34).height(portrait ? 26 : 20);
+        content.add(head).colspan(cols).padBottom(6).row();
+        final java.util.Set<String> shown = new java.util.HashSet<>();
         int i = 0;
-        for (final EmeraldEmotes.Emote e : EmeraldEmotes.allEmotes()) {
+        for (final EmeraldEmotes.Emote e : all.subList(emotePage * perPage, Math.min(all.size(), (emotePage + 1) * perPage))) {
+            shown.add(e.id);
             final Table tile = new Table();
             tile.add(new EmoteActor(e)).size(size).row();
             tile.add(wrapped(e.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
@@ -223,6 +251,7 @@ public final class EmeraldEmoteShop {
                 content.row();
             }
         }
+        EmeraldEmotes.unloadExcept(shown);
     }
 
     private void buildAvatars() {
