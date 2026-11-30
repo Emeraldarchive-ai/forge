@@ -264,3 +264,13 @@ Android treat it as a different app and break updates), the `-duel` version suff
   friend's card in duels (`EmeraldProfileOverlay`; the id is the 19th field of the card in the look message).
 - Shop tab "Backgrounds" (tabs are two rows of 4 on tall screens): pages of 12 stills; tapping one opens a moving
   preview with Buy / Use. Android back closes the preview first.
+
+## Card sleeves (V.10)
+
+- `EmeraldSleeves`: 204 sleeves in `forge-gui/res/emerald_sleeves/` (`sleeves/<id>.png`, 360x500 with rounded corners,
+  dark rim, inner line and sheen baked in; `catalog.txt`). Rebuild with
+  `forge-duel/tools/sleeves.py forge-duel/sleeves_list.txt forge-gui/res/emerald_sleeves` (the list names each picture;
+  sheets with several sleeves are split, `@x0,y0,x1,y1` crops). 250 gold each (`PRICE`); saved as `emeraldSleeves` /
+  `emeraldSleeve`.
+- Drawn as card backs through `MatchController.getPlayerSleeve` -> `EmeraldLook.sleeveFor`: my sleeve on my cards when an
+  Adventure game is loaded (Classic keeps Forge's sleeves), the friend's in online duels (6th part of the look message).

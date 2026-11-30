@@ -1,0 +1,206 @@
+# Emerald's Forge sleeve catalog (made by forge-duel/tools/sleeves.py)
+# sleeve|id|name
+sleeve|sl_silver_elf_mage|Silver Elf Mage
+sleeve|sl_silver_qipao|Silver Qipao
+sleeve|sl_pencil_sketch|Pencil Sketch
+sleeve|sl_pink_cat_chef|Pink Cat Chef
+sleeve|sl_cozy_reading_nook|Cozy Reading Nook
+sleeve|sl_deku_smile|Deku Smile
+sleeve|sl_deku_charge|Deku Charge
+sleeve|sl_tattooed_blade|Tattooed Blade
+sleeve|sl_sakura_blade|Sakura Blade
+sleeve|sl_neon_ronin|Neon Ronin
+sleeve|sl_train_gunner|Train Gunner
+sleeve|sl_capsule_gunner|Capsule Gunner
+sleeve|sl_pixel_cat_girl|Pixel Cat Girl
+sleeve|sl_ace_of_spades|Ace of Spades
+sleeve|sl_idol_card_1|Idol Card 1
+sleeve|sl_idol_card_2|Idol Card 2
+sleeve|sl_idol_card_3|Idol Card 3
+sleeve|sl_idol_card_4|Idol Card 4
+sleeve|sl_idol_card_5|Idol Card 5
+sleeve|sl_idol_card_6|Idol Card 6
+sleeve|sl_mangekyo_shadow|Mangekyo Shadow
+sleeve|sl_eternal_sharingan|Eternal Sharingan
+sleeve|sl_crimson_sharingan|Crimson Sharingan
+sleeve|sl_itachi_crow|Itachi Crow
+sleeve|sl_itachi_lanterns|Itachi Lanterns
+sleeve|sl_naruto_festival|Naruto Festival
+sleeve|sl_sasuke_summer|Sasuke Summer
+sleeve|sl_neji|Neji
+sleeve|sl_team_7_night_market|Team 7 Night Market
+sleeve|sl_frozen_crystal|Frozen Crystal
+sleeve|sl_snowfall_valley|Snowfall Valley
+sleeve|sl_sunset_pines|Sunset Pines
+sleeve|sl_glass_forest|Glass Forest
+sleeve|sl_phoenix_glass|Phoenix Glass
+sleeve|sl_eye_of_the_void|Eye of the Void
+sleeve|sl_neon_black_lotus|Neon Black Lotus
+sleeve|sl_lotus_pond|Lotus Pond
+sleeve|sl_cyber_lotus|Cyber Lotus
+sleeve|sl_arcane_lotus|Arcane Lotus
+sleeve|sl_rising_sun_samurai|Rising Sun Samurai
+sleeve|sl_neon_samurai|Neon Samurai
+sleeve|sl_hannya|Hannya
+sleeve|sl_spider_princess|Spider Princess
+sleeve|sl_hundred_eyed_oni|Hundred-Eyed Oni
+sleeve|sl_crab_samurai|Crab Samurai
+sleeve|sl_oni_executioner|Oni Executioner
+sleeve|sl_fire_wheel|Fire Wheel
+sleeve|sl_fox_mask_ninja|Fox Mask Ninja
+sleeve|sl_cat_monk|Cat Monk
+sleeve|sl_golden_quill|Golden Quill
+sleeve|sl_forest_queen|Forest Queen
+sleeve|sl_lorehold_flame|Lorehold Flame
+sleeve|sl_fractal_wolves|Fractal Wolves
+sleeve|sl_crimson_dragon|Crimson Dragon
+sleeve|sl_into_the_fire|Into the Fire
+sleeve|sl_storm_beast|Storm Beast
+sleeve|sl_plains_glass|Plains Glass
+sleeve|sl_island_glass|Island Glass
+sleeve|sl_swamp_glass|Swamp Glass
+sleeve|sl_cheshire_glass|Cheshire Glass
+sleeve|sl_island_mage|Island Mage
+sleeve|sl_forest_mage|Forest Mage
+sleeve|sl_glitch_warlock|Glitch Warlock
+sleeve|sl_kraken|Kraken
+sleeve|sl_storm_mage|Storm Mage
+sleeve|sl_arcane_scholar|Arcane Scholar
+sleeve|sl_moonlit_rogue|Moonlit Rogue
+sleeve|sl_assassin_s_leap|Assassin's Leap
+sleeve|sl_red_sash_assassin|Red Sash Assassin
+sleeve|sl_frieren|Frieren
+sleeve|sl_frieren_nouveau|Frieren Nouveau
+sleeve|sl_lucy|Lucy
+sleeve|sl_candy_punk|Candy Punk
+sleeve|sl_bubblegum_gunner|Bubblegum Gunner
+sleeve|sl_iono_streamer|Iono Streamer
+sleeve|sl_iono_bolt|Iono Bolt
+sleeve|sl_iono_wink|Iono Wink
+sleeve|sl_iono_gamer|Iono Gamer
+sleeve|sl_rebecca|Rebecca
+sleeve|sl_only_kill|Only Kill
+sleeve|sl_red_eyed_ninja_clan|Red-Eyed Ninja Clan
+sleeve|sl_rooftop_assassin|Rooftop Assassin
+sleeve|sl_shark_rider|Shark Rider
+sleeve|sl_i_love_trash|I Love Trash
+sleeve|sl_smoke_em|Smoke 'em
+sleeve|sl_dead_man_s_hand|Dead Man's Hand
+sleeve|sl_skeleton_gunslinger|Skeleton Gunslinger
+sleeve|sl_bandit_skeleton|Bandit Skeleton
+sleeve|sl_samurai_honor|Samurai Honor
+sleeve|sl_skull_samurai|Skull Samurai
+sleeve|sl_bone_weaver|Bone Weaver
+sleeve|sl_tree_of_life_glass|Tree of Life Glass
+sleeve|sl_rose_window|Rose Window
+sleeve|sl_teenage_werewolf|Teenage Werewolf
+sleeve|sl_feral_werewolf|Feral Werewolf
+sleeve|sl_moonlit_pack|Moonlit Pack
+sleeve|sl_blood_moon_wolf|Blood Moon Wolf
+sleeve|sl_teeth_in_snow|Teeth in Snow
+sleeve|sl_violet_lotus|Violet Lotus
+sleeve|sl_ink_angel|Ink Angel
+sleeve|sl_celestial_host|Celestial Host
+sleeve|sl_golgotha|Golgotha
+sleeve|sl_grinning_moon|Grinning Moon
+sleeve|sl_clockwork_sun|Clockwork Sun
+sleeve|sl_seraph_of_spikes|Seraph of Spikes
+sleeve|sl_golden_watcher|Golden Watcher
+sleeve|sl_archangel_tree|Archangel Tree
+sleeve|sl_serpent_tree|Serpent Tree
+sleeve|sl_winged_sigil|Winged Sigil
+sleeve|sl_star_chart|Star Chart
+sleeve|sl_void_crystal|Void Crystal
+sleeve|sl_hanging_spire|Hanging Spire
+sleeve|sl_eclipse_star|Eclipse Star
+sleeve|sl_marionettes|Marionettes
+sleeve|sl_bone_embrace|Bone Embrace
+sleeve|sl_golden_thorn_queen|Golden Thorn Queen
+sleeve|sl_veiled_giant|Veiled Giant
+sleeve|sl_stained_glass_duel|Stained Glass Duel
+sleeve|sl_fairy_sundial|Fairy Sundial
+sleeve|sl_golden_map|Golden Map
+sleeve|sl_peacock_court|Peacock Court
+sleeve|sl_behind_the_door|Behind the Door
+sleeve|sl_skull_tide|Skull Tide
+sleeve|sl_crimson_strings|Crimson Strings
+sleeve|sl_good_shepherd|Good Shepherd
+sleeve|sl_radiant_cross|Radiant Cross
+sleeve|sl_library_beast|Library Beast
+sleeve|sl_shieldwall_saint|Shieldwall Saint
+sleeve|sl_winged_valkyrie|Winged Valkyrie
+sleeve|sl_zodiac_floor|Zodiac Floor
+sleeve|sl_veiled_mother|Veiled Mother
+sleeve|sl_anointed|Anointed
+sleeve|sl_throne_of_veils|Throne of Veils
+sleeve|sl_chained_crown|Chained Crown
+sleeve|sl_three_angels|Three Angels
+sleeve|sl_temperance|Temperance
+sleeve|sl_bone_altar|Bone Altar
+sleeve|sl_many_eyed_watcher|Many-Eyed Watcher
+sleeve|sl_plague_mask|Plague Mask
+sleeve|sl_reaching_hands|Reaching Hands
+sleeve|sl_ink_wraith|Ink Wraith
+sleeve|sl_shadow_child|Shadow Child
+sleeve|sl_haloed_shade|Haloed Shade
+sleeve|sl_ascension|Ascension
+sleeve|sl_event_horizon_eye|Event Horizon Eye
+sleeve|sl_neural_bloom|Neural Bloom
+sleeve|sl_black_sun_hands|Black Sun Hands
+sleeve|sl_many_eyed_seraph|Many-Eyed Seraph
+sleeve|sl_broken_halo|Broken Halo
+sleeve|sl_void_shepherd|Void Shepherd
+sleeve|sl_spindle_saint|Spindle Saint
+sleeve|sl_antlered_wendigo|Antlered Wendigo
+sleeve|sl_thorn_dryad|Thorn Dryad
+sleeve|sl_weeping_prophet|Weeping Prophet
+sleeve|sl_elder_eye|Elder Eye
+sleeve|sl_pyramid_maw|Pyramid Maw
+sleeve|sl_chainsaw_man_the_real|Chainsaw Man The Real
+sleeve|sl_forest_stalker|Forest Stalker
+sleeve|sl_skull_pillar|Skull Pillar
+sleeve|sl_alley_maw|Alley Maw
+sleeve|sl_rooftop_yoru|Rooftop Yoru
+sleeve|sl_yoru_hush|Yoru Hush
+sleeve|sl_yoru_blush|Yoru Blush
+sleeve|sl_fox_girl_grin|Fox Girl Grin
+sleeve|sl_fox_girl_pout|Fox Girl Pout
+sleeve|sl_hush_devil|Hush Devil
+sleeve|sl_finger_halo|Finger Halo
+sleeve|sl_hate_like_me|Hate Like Me
+sleeve|sl_ain_t_nothin_free|Ain't Nothin Free
+sleeve|sl_thousand_hands|Thousand Hands
+sleeve|sl_rune_ring_reaper|Rune Ring Reaper
+sleeve|sl_crimson_angel|Crimson Angel
+sleeve|sl_winged_cross|Winged Cross
+sleeve|sl_fallen_halo|Fallen Halo
+sleeve|sl_griffin_knight|Griffin Knight
+sleeve|sl_starcrown_archer|Starcrown Archer
+sleeve|sl_silver_priestess|Silver Priestess
+sleeve|sl_feathered_grin|Feathered Grin
+sleeve|sl_raven_crown|Raven Crown
+sleeve|sl_elf_embrace|Elf Embrace
+sleeve|sl_bunny_maid|Bunny Maid
+sleeve|sl_skull_screen|Skull Screen
+sleeve|sl_rage_scroll|Rage Scroll
+sleeve|sl_strawberry_cream|Strawberry Cream
+sleeve|sl_heart_healer|Heart Healer
+sleeve|sl_seraph_nurse|Seraph Nurse
+sleeve|sl_the_star|The Star
+sleeve|sl_the_high_priestess|The High Priestess
+sleeve|sl_death|Death
+sleeve|sl_seer|Seer
+sleeve|sl_lily_of_the_valley|Lily of the Valley
+sleeve|sl_poetry_bloom|Poetry Bloom
+sleeve|sl_heart_star|Heart Star
+sleeve|sl_moon_antlers|Moon Antlers
+sleeve|sl_starlight_pose|Starlight Pose
+sleeve|sl_violet_halo|Violet Halo
+sleeve|sl_fox_lady_qipao|Fox Lady Qipao
+sleeve|sl_fox_lady_meadow|Fox Lady Meadow
+sleeve|sl_fox_lady_beach|Fox Lady Beach
+sleeve|sl_fox_lady_reflection|Fox Lady Reflection
+sleeve|sl_hope_never_dies|Hope Never Dies
+sleeve|sl_evidence_never_lies|Evidence Never Lies
+sleeve|sl_glitch_shades|Glitch Shades
+sleeve|sl_livestream_queen|Livestream Queen
