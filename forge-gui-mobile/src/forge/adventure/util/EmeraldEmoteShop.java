@@ -27,8 +27,11 @@ import java.util.List;
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
 public final class EmeraldEmoteShop {
-    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, SLEEVES, MINE }
-    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Sleeves", "Mine"};
+    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, SLEEVES, MENUS, MINE }
+    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Sleeves", "Menus", "Mine"};
+    /** Menu backgrounds per page: their stills are freed when the page changes. */
+    private static final int MENUS_PER_PAGE = 12;
+    private int menuPage;
     /** Sleeves per page: their pictures are freed when the page changes. */
     private static final int SLEEVES_PER_PAGE = 12;
     private int sleevePage;
@@ -79,7 +82,8 @@ public final class EmeraldEmoteShop {
 
         final Table tabs = new Table();
         final Tab[] values = Tab.values();
-        final int perRow = portrait ? 4 : TAB_NAMES.length; //8 tabs: two rows of 4 on tall screens //two rows on tall screens, so the names fit
+        final int perRow = portrait ? 4 : 5; //9 tabs: two rows (three on tall screens), so the names fit
+        final int tabRows = (TAB_NAMES.length + perRow - 1) / perRow;
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final Tab t = values[i];
             tabButtons[i] = Controls.newTextButton(TAB_NAMES[i], () -> {
@@ -96,7 +100,7 @@ public final class EmeraldEmoteShop {
         scroll = new ScrollPane(content, RewardScene.thinScrollBarStyle());
         scroll.setScrollingDisabled(true, false);
         scroll.setFadeScrollBars(false);
-        panel.add(scroll).width(panelW - 10).height(panelH - (portrait ? 112 : 60)).row();
+        panel.add(scroll).width(panelW - 10).height(panelH - (portrait ? 50 + tabRows * 32 : 36 + tabRows * 24)).row();
 
         root.add(panel).width(panelW).height(panelH);
         EmeraldGlass.apply(root);
@@ -143,9 +147,14 @@ public final class EmeraldEmoteShop {
             open.closePreview();
             return true;
         }
+        if (open.menuPreview != null) { //and a menu background preview
+            open.endMenuPreview();
+            return true;
+        }
         EmeraldEmotes.stopSound("preview");
         EmeraldBackgrounds.unloadExcept(null); //free the background pictures (keeps the one in use)
         EmeraldSleeves.unloadExcept(null, null); //and the sleeves (keeps the one in use)
+        EmeraldMenuBackgrounds.unloadExcept(null);
         EmeraldAvatars.unloadExcept(null); //free the avatar pictures the shop loaded (keeps the one worn)
         EmeraldEmotes.unloadExcept(null); //and the emote pictures (keeps the pinned ones)
         open.root.remove();
@@ -211,6 +220,7 @@ public final class EmeraldEmoteShop {
             case FRAMES: buildCosmetics(true); break;
             case BACKGROUNDS: buildBackgrounds(); break;
             case SLEEVES: buildSleeves(); break;
+            case MENUS: buildMenus(); break;
             default:
                 if (pickingFor != null) {
                     buildSoundPicker();
@@ -559,6 +569,149 @@ public final class EmeraldEmoteShop {
         }
         shown.add(EmeraldAvatars.equippedId()); //keep the avatar shown in the previews
         EmeraldAvatars.unloadExcept(shown);
+    }
+
+    private Table menuPreview; //a menu background playing full screen, with the shop hidden
+
+    /** Menus: the moving backgrounds of the Adventure menu and pause menu. Free ones and bought ones; switch any on. */
+    private void buildMenus() {
+        final List<EmeraldMenuBackgrounds.MenuBackground> all = EmeraldMenuBackgrounds.all();
+        if (all.isEmpty()) {
+            content.add(wrapped("The menu backgrounds aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
+                    .width(panelW - 30).padTop(20);
+            return;
+        }
+        final int pages = (all.size() + MENUS_PER_PAGE - 1) / MENUS_PER_PAGE;
+        menuPage = Math.max(0, Math.min(menuPage, pages - 1));
+        final int cols = portrait ? 2 : 4;
+        final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
+        final float picH = (tileW - 4) / (16f / 9f);
+        final int on = EmeraldMenuBackgrounds.activeCount();
+        content.add(wrapped("[#A9C9BE]These play behind the Adventure menu and the pause menu. Switch on the ones you want: with more than one on, "
+                + "they shuffle every 5 seconds. [#E9FFF5]" + on + " on." + (on == 0 ? " [#FFD966]Switch one on, or the menu shows its plain picture." : "")
+                + " [#A9C9BE]Free ones are yours; the rest are " + EmeraldMenuBackgrounds.PRICE + " gold. [#5F8F80]Tap a picture to preview it.",
+                panelW - 30)).colspan(cols).width(panelW - 30).padBottom(6).row();
+        final Table head = new Table();
+        head.add(label("[#A9C9BE]" + all.size() + " backgrounds, " + EmeraldMenuBackgrounds.ownedCount() + " yours")).width(panelW - 200).left();
+        final TextraButton prev = Controls.newTextButton("<", () -> {
+            menuPage--;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        prev.setDisabled(menuPage == 0);
+        final TextraButton nextPage = Controls.newTextButton(">", () -> {
+            menuPage++;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        nextPage.setDisabled(menuPage >= pages - 1);
+        head.add(prev).width(34).height(portrait ? 26 : 20);
+        head.add(label("[#E9FFF5]" + (menuPage + 1) + "/" + pages)).width(52).center();
+        head.add(nextPage).width(34).height(portrait ? 26 : 20);
+        content.add(head).colspan(cols).padBottom(6).row();
+
+        final java.util.Set<String> shown = new java.util.HashSet<>();
+        int i = 0;
+        for (int k = menuPage * MENUS_PER_PAGE; k < Math.min(all.size(), (menuPage + 1) * MENUS_PER_PAGE); k++) {
+            final EmeraldMenuBackgrounds.MenuBackground b = all.get(k);
+            shown.add(b.id);
+            final Table tile = new Table();
+            final MenuThumb pic = new MenuThumb(b);
+            pic.addListener(new ClickListener() {
+                @Override
+                public void clicked(final InputEvent event, final float x, final float y) {
+                    previewMenu(b);
+                }
+            });
+            tile.add(pic).size(tileW - 4, picH).row();
+            final boolean yours = EmeraldMenuBackgrounds.owns(b);
+            final boolean active = EmeraldMenuBackgrounds.isActive(b);
+            final String status = active && yours ? "[#7CFFCB]On" : yours ? (b.free ? "[#A9C9BE]Free" : "[#A9C9BE]Owned") : "";
+            tile.add(wrapped("[#E9FFF5]" + b.name.replace("[", "[[") + (status.isEmpty() ? "" : "\n" + status), tileW - 4))
+                    .width(tileW - 4).height(portrait ? 38 : 30).padTop(2).row();
+            final TextraButton action = yours
+                    ? Controls.newTextButton(active ? "[#7CFFCB]Turn off" : "Turn on", () -> {
+                        EmeraldMenuBackgrounds.toggleActive(b);
+                        refresh();
+                    })
+                    : Controls.newTextButton(EmeraldMenuBackgrounds.PRICE + " gold",
+                        () -> confirmBuy(b.name, EmeraldMenuBackgrounds.PRICE, () -> EmeraldMenuBackgrounds.buy(b)));
+            tile.add(action).width(tileW - 8).height(portrait ? 24 : 18);
+            content.add(tile).width(tileW).pad(2).padBottom(8);
+            if (++i % cols == 0) {
+                content.row();
+            }
+        }
+        EmeraldMenuBackgrounds.unloadExcept(shown);
+    }
+
+    /** Plays a menu background full screen: the shop hides, a small bar names it, and tapping anywhere comes back. */
+    private void previewMenu(final EmeraldMenuBackgrounds.MenuBackground b) {
+        if (menuPreview != null) {
+            menuPreview.remove();
+        }
+        root.setVisible(false);
+        forge.screens.EmeraldAdventureBackground.setOverride(b.video().getAbsolutePath());
+        final Table layer = new Table();
+        layer.setFillParent(true);
+        layer.setTouchable(Touchable.enabled);
+        layer.addListener(new ClickListener() {
+            @Override
+            public void clicked(final InputEvent event, final float x, final float y) {
+                endMenuPreview();
+            }
+        });
+        final Table bar = new Table();
+        bar.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.01f, 0.05f, 0.06f, 0.8f)));
+        bar.pad(4, 10, 4, 10);
+        bar.add(label("[#E9FFF5]" + b.name.replace("[", "[[") + "  [#A9C9BE]Tap anywhere to go back"));
+        layer.add(bar).expand().bottom().padBottom(10);
+        menuPreview = layer;
+        stage.addActor(layer);
+        layer.toFront();
+    }
+
+    private void endMenuPreview() {
+        if (menuPreview != null) {
+            menuPreview.remove();
+            menuPreview = null;
+        }
+        root.setVisible(true);
+        forge.screens.EmeraldAdventureBackground.setOverride(forge.localinstance.properties.ForgeConstants.ADVENTURE_COMMON_DIR
+                + "emerald_shop_background.mp4"); //back to the arcade
+    }
+
+    /** A menu background's still, cut to fill its box, with a glowing edge when it's on. */
+    static final class MenuThumb extends Widget {
+        private final EmeraldMenuBackgrounds.MenuBackground background;
+        private final TextureRegion crop = new TextureRegion();
+
+        MenuThumb(final EmeraldMenuBackgrounds.MenuBackground background) {
+            this.background = background;
+        }
+
+        @Override
+        public void draw(final Batch batch, final float parentAlpha) {
+            final float a = getColor().a * parentAlpha;
+            final TextureRegion r = background.thumb();
+            if (r != null) {
+                batch.setColor(1f, 1f, 1f, a);
+                batch.draw(EmeraldBackgrounds.cover(r, getWidth(), getHeight(), crop), getX(), getY(), getWidth(), getHeight());
+            }
+            final boolean on = EmeraldMenuBackgrounds.owns(background) && EmeraldMenuBackgrounds.isActive(background);
+            EmeraldBackgrounds.drawEdge(batch, getX(), getY(), getWidth(), getHeight(), a * (on ? 1f : 0.35f));
+            batch.setColor(Color.WHITE);
+        }
+
+        @Override
+        public float getPrefWidth() {
+            return 160;
+        }
+
+        @Override
+        public float getPrefHeight() {
+            return 90;
+        }
     }
 
     /** Sleeves: card backs in pages, 250 gold each; the one in use shows on your cards in matches. */

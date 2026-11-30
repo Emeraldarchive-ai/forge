@@ -1,5 +1,7 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.12
+- New menu backgrounds: the old moving backgrounds behind the Adventure menu and pause menu are gone. In their place: 12 free Magic backgrounds, plus 105 more in the new Menus tab of the Shop (1000 gold each).
+- Choose your own: in the Menus tab, switch on the ones you want. With more than one on, they shuffle every 5 seconds. Tap a picture to preview it full screen.
 - Full screen: the game now fills the whole screen sideways, including the camera notch area, and the phone's navigation bar hides (swipe from the edge to bring it back).
 ## V.11
 - New Set Collection: your sets as badges, each ringed by how much of it you own (sort newest, oldest, most collected or A to Z; show your sets or all sets). Tap a set to see its stats: release date, and how many you own by rarity and by colour.
