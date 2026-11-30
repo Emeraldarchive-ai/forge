@@ -1,0 +1,219 @@
+package forge.adventure.util;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.github.tommyettinger.textra.TypingLabel;
+
+/**
+ * Emerald's Forge profile card: your picture (avatar and frame), name, title and stats in one card.
+ * Open it by tapping your picture on the Adventure map or from Extras on the Adventure menu. In online duels
+ * your card travels with your look ({@code EmeraldLook}), so your friend can open it by long-pressing your picture.
+ */
+public final class EmeraldProfile {
+
+    /** Everything on a card. Your own is read from the save; your friend's arrives in their look. */
+    public static final class Card {
+        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "";
+        public int duelWins, duelLosses, bestDuelStreak, fights, bosses, packs, cards, bestLogin, emotes, avatars, frames, titles;
+    }
+
+    private static Table page;
+
+    private EmeraldProfile() { }
+
+    /** Your card, from the Adventure game in memory. */
+    public static Card mine() {
+        final Card c = new Card();
+        try {
+            c.name = Current.player() == null || Current.player().getName() == null ? "" : Current.player().getName();
+            final EmeraldCosmetics.Item t = EmeraldCosmetics.equippedTitle(), f = EmeraldCosmetics.equippedFrame();
+            c.title = t == null ? "" : t.name;
+            c.titleColor = t == null ? "" : t.color;
+            c.frame = f == null ? "" : f.color;
+            c.avatar = EmeraldAvatars.equippedId();
+            final EmeraldEmotes.Emote fav = EmeraldEmotes.mostUsed();
+            c.favEmote = fav == null ? "" : fav.id;
+            final int[] duels = EmeraldDuelStats.totals();
+            c.duelWins = duels[0];
+            c.duelLosses = duels[1];
+            c.bestDuelStreak = duels[3];
+            c.fights = EmeraldCosmetics.progress(EmeraldCosmetics.Goal.FIGHTS);
+            c.bosses = EmeraldCosmetics.progress(EmeraldCosmetics.Goal.BOSSES);
+            c.packs = EmeraldCosmetics.progress(EmeraldCosmetics.Goal.PACKS);
+            c.cards = EmeraldCosmetics.progress(EmeraldCosmetics.Goal.CARDS);
+            c.bestLogin = EmeraldCosmetics.progress(EmeraldCosmetics.Goal.STREAK);
+            c.emotes = EmeraldEmotes.ownedEmotes().size();
+            c.avatars = EmeraldAvatars.ownedList().size();
+            c.frames = EmeraldCosmetics.ownedCount(true);
+            c.titles = EmeraldCosmetics.ownedCount(false);
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+        return c;
+    }
+
+    // ---- sent to the other phone inside the look message (fields joined by ~) ----
+
+    private static String clean(final String s) {
+        return s == null ? "" : s.replace("~", " ").replace("|", " ");
+    }
+
+    public static String encode(final Card c) {
+        return String.join("~", clean(c.name), clean(c.title), clean(c.titleColor), clean(c.frame), clean(c.avatar), clean(c.favEmote),
+                String.valueOf(c.duelWins), String.valueOf(c.duelLosses), String.valueOf(c.bestDuelStreak), String.valueOf(c.fights),
+                String.valueOf(c.bosses), String.valueOf(c.packs), String.valueOf(c.cards), String.valueOf(c.bestLogin),
+                String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles));
+    }
+
+    /** @return the card, or null when the text isn't one (an older version sends none) */
+    public static Card decode(final String text) {
+        if (text == null || text.isEmpty()) {
+            return null;
+        }
+        final String[] p = text.split("~", -1);
+        if (p.length < 18) {
+            return null;
+        }
+        final Card c = new Card();
+        c.name = p[0];
+        c.title = p[1];
+        c.titleColor = p[2];
+        c.frame = p[3];
+        c.avatar = p[4];
+        c.favEmote = p[5];
+        final int[] n = new int[12];
+        for (int i = 0; i < n.length; i++) {
+            try {
+                n[i] = Integer.parseInt(p[6 + i]);
+            } catch (final NumberFormatException ignored) {
+                //leave 0
+            }
+        }
+        c.duelWins = n[0];
+        c.duelLosses = n[1];
+        c.bestDuelStreak = n[2];
+        c.fights = n[3];
+        c.bosses = n[4];
+        c.packs = n[5];
+        c.cards = n[6];
+        c.bestLogin = n[7];
+        c.emotes = n[8];
+        c.avatars = n[9];
+        c.frames = n[10];
+        c.titles = n[11];
+        return c;
+    }
+
+    /** The stat lines shown on a card, as "label|value" pairs (shared by the Adventure and match versions). */
+    public static String[][] statLines(final Card c) {
+        return new String[][] {
+                {"Duels", c.duelWins + " W - " + c.duelLosses + " L"},
+                {"Best duel streak", String.valueOf(c.bestDuelStreak)},
+                {"Fights won", String.valueOf(c.fights)},
+                {"Bosses beaten", String.valueOf(c.bosses)},
+                {"Packs opened", String.valueOf(c.packs)},
+                {"Cards collected", String.valueOf(c.cards)},
+                {"Best login streak", c.bestLogin + (c.bestLogin == 1 ? " day" : " days")},
+                {"Collection", c.emotes + " emotes, " + c.avatars + " avatars, " + c.frames + " frames, " + c.titles + " titles"},
+        };
+    }
+
+    // ---- the card in Adventure ----
+
+    public static boolean isOpen() {
+        return page != null;
+    }
+
+    public static boolean close() {
+        if (page == null) {
+            return false;
+        }
+        page.remove();
+        page = null;
+        return true;
+    }
+
+    /** Opens your card over the given stage (the Adventure map's HUD or the Adventure menu). */
+    public static void show(final Stage stage) {
+        if (page != null || !EmeraldEmotes.hasPlayer()) {
+            return;
+        }
+        final Card c = mine();
+        final boolean portrait = stage.getHeight() > stage.getWidth();
+        final float panelW = Math.min(stage.getWidth() - (portrait ? 10 : 40), portrait ? 9999 : 420);
+        final Table root = new Table();
+        root.setFillParent(true);
+        root.setTouchable(Touchable.enabled);
+        root.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.02f, 0.03f, 0.6f)));
+        root.addListener(new ClickListener() {
+            @Override
+            public void clicked(final InputEvent event, final float x, final float y) {
+                if (event.getTarget() == root) {
+                    close(); //tap outside the card
+                }
+            }
+        });
+        try {
+            final Table panel = new Table();
+            panel.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.88f)));
+            panel.pad(portrait ? 10 : 8);
+
+            final Table head = new Table();
+            final float pic = portrait ? 96 : 76;
+            head.add(new EmeraldEmoteShop.FramePreview(c.frame)).size(pic * (1f + 2f * padFor(c.frame))).padRight(10);
+            final Table who = new Table();
+            who.defaults().left();
+            who.add(label("[%130][#E9FFF5]" + (c.name.isEmpty() ? "Adventurer" : c.name))).row();
+            who.add(label(c.title.isEmpty() ? "[#5F8F80]No title" : "[" + c.titleColor + "]" + c.title)).padTop(2).row();
+            final EmeraldEmotes.Emote fav = EmeraldEmotes.emote(c.favEmote);
+            if (fav != null) {
+                final Table favRow = new Table();
+                favRow.add(label("[#A9C9BE]Favourite emote")).padRight(6);
+                favRow.add(new EmeraldEmoteShop.EmoteActor(fav)).size(portrait ? 40 : 32);
+                who.add(favRow).padTop(4).row();
+            }
+            head.add(who).expandX().left();
+            head.add(Controls.newTextButton("Close", EmeraldProfile::close)).width(portrait ? 60 : 54).height(portrait ? 28 : 22).top();
+            panel.add(head).width(panelW - 20).padBottom(8).row();
+
+            final Table stats = new Table();
+            final float valueW = panelW * 0.5f;
+            for (final String[] line : statLines(c)) {
+                stats.add(label("[#A9C9BE]" + line[0])).left().expandX().padBottom(3);
+                final TypingLabel v = label("[#E9FFF5]" + line[1]);
+                v.setWrap(true);
+                v.setWidth(valueW);
+                v.layout();
+                stats.add(v).width(valueW).right().padBottom(3).row();
+            }
+            panel.add(stats).width(panelW - 20).row();
+            final TypingLabel hint = label("[#5F8F80]In online duels, your friend can long-press your picture to see this card.");
+            hint.setWrap(true);
+            hint.setWidth(panelW - 20);
+            hint.layout();
+            panel.add(hint).width(panelW - 20).padTop(8).row();
+            root.add(panel).width(panelW);
+            EmeraldGlass.apply(root);
+            page = root;
+            stage.addActor(root);
+            root.toFront();
+        } catch (final Exception e) {
+            e.printStackTrace();
+            page = null; //never leave a half-built card on screen
+        }
+    }
+
+    private static float padFor(final String frame) {
+        return EmeraldCosmetics.isAnim(frame) ? EmeraldCosmetics.ANIM_PAD : EmeraldCosmetics.FRAME_PAD;
+    }
+
+    private static TypingLabel label(final String text) {
+        final TypingLabel l = Controls.newTypingLabel(text);
+        l.skipToTheEnd();
+        return l;
+    }
+}

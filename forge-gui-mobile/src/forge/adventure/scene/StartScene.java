@@ -174,6 +174,15 @@ public class StartScene extends UIScene {
             closeEmeraldPages();
             forge.adventure.util.EmeraldCollection.show(this, stage);
         })).width(w).height(h).pad(3).row();
+        list.add(Controls.newTextButton("Profile", () -> {
+            closeEmeraldPages();
+            if (!forge.adventure.util.EmeraldEmotes.hasPlayer()) {
+                showDialog(createGenericDialog("", "Load an Adventure game to see your profile card.",
+                        Forge.getLocalizer().getMessage("lblOK"), null, this::removeDialog, null));
+                return;
+            }
+            forge.adventure.util.EmeraldProfile.show(stage);
+        })).width(w).height(h).pad(3).row();
         list.add(Controls.newTextButton("Close", this::closeEmeraldPages)).width(w).height(h).pad(3).padTop(8).row();
         root.add(list);
         forge.adventure.util.EmeraldGlass.apply(root);
@@ -194,6 +203,7 @@ public class StartScene extends UIScene {
         any |= forge.adventure.util.EmeraldWhatsNew.close();
         any |= forge.adventure.util.EmeraldDaily.closePage();
         any |= forge.adventure.util.EmeraldCollection.close();
+        any |= forge.adventure.util.EmeraldProfile.close();
         return any;
     }
 
@@ -488,7 +498,7 @@ public class StartScene extends UIScene {
         //show through (the first element, the menu's picture, stays)
         boolean pageOpen = extrasMenu != null || forge.adventure.util.EmeraldEmoteShop.isOpen()
                 || forge.adventure.util.EmeraldWhatsNew.isOpen() || forge.adventure.util.EmeraldDaily.isPageOpen()
-                || forge.adventure.util.EmeraldCollection.isOpen();
+                || forge.adventure.util.EmeraldCollection.isOpen() || forge.adventure.util.EmeraldProfile.isOpen();
         if (pageOpen == menuShown) {
             menuShown = !pageOpen;
             for (int i = 1; i < ui.getChildren().size; i++) {

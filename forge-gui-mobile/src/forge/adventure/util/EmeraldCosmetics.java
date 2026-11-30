@@ -213,6 +213,19 @@ public final class EmeraldCosmetics {
         return id == null ? null : catalog.get(id);
     }
 
+    /** How many titles (or frames) the player owns. */
+    public static int ownedCount(final boolean frames) {
+        loadAnimFrames();
+        int n = 0;
+        for (final String id : owned) {
+            final Item i = catalog.get(id);
+            if (i != null && i.frame == frames) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     public static boolean owns(final String id) {
         return owned.contains(id);
     }
@@ -489,6 +502,6 @@ public final class EmeraldCosmetics {
     public static String lookString() {
         final Item f = equippedFrame(), t = equippedTitle();
         return (f == null ? "" : f.color) + "|" + (t == null ? "" : t.name.replace("|", " ")) + "|" + (t == null ? "" : t.color)
-                + "|" + EmeraldAvatars.equippedId();
+                + "|" + EmeraldAvatars.equippedId() + "|" + EmeraldProfile.encode(EmeraldProfile.mine());
     }
 }

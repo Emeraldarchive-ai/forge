@@ -139,6 +139,9 @@ public class VAvatar extends FDisplayObject {
 
     @Override
     public boolean longPress(float x, float y) {
+        if (forge.screens.match.EmeraldLook.onAvatarLongPress(player)) {
+            return true; //Emerald's Forge: in online duels a long-press opens the player's profile card
+        }
         //must invoke in game thread in case a dialog needs to be shown
         ThreadUtil.invokeInGameThread(() -> MatchController.instance.showFullControl(player, x, y));
         return true;
