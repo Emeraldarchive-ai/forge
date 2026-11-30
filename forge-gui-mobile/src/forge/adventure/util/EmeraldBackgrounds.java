@@ -2,7 +2,10 @@ package forge.adventure.util;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import forge.adventure.player.AdventurePlayer;
 import forge.localinstance.properties.ForgeConstants;
@@ -55,6 +58,34 @@ public final class EmeraldBackgrounds {
 
         /** The moving picture's frame at the given time in seconds, or null when the art isn't there. */
         public TextureRegion frame(final float seconds) {
+            load();
+            if (regions.length == 0) {
+                return null;
+            }
+            return regions[(int) position(seconds) % regions.length];
+        }
+
+        /** Number of frames once loaded (0 when the art isn't there). */
+        public int frameCount() {
+            load();
+            return regions.length;
+        }
+
+        /** Frame i (wrapping), or null when the art isn't there. */
+        public TextureRegion frameAt(final int i) {
+            load();
+            return regions.length == 0 ? null : regions[((i % regions.length) + regions.length) % regions.length];
+        }
+
+        /** Where the animation is at this time, in frames: the whole part is the frame, the rest how far to the next. */
+        public float position(final float seconds) {
+            if (frames <= 1 || frameMs <= 0) {
+                return 0f;
+            }
+            return (Math.max(0f, seconds) * 1000f / frameMs) % frames;
+        }
+
+        private void load() {
             if (regions == null) {
                 regions = new TextureRegion[0];
                 try {
@@ -71,13 +102,6 @@ public final class EmeraldBackgrounds {
                     e.printStackTrace();
                 }
             }
-            if (regions.length == 0) {
-                return null;
-            }
-            if (regions.length == 1 || frameMs <= 0) {
-                return regions[0];
-            }
-            return regions[(int) (Math.max(0f, seconds) * 1000f / frameMs) % regions.length];
         }
 
         /** The still picture for the Shop grid, or null when it isn't there. */
@@ -268,6 +292,96 @@ public final class EmeraldBackgrounds {
                 }
             }
         }
+    }
+
+    // ---- drawing ----
+
+    private static Texture vignette, white;
+    private static final TextureRegion cropA = new TextureRegion(), cropB = new TextureRegion();
+
+    /**
+     * Draws a background filling the box, cut to keep its shape, each frame fading into the next so even slow loops
+     * glide; with veil, a soft dark vignette on top (darkest on the left, where a card's text sits, and at the edges)
+     * and a thin emerald edge. Falls back to the still while the moving picture loads. Restores the batch colour.
+     */
+    public static void draw(final Batch batch, final Background b, final float x, final float y, final float w, final float h,
+                            final float alpha, final boolean veil) {
+        if (b == null || w <= 0 || h <= 0) {
+            return;
+        }
+        final Color old = batch.getColor().cpy();
+        final float t = EmeraldEmotes.time();
+        final int n = b.frameCount();
+        if (n > 0) {
+            final float pos = b.position(t);
+            final int i = (int) pos;
+            batch.setColor(1f, 1f, 1f, alpha);
+            batch.draw(cover(b.frameAt(i), w, h, cropA), x, y, w, h);
+            final float blend = pos - i;
+            if (n > 1 && blend > 0.01f) {
+                batch.setColor(1f, 1f, 1f, alpha * blend);
+                batch.draw(cover(b.frameAt(i + 1), w, h, cropB), x, y, w, h);
+            }
+        } else if (b.thumb() != null) {
+            batch.setColor(1f, 1f, 1f, alpha);
+            batch.draw(cover(b.thumb(), w, h, cropA), x, y, w, h);
+        }
+        if (veil) {
+            batch.setColor(1f, 1f, 1f, alpha);
+            batch.draw(vignette(), x, y, w, h);
+        }
+        drawEdge(batch, x, y, w, h, alpha * (veil ? 0.75f : 0.45f));
+        batch.setColor(old);
+    }
+
+    /** A thin emerald edge around a box, brighter along the top. */
+    public static void drawEdge(final Batch batch, final float x, final float y, final float w, final float h, final float alpha) {
+        final Texture px = white();
+        final float e = Math.max(1f, Math.min(w, h) * 0.006f);
+        batch.setColor(0.49f, 1f, 0.8f, alpha);
+        batch.draw(px, x, y + h - e, w, e);
+        batch.setColor(0.49f, 1f, 0.8f, alpha * 0.55f);
+        batch.draw(px, x, y, w, e);
+        batch.draw(px, x, y + e, e, h - e * 2f);
+        batch.draw(px, x + w - e, y + e, e, h - e * 2f);
+    }
+
+    /** The vignette texture (dark teal; darker toward the left and every edge). Drawn stretched over the box. */
+    public static Texture vignette() {
+        if (vignette == null) {
+            final int w = 128, h = 72;
+            final Pixmap p = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+            p.setBlending(Pixmap.Blending.None);
+            for (int py = 0; py < h; py++) {
+                for (int px = 0; px < w; px++) {
+                    final float u = (px + 0.5f) / w, v = (py + 0.5f) / h;
+                    final float left = (float) Math.pow(1f - u, 1.6f) * 0.42f; //behind the text
+                    final float ex = Math.min(u, 1f - u) * 2f, ey = Math.min(v, 1f - v) * 2f;
+                    final float edge = (1f - smooth(Math.min(ex * 2.2f, 1f) * Math.min(ey * 1.8f, 1f))) * 0.45f;
+                    final float a = Math.min(0.9f, 0.26f + left + edge);
+                    p.drawPixel(px, py, Color.rgba8888(0.01f, 0.04f, 0.05f, a));
+                }
+            }
+            vignette = new Texture(p);
+            vignette.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            p.dispose();
+        }
+        return vignette;
+    }
+
+    private static Texture white() {
+        if (white == null) {
+            final Pixmap p = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+            p.setColor(Color.WHITE);
+            p.fill();
+            white = new Texture(p);
+            p.dispose();
+        }
+        return white;
+    }
+
+    private static float smooth(final float v) {
+        return v * v * (3f - 2f * v);
     }
 
     /**

@@ -2,14 +2,12 @@ package forge.adventure.util;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.github.tommyettinger.textra.TypingLabel;
 
 /**
@@ -172,7 +170,7 @@ public final class EmeraldProfile {
             final Table panel = new Table();
             final EmeraldBackgrounds.Background bg = EmeraldBackgrounds.get(c.background);
             panel.setBackground(bg == null ? Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.88f))
-                    : new BackgroundDrawable(bg, Controls.getSkin().newDrawable("white-pixel", new Color(0.01f, 0.05f, 0.06f, 0.58f))));
+                    : new BackgroundDrawable(bg));
             panel.pad(portrait ? 10 : 8);
 
             final Table head = new Table();
@@ -234,27 +232,17 @@ public final class EmeraldProfile {
         }
     }
 
-    /** A moving background behind the card, cut to fill it, with a dark veil so the text stays readable. */
+    /** A moving background behind the card, cut to fill it, under a soft vignette so the text stays readable. */
     static final class BackgroundDrawable extends BaseDrawable {
         private final EmeraldBackgrounds.Background background;
-        private final Drawable veil;
-        private final TextureRegion crop = new TextureRegion();
 
-        BackgroundDrawable(final EmeraldBackgrounds.Background background, final Drawable veil) {
+        BackgroundDrawable(final EmeraldBackgrounds.Background background) {
             this.background = background;
-            this.veil = veil;
         }
 
         @Override
         public void draw(final Batch batch, final float x, final float y, final float width, final float height) {
-            TextureRegion r = background.frame(EmeraldEmotes.time());
-            if (r == null) {
-                r = background.thumb();
-            }
-            if (r != null) {
-                batch.draw(EmeraldBackgrounds.cover(r, width, height, crop), x, y, width, height);
-            }
-            veil.draw(batch, x, y, width, height);
+            EmeraldBackgrounds.draw(batch, background, x, y, width, height, batch.getColor().a, true);
         }
     }
 
