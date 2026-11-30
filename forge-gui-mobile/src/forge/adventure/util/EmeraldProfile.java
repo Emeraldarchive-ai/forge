@@ -1,11 +1,15 @@
 package forge.adventure.util;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.github.tommyettinger.textra.TypingLabel;
 
 /**
@@ -17,7 +21,7 @@ public final class EmeraldProfile {
 
     /** Everything on a card. Your own is read from the save; your friend's arrives in their look. */
     public static final class Card {
-        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "";
+        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "", background = "";
         public int duelWins, duelLosses, bestDuelStreak, fights, bosses, packs, cards, bestLogin, emotes, avatars, frames, titles;
     }
 
@@ -35,6 +39,7 @@ public final class EmeraldProfile {
             c.titleColor = t == null ? "" : t.color;
             c.frame = f == null ? "" : f.color;
             c.avatar = EmeraldAvatars.equippedId();
+            c.background = EmeraldBackgrounds.equippedId();
             final EmeraldEmotes.Emote fav = EmeraldEmotes.mostUsed();
             c.favEmote = fav == null ? "" : fav.id;
             final int[] duels = EmeraldDuelStats.totals();
@@ -66,7 +71,8 @@ public final class EmeraldProfile {
         return String.join("~", clean(c.name), clean(c.title), clean(c.titleColor), clean(c.frame), clean(c.avatar), clean(c.favEmote),
                 String.valueOf(c.duelWins), String.valueOf(c.duelLosses), String.valueOf(c.bestDuelStreak), String.valueOf(c.fights),
                 String.valueOf(c.bosses), String.valueOf(c.packs), String.valueOf(c.cards), String.valueOf(c.bestLogin),
-                String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles));
+                String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles),
+                clean(c.background)); //added in V.10; older versions read only the first 18 fields
     }
 
     /** @return the card, or null when the text isn't one (an older version sends none) */
@@ -105,6 +111,7 @@ public final class EmeraldProfile {
         c.avatars = n[9];
         c.frames = n[10];
         c.titles = n[11];
+        c.background = p.length > 18 ? p[18] : "";
         return c;
     }
 
@@ -163,7 +170,9 @@ public final class EmeraldProfile {
         });
         try {
             final Table panel = new Table();
-            panel.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.88f)));
+            final EmeraldBackgrounds.Background bg = EmeraldBackgrounds.get(c.background);
+            panel.setBackground(bg == null ? Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.88f))
+                    : new BackgroundDrawable(bg, Controls.getSkin().newDrawable("white-pixel", new Color(0.01f, 0.05f, 0.06f, 0.5f))));
             panel.pad(portrait ? 10 : 8);
 
             final Table head = new Table();
@@ -222,6 +231,30 @@ public final class EmeraldProfile {
         } catch (final Exception e) {
             e.printStackTrace();
             page = null; //never leave a half-built card on screen
+        }
+    }
+
+    /** A moving background behind the card, cut to fill it, with a dark veil so the text stays readable. */
+    static final class BackgroundDrawable extends BaseDrawable {
+        private final EmeraldBackgrounds.Background background;
+        private final Drawable veil;
+        private final TextureRegion crop = new TextureRegion();
+
+        BackgroundDrawable(final EmeraldBackgrounds.Background background, final Drawable veil) {
+            this.background = background;
+            this.veil = veil;
+        }
+
+        @Override
+        public void draw(final Batch batch, final float x, final float y, final float width, final float height) {
+            TextureRegion r = background.frame(EmeraldEmotes.time());
+            if (r == null) {
+                r = background.thumb();
+            }
+            if (r != null) {
+                batch.draw(EmeraldBackgrounds.cover(r, width, height, crop), x, y, width, height);
+            }
+            veil.draw(batch, x, y, width, height);
         }
     }
 

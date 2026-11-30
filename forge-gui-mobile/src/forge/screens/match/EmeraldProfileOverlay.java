@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
 import forge.Graphics;
+import forge.adventure.util.EmeraldBackgrounds;
 import forge.adventure.util.EmeraldEmotes;
 import forge.adventure.util.EmeraldProfile;
 import forge.assets.FImage;
@@ -27,6 +28,8 @@ final class EmeraldProfileOverlay extends FOverlay {
     private final FImage picture;
     private final String fallbackName;
     private final Rectangle panel = new Rectangle();
+    private final TextureRegion crop = new TextureRegion();
+    private static final Color VEIL = new Color(0.01f, 0.05f, 0.06f, 0.55f);
     private final FSkinFont nameFont = FSkinFont.get(18), font = FSkinFont.get(12), small = FSkinFont.get(10);
 
     EmeraldProfileOverlay(final EmeraldProfile.Card card, final FImage picture, final String fallbackName) {
@@ -47,7 +50,19 @@ final class EmeraldProfileOverlay extends FOverlay {
     protected void drawBackground(final Graphics g) {
         g.fillRect(new Color(0f, 0f, 0f, 0.5f), 0, 0, getWidth(), getHeight());
         final float r = Utils.scale(12), pad = Utils.scale(12);
-        g.fillRoundRect(PANEL, panel.x, panel.y, panel.width, panel.height, r);
+        final EmeraldBackgrounds.Background bg = EmeraldBackgrounds.get(card.background);
+        TextureRegion bgFrame = bg == null ? null : bg.frame(EmeraldEmotes.time());
+        if (bgFrame == null && bg != null) {
+            bgFrame = bg.thumb();
+        }
+        if (bgFrame != null) { //their moving background, under a veil so the text stays readable
+            final float in = r * 0.3f;
+            g.drawImage(EmeraldBackgrounds.cover(bgFrame, panel.width - in * 2f, panel.height - in * 2f, crop),
+                    panel.x + in, panel.y + in, panel.width - in * 2f, panel.height - in * 2f);
+            g.fillRoundRect(VEIL, panel.x, panel.y, panel.width, panel.height, r);
+        } else {
+            g.fillRoundRect(PANEL, panel.x, panel.y, panel.width, panel.height, r);
+        }
         g.drawRoundRect(Utils.scale(2), EDGE, panel.x, panel.y, panel.width, panel.height, r);
 
         //the picture, with avatar, frame and title like in the match
