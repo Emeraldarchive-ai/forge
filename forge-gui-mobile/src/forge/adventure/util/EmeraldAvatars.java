@@ -32,10 +32,12 @@ public final class EmeraldAvatars {
     public static final class Avatar {
         public final String id, name;
         final int frames, cols, frameMs, frameW, frameH;
+        private final String sub; //"avatars/" or "frames/"
         private Texture texture;
         private TextureRegion[] regions;
 
-        Avatar(final String id, final String name, final int frames, final int cols, final int frameMs, final int frameW, final int frameH) {
+        Avatar(final String sub, final String id, final String name, final int frames, final int cols, final int frameMs, final int frameW, final int frameH) {
+            this.sub = sub;
             this.id = id;
             this.name = name;
             this.frames = Math.max(1, frames);
@@ -50,7 +52,7 @@ public final class EmeraldAvatars {
             if (regions == null) {
                 regions = new TextureRegion[0];
                 try {
-                    final FileHandle f = Gdx.files.absolute(ForgeConstants.RES_DIR + DIR + "avatars/" + id + ".png");
+                    final FileHandle f = Gdx.files.absolute(ForgeConstants.RES_DIR + DIR + sub + id + ".png");
                     if (f.exists()) {
                         texture = new Texture(f);
                         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
@@ -83,6 +85,8 @@ public final class EmeraldAvatars {
     }
 
     private static Map<String, Avatar> avatars;
+    /** Animated picture frames (sold as frames, see EmeraldCosmetics), drawn the same way. */
+    private static Map<String, Avatar> frameSheets;
     private static final Set<String> owned = new LinkedHashSet<>();
     private static String equipped = "";
 
@@ -92,22 +96,39 @@ public final class EmeraldAvatars {
         if (avatars != null) {
             return;
         }
-        avatars = new LinkedHashMap<>();
+        avatars = readCatalog("catalog.txt", "avatar", "avatars/");
+        frameSheets = readCatalog("frames.txt", "frame", "frames/");
+    }
+
+    private static Map<String, Avatar> readCatalog(final String file, final String kind, final String sub) {
+        final Map<String, Avatar> map = new LinkedHashMap<>();
         try {
-            final FileHandle f = Gdx.files.absolute(ForgeConstants.RES_DIR + DIR + "catalog.txt");
+            final FileHandle f = Gdx.files.absolute(ForgeConstants.RES_DIR + DIR + file);
             if (!f.exists()) {
-                return;
+                return map;
             }
             for (final String line : f.readString("UTF-8").split("\n")) {
                 final String[] p = line.trim().split("\\|");
-                if (p.length >= 8 && "avatar".equals(p[0])) {
-                    avatars.put(p[1], new Avatar(p[1], p[2], Integer.parseInt(p[3]), Integer.parseInt(p[4]),
+                if (p.length >= 8 && kind.equals(p[0])) {
+                    map.put(p[1], new Avatar(sub, p[1], p[2], Integer.parseInt(p[3]), Integer.parseInt(p[4]),
                             Integer.parseInt(p[5]), Integer.parseInt(p[6]), Integer.parseInt(p[7])));
                 }
             }
         } catch (final Exception e) {
             e.printStackTrace();
         }
+        return map;
+    }
+
+    /** Every animated frame sheet, in catalog order. */
+    public static List<Avatar> allFrameSheets() {
+        loadCatalog();
+        return new ArrayList<>(frameSheets.values());
+    }
+
+    public static Avatar frameSheet(final String id) {
+        loadCatalog();
+        return id == null || id.isEmpty() ? null : frameSheets.get(id);
     }
 
     public static List<Avatar> all() {
@@ -183,6 +204,12 @@ public final class EmeraldAvatars {
         }
         for (final Avatar a : avatars.values()) {
             if (!a.id.equals(equipped) && (keep == null || !keep.contains(a.id))) {
+                a.unload();
+            }
+        }
+        final String worn = EmeraldCosmetics.equippedAnimFrameId();
+        for (final Avatar a : frameSheets.values()) {
+            if (!a.id.equals(worn) && (keep == null || !keep.contains(a.id))) {
                 a.unload();
             }
         }
