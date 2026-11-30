@@ -332,6 +332,13 @@ public final class EmeraldCosmetics {
                 //not in the world right now
             }
         }
+        for (final String b : EmeraldBackgrounds.checkUnlocks()) { //a free background every 10 wins
+            try {
+                forge.adventure.stage.GameHUD.getInstance().addNotification("Unlocked " + b + " for your wins! Use it in the Shop's Backgrounds tab.");
+            } catch (final Exception ignored) {
+                //not in the world right now
+            }
+        }
         return unlocked;
     }
 

@@ -27,8 +27,12 @@ import java.util.List;
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
 public final class EmeraldEmoteShop {
-    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, MINE }
-    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Mine"};
+    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, MINE }
+    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Mine"};
+    /** Backgrounds per page: their stills are freed when the page changes. */
+    private static final int BACKGROUNDS_PER_PAGE = 12;
+    private int backgroundPage;
+    private Table preview; //a background shown big and moving, over the shop
     /** Avatars per page: their sheets are freed when the page changes, so memory stays small. */
     private static final int AVATARS_PER_PAGE = 18;
     private int avatarPage;
@@ -72,20 +76,24 @@ public final class EmeraldEmoteShop {
 
         final Table tabs = new Table();
         final Tab[] values = Tab.values();
+        final int perRow = portrait ? 4 : TAB_NAMES.length; //two rows on tall screens, so the names fit
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final Tab t = values[i];
             tabButtons[i] = Controls.newTextButton(TAB_NAMES[i], () -> {
                 pickingFor = null;
                 show(t);
             });
-            tabs.add(tabButtons[i]).width((panelW - 30) / TAB_NAMES.length).height(portrait ? 28 : 20).pad(2);
+            tabs.add(tabButtons[i]).width((panelW - 30) / perRow).height(portrait ? 28 : 20).pad(2);
+            if ((i + 1) % perRow == 0) {
+                tabs.row();
+            }
         }
         panel.add(tabs).padTop(3).padBottom(3).row();
 
         scroll = new ScrollPane(content, RewardScene.thinScrollBarStyle());
         scroll.setScrollingDisabled(true, false);
         scroll.setFadeScrollBars(false);
-        panel.add(scroll).width(panelW - 10).height(panelH - (portrait ? 80 : 60)).row();
+        panel.add(scroll).width(panelW - 10).height(panelH - (portrait ? 112 : 60)).row();
 
         root.add(panel).width(panelW).height(panelH);
         EmeraldGlass.apply(root);
@@ -128,7 +136,12 @@ public final class EmeraldEmoteShop {
         if (open == null) {
             return false;
         }
+        if (open.preview != null) { //back closes a background preview first
+            open.closePreview();
+            return true;
+        }
         EmeraldEmotes.stopSound("preview");
+        EmeraldBackgrounds.unloadExcept(null); //free the background pictures (keeps the one in use)
         EmeraldAvatars.unloadExcept(null); //free the avatar pictures the shop loaded (keeps the one worn)
         EmeraldEmotes.unloadExcept(null); //and the emote pictures (keeps the pinned ones)
         open.root.remove();
@@ -192,6 +205,7 @@ public final class EmeraldEmoteShop {
             case AVATARS: buildAvatars(); break;
             case TITLES: buildCosmetics(false); break;
             case FRAMES: buildCosmetics(true); break;
+            case BACKGROUNDS: buildBackgrounds(); break;
             default:
                 if (pickingFor != null) {
                     buildSoundPicker();
@@ -343,10 +357,12 @@ public final class EmeraldEmoteShop {
         final Table look = new Table();
         look.add(new FramePreview(ff == null ? null : ff.color)).size(portrait ? 56 : 44).padRight(8);
         final EmeraldAvatars.Avatar av = EmeraldAvatars.equipped();
+        final EmeraldBackgrounds.Background bg = EmeraldBackgrounds.equipped();
         look.add(wrapped("[#A9C9BE]Avatar: " + (av == null ? "your character" : "[#E9FFF5]" + av.name)
                 + "\n[#A9C9BE]Title: " + (ft == null ? "none" : EmeraldCosmetics.titleColor(ft) + ft.name)
                 + "\n[#A9C9BE]Frame: " + (ff == null ? "none" : "[#E9FFF5]" + ff.name)
-                + "\n[#5F8F80]Change them on the Avatars, Titles and Frames tabs.", panelW - 120)).width(panelW - 120).left();
+                + "\n[#A9C9BE]Background: " + (bg == null ? "none" : "[#E9FFF5]" + bg.name)
+                + "\n[#5F8F80]Change them on the Avatars, Titles, Frames and Backgrounds tabs.", panelW - 120)).width(panelW - 120).left();
         content.add(look).colspan(4).left().padBottom(8).row();
         final List<EmeraldEmotes.Emote> mine = EmeraldEmotes.ownedEmotes();
         if (mine.isEmpty()) {
@@ -537,6 +553,184 @@ public final class EmeraldEmoteShop {
         }
         shown.add(EmeraldAvatars.equippedId()); //keep the avatar shown in the previews
         EmeraldAvatars.unloadExcept(shown);
+    }
+
+    /** Backgrounds: stills in pages; tap one to see it move. 5000 gold, or free every 10 wins in catalog order. */
+    private void buildBackgrounds() {
+        final List<EmeraldBackgrounds.Background> all = EmeraldBackgrounds.all();
+        if (all.isEmpty()) {
+            content.add(wrapped("The backgrounds aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
+                    .width(panelW - 30).padTop(20);
+            return;
+        }
+        final int wins = EmeraldBackgrounds.wins();
+        final int pages = (all.size() + BACKGROUNDS_PER_PAGE - 1) / BACKGROUNDS_PER_PAGE;
+        backgroundPage = Math.max(0, Math.min(backgroundPage, pages - 1));
+        final int cols = portrait ? 2 : 4;
+        final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
+        final float picH = tileW / (16f / 9f);
+
+        final EmeraldBackgrounds.Background next = nextFree(all, wins);
+        content.add(wrapped("[#A9C9BE]Your background moves behind your profile card, and your friend sees it in duels. "
+                + EmeraldBackgrounds.PRICE + " gold each, or win them: one comes free every " + EmeraldBackgrounds.WINS_PER_UNLOCK
+                + " Adventure fights you win, in this order. [#E9FFF5]You've won " + wins + "."
+                + (next == null ? "" : " [#FFD966]Next free: " + next.name + " at " + next.winsNeeded() + " wins.")
+                + " [#5F8F80]Tap a picture to see it move.", panelW - 30)).colspan(cols).width(panelW - 30).padBottom(6).row();
+
+        final Table head = new Table();
+        head.add(label("[#A9C9BE]" + all.size() + " backgrounds, " + EmeraldBackgrounds.ownedCount() + " owned")).width(panelW - 200).left();
+        final TextraButton prev = Controls.newTextButton("<", () -> {
+            backgroundPage--;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        prev.setDisabled(backgroundPage == 0);
+        final TextraButton nextPage = Controls.newTextButton(">", () -> {
+            backgroundPage++;
+            refresh();
+            scroll.setScrollY(0);
+        });
+        nextPage.setDisabled(backgroundPage >= pages - 1);
+        head.add(prev).width(34).height(portrait ? 26 : 20);
+        head.add(label("[#E9FFF5]" + (backgroundPage + 1) + "/" + pages)).width(52).center();
+        head.add(nextPage).width(34).height(portrait ? 26 : 20);
+        content.add(head).colspan(cols).padBottom(6).row();
+
+        final java.util.Set<String> shown = new java.util.HashSet<>();
+        int i = 0;
+        for (int k = backgroundPage * BACKGROUNDS_PER_PAGE; k < Math.min(all.size(), (backgroundPage + 1) * BACKGROUNDS_PER_PAGE); k++) {
+            final EmeraldBackgrounds.Background b = all.get(k);
+            shown.add(b.id);
+            final Table tile = new Table();
+            final BackgroundActor pic = new BackgroundActor(b, false);
+            pic.addListener(new ClickListener() {
+                @Override
+                public void clicked(final InputEvent event, final float x, final float y) {
+                    openPreview(b);
+                }
+            });
+            tile.add(pic).size(tileW - 4, picH).row();
+            final boolean owned = EmeraldBackgrounds.owns(b.id);
+            final boolean inUse = EmeraldBackgrounds.equipped() == b;
+            final String status = inUse ? "[#7CFFCB]In use" : owned ? "[#A9C9BE]Owned"
+                    : "[#FFD966]Free at " + b.winsNeeded() + " wins [#A9C9BE](" + Math.min(wins, b.winsNeeded()) + "/" + b.winsNeeded() + ")";
+            tile.add(wrapped("[#E9FFF5]" + b.name + "\n" + status, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(2).row();
+            tile.add(backgroundAction(b, false)).width(tileW - 8).height(portrait ? 24 : 18);
+            content.add(tile).width(tileW).pad(2).padBottom(8);
+            if (++i % cols == 0) {
+                content.row();
+            }
+        }
+        EmeraldBackgrounds.unloadExcept(shown); //free the pictures of other pages
+    }
+
+    private static EmeraldBackgrounds.Background nextFree(final List<EmeraldBackgrounds.Background> all, final int wins) {
+        for (final EmeraldBackgrounds.Background b : all) {
+            if (b.winsNeeded() > wins) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /** Buy, Use or Take off for a background. */
+    private TextraButton backgroundAction(final EmeraldBackgrounds.Background b, final boolean inPreview) {
+        if (EmeraldBackgrounds.owns(b.id)) {
+            final boolean inUse = EmeraldBackgrounds.equipped() == b;
+            return Controls.newTextButton(inUse ? "[#7CFFCB]Take off" : "Use", () -> {
+                EmeraldBackgrounds.toggleEquip(b);
+                if (inPreview) {
+                    closePreview();
+                }
+                refresh();
+            });
+        }
+        return Controls.newTextButton(EmeraldBackgrounds.PRICE + " gold", () -> {
+            if (inPreview) {
+                closePreview();
+            }
+            confirmBuy(b.name, EmeraldBackgrounds.PRICE, () -> EmeraldBackgrounds.buy(b));
+        });
+    }
+
+    /** Shows a background big and moving over the shop, with its button. */
+    private void openPreview(final EmeraldBackgrounds.Background b) {
+        closePreview();
+        final Table layer = new Table();
+        layer.setFillParent(true);
+        layer.setTouchable(Touchable.enabled);
+        layer.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.01f, 0.02f, 0.82f)));
+        layer.addListener(new ClickListener() {
+            @Override
+            public void clicked(final InputEvent event, final float x, final float y) {
+                if (event.getTarget() == layer) {
+                    closePreview(); //tap outside
+                }
+            }
+        });
+        final float w = Math.min(stage.getWidth() - (portrait ? 16 : 60), 560);
+        final float h = Math.min(w / b.aspect(), stage.getHeight() - (portrait ? 160 : 110));
+        final Table box = new Table();
+        box.add(new BackgroundActor(b, true)).size(w, h).colspan(2).row();
+        final int wins = EmeraldBackgrounds.wins();
+        final String status = EmeraldBackgrounds.owns(b.id) ? "[#A9C9BE]You own it."
+                : "[#FFD966]Free at " + b.winsNeeded() + " wins [#A9C9BE](you have " + wins + "), or " + EmeraldBackgrounds.PRICE + " gold.";
+        box.add(wrapped("[%115][#E9FFF5]" + b.name + "\n[%100]" + status, w - 200)).width(w - 200).left().padTop(6);
+        final Table buttons = new Table();
+        buttons.add(backgroundAction(b, true)).width(96).height(portrait ? 28 : 22).padRight(6);
+        buttons.add(Controls.newTextButton("Close", this::closePreview)).width(64).height(portrait ? 28 : 22);
+        box.add(buttons).right().padTop(6);
+        layer.add(box);
+        EmeraldGlass.apply(layer);
+        preview = layer;
+        stage.addActor(layer);
+        layer.toFront();
+    }
+
+    private void closePreview() {
+        if (preview == null) {
+            return;
+        }
+        preview.remove();
+        preview = null;
+        refresh(); //also frees the moving picture unless it is in use
+    }
+
+    /** A background in its box, cut to fill it: the still (Shop grid) or the moving picture. */
+    static final class BackgroundActor extends Widget {
+        private final EmeraldBackgrounds.Background background;
+        private final boolean moving;
+        private final TextureRegion crop = new TextureRegion();
+
+        BackgroundActor(final EmeraldBackgrounds.Background background, final boolean moving) {
+            this.background = background;
+            this.moving = moving;
+        }
+
+        @Override
+        public void draw(final Batch batch, final float parentAlpha) {
+            TextureRegion r = moving ? background.frame(EmeraldEmotes.time()) : background.thumb();
+            if (r == null) {
+                r = moving ? background.thumb() : null;
+            }
+            if (r == null) {
+                return;
+            }
+            final Color c = getColor();
+            batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
+            batch.draw(EmeraldBackgrounds.cover(r, getWidth(), getHeight(), crop), getX(), getY(), getWidth(), getHeight());
+            batch.setColor(Color.WHITE);
+        }
+
+        @Override
+        public float getPrefWidth() {
+            return 160;
+        }
+
+        @Override
+        public float getPrefHeight() {
+            return 90;
+        }
     }
 
     private static boolean isEx(final EmeraldExclusives.Kind kind, final String id) {

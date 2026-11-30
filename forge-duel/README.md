@@ -249,3 +249,17 @@ Android treat it as a different app and break updates), the `-duel` version suff
   nebula (clouds, sparkles, turning star system). `FButton.isPressed()` was added for it.
 - Pressing Classic Mode / Adventure Mode plays `assets/emerald/select.mp3` once (Forge's
   sound-effects on/off and volume apply).
+
+## Player backgrounds (V.10)
+
+- `EmeraldBackgrounds`: 254 moving backgrounds from `forge-gui/res/emerald_backgrounds/` (`sheets/<id>.jpg` JPEG
+  sprite sheets, up to 48 frames at 12 fps, 256 px wide; `thumbs/<id>.jpg` stills for the Shop grid; `catalog.txt`).
+  Rebuild with `forge-duel/tools/backgrounds.py <videos> forge-gui/res/emerald_backgrounds` (webm/mp4; empty files and
+  "(1)" duplicates handled). Catalog order is unlock order.
+- Each costs 5000 gold (`PRICE`), or comes free with Adventure fights won (`Goal.FIGHTS`): background k (from 0) at
+  (k + 1) * 10 wins. `EmeraldCosmetics.checkUnlocks` grants them with a HUD notification. Saved as
+  `emeraldBackgrounds` / `emeraldBackground` (hooks in `AdventurePlayer.save/load/clear`).
+- Shown behind the profile card (`EmeraldProfile.BackgroundDrawable`, cut to fill, under a dark veil) and behind the
+  friend's card in duels (`EmeraldProfileOverlay`; the id is the 19th field of the card in the look message).
+- Shop tab "Backgrounds" (tabs are two rows of 4 on tall screens): pages of 12 stills; tapping one opens a moving
+  preview with Buy / Use. Android back closes the preview first.
