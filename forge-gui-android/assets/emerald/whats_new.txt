@@ -1,4 +1,6 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.13
+- New startup screen: a sharp emerald-crystal background made for the sideways screen (the old one was blurry).
 ## V.12
 - Your profile: the first time you open Adventure, you make your profile by typing a username. It's your name in duels, and you can change it any time (tap your picture, then Change name).
 - One profile for all your saves: your username, level, gems and everything from the Shop go with you into every save. Things you bought in older saves are all in your profile now.
