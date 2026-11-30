@@ -68,6 +68,27 @@ public class Controls {
         /** Emerald's Forge: a button's own click sound, played instead of the default button press. */
         Runnable clickSound;
 
+        /** Emerald's Forge: whether this is a Close button (its text without colour markup like [#7CFFCB]). */
+        private boolean isCloseButton() {
+            final String t = getText();
+            if (t == null) {
+                return false;
+            }
+            final StringBuilder plain = new StringBuilder();
+            boolean inTag = false;
+            for (int i = 0; i < t.length(); i++) {
+                final char c = t.charAt(i);
+                if (c == '[') {
+                    inTag = true;
+                } else if (c == ']') {
+                    inTag = false;
+                } else if (!inTag) {
+                    plain.append(c);
+                }
+            }
+            return plain.toString().trim().equalsIgnoreCase("Close");
+        }
+
         public TextButtonFix(@Null String text) {
             super(text == null ? "NULL" : text, Controls.getSkin(), Controls.getTextraFont());
             addListener(new ClickListener(){
@@ -76,6 +97,8 @@ public class Controls {
                     super.clicked(event, x, y);
                     if (clickSound != null) {
                         clickSound.run();
+                    } else if (isCloseButton()) {
+                        EmeraldSfx.play("back"); //Emerald's Forge: Close buttons have their own sound
                     } else {
                         SoundSystem.instance.play(SoundEffectType.ButtonPress, false);
                     }
