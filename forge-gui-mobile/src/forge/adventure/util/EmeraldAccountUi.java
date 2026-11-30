@@ -129,7 +129,7 @@ public final class EmeraldAccountUi {
         final Table t = new Table();
         t.setTouchable(Touchable.enabled);
         final Picture p = new Picture();
-        t.add(p).size(pic * (1f + 2f * EmeraldCosmetics.ANIM_PAD)).padRight(4);
+        t.add(p).size(pic * (1f + 2f * EmeraldCosmetics.ANIM_PAD)).padRight(9); //room for the level badge
         final Table who = new Table();
         who.defaults().left();
         final TypingLabel name = label("");
