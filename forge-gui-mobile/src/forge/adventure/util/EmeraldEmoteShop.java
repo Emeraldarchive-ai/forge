@@ -627,8 +627,10 @@ public final class EmeraldEmoteShop {
             final boolean yours = EmeraldMenuBackgrounds.owns(b);
             final boolean active = EmeraldMenuBackgrounds.isActive(b);
             final String status = active && yours ? "[#7CFFCB]On" : yours ? (b.free ? "[#A9C9BE]Free" : "[#A9C9BE]Owned") : "";
-            tile.add(wrapped("[#E9FFF5]" + b.name.replace("[", "[[") + (status.isEmpty() ? "" : "\n" + status), tileW - 4))
-                    .width(tileW - 4).height(portrait ? 38 : 30).padTop(2).row();
+            // One line each, so every card's button sits at the same height.
+            final String shortName = b.name.length() > 20 ? b.name.substring(0, 19).trim() + "..." : b.name;
+            tile.add(label("[#E9FFF5]" + shortName.replace("[", "[["))).width(tileW - 4).height(portrait ? 18 : 14).left().padTop(2).row();
+            tile.add(label(status.isEmpty() ? " " : status)).width(tileW - 4).height(portrait ? 18 : 14).left().row();
             final TextraButton action = yours
                     ? Controls.newTextButton(active ? "[#7CFFCB]Turn off" : "Turn on", () -> {
                         EmeraldMenuBackgrounds.toggleActive(b);
