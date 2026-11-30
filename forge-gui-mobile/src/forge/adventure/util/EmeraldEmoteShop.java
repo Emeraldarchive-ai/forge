@@ -240,7 +240,7 @@ public final class EmeraldEmoteShop {
             shown.add(e.id);
             final Table tile = new Table();
             tile.add(new EmoteActor(e)).size(size).row();
-            tile.add(wrapped(e.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
+            tile.add(wrapped(e.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final boolean owned = EmeraldEmotes.ownsEmote(e.id);
             final TextraButton buy = Controls.newTextButton(owned ? "Owned" : e.price() + " gold",
                     () -> confirmBuy(e.name, e.price(), () -> EmeraldEmotes.buyEmote(e.id)));
@@ -294,7 +294,7 @@ public final class EmeraldEmoteShop {
             shown.add(a.id);
             final Table tile = new Table();
             tile.add(new AvatarActor(a)).size(size).row();
-            tile.add(wrapped(a.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
+            tile.add(wrapped(a.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final TextraButton action;
             if (EmeraldAvatars.owns(a.id)) {
                 final boolean worn = EmeraldAvatars.equipped() == a;
@@ -505,7 +505,7 @@ public final class EmeraldEmoteShop {
             shown.add(i.id);
             final Table tile = new Table();
             tile.add(new FramePreview(i.color)).size(size).row();
-            tile.add(wrapped(i.name, tileW - 4)).width(tileW - 4).height(portrait ? 22 : 16).padTop(1).row();
+            tile.add(wrapped(i.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final TextraButton action;
             if (EmeraldCosmetics.owns(i.id)) {
                 final boolean worn = EmeraldCosmetics.equippedFrame() == i;
