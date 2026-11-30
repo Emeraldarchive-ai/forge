@@ -620,7 +620,7 @@ public final class EmeraldDaily {
         panel.pad(portrait ? 6 : 5);
         final Table top = new Table();
         top.add(typing("[%120][#7CFFCB]Daily")).left().expandX();
-        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 22 : 16).padRight(3);
+        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 26 : 20).padRight(3);
         top.add(typing("[#7CFFCB]" + EmeraldAccount.gems())).padRight(8);
         top.add(Controls.newTextButton("Close", EmeraldDaily::closePage)).width(portrait ? 56 : 52).height(portrait ? 26 : 20);
         panel.add(top).width(panelW - 12).row();
