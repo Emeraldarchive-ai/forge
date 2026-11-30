@@ -274,3 +274,13 @@ Android treat it as a different app and break updates), the `-duel` version suff
   `emeraldSleeve`.
 - Drawn as card backs through `MatchController.getPlayerSleeve` -> `EmeraldLook.sleeveFor`: my sleeve on my cards when an
   Adventure game is loaded (Classic keeps Forge's sleeves), the friend's in online duels (6th part of the look message).
+
+## Menu backgrounds (V.12)
+
+- The old 81 videos (`res/adventure/common/emerald_backgrounds/`) are gone. `EmeraldMenuBackgrounds` reads
+  `res/adventure/common/emerald_menu_backgrounds/` (`videos/<id>.mp4` 960x540, 5 s, 24 fps, x264 crf 34, no sound;
+  `thumbs/<id>.jpg`; `catalog.txt` "menubg|id|name|default|shop"). 12 free defaults, 105 Shop ones at 1000 gold (per save,
+  `emeraldMenuBackgrounds`). Which are switched on is app-wide in `USER_DIR/emerald_menu_backgrounds.txt` (the start menu
+  shows before a save loads); first run = all defaults on.
+- `EmeraldAdventureBackground` shuffles the switched-on ones every 5 s (none on = the plain menu picture). Shop tab "Menus":
+  on/off toggles and a full-screen preview (the shop hides; tap to return).

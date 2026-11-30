@@ -1,0 +1,118 @@
+# Emerald's Forge menu backgrounds (made by convert_menu.py): menubg|id|name|kind (default = free, shop = bought)
+menubg|mb_magic_the_gathering|Magic|default
+menubg|mb_emrakul_the_promised_end_magic_the_ga|Emrakul The Promised End|default
+menubg|mb_ob_nixilis_magic_the_gathering|Ob Nixilis|default
+menubg|mb_vivien_reid_magic_the_gathering|Vivien Reid|default
+menubg|mb_dominaria_magic_the_gathering|Dominaria|default
+menubg|mb_ajani_goldmane_magic_the_gathering|Ajani Goldmane|default
+menubg|mb_innistrad_magic_the_gathering|Innistrad|default
+menubg|mb_the_basic_lands_of_kaladesh_magic_the|Basic Lands Of Kaladesh|default
+menubg|mb_dragons_of_tarkir_magic_the_gathering|Dragons Of Tarkir|default
+menubg|mb_ugin_the_spirit_dragon_magic_the_gath|Ugin The Spirit Dragon|default
+menubg|mb_magic_the_gathering_ixalan_live_wallp|Magic 2|default
+menubg|mb_magic_the_gathering_live_wallpaper_fr|Magic 3|default
+menubg|mb_misty_torii_gate|Misty Torii Gate|shop
+menubg|mb_gta_6_sunset_duo|GTA 6 Sunset Duo|shop
+menubg|mb_arisa_sylvan_archer_shadowverse|Arisa Sylvan Archer Shadowverse|shop
+menubg|mb_crystalized_by_visualdon|Crystalized By Visualdon|shop
+menubg|mb_corridor_vj|Corridor VJ|shop
+menubg|mb_geometric_abstract_glass|Geometric Abstract Glass|shop
+menubg|mb_geometric_bright|Geometric Bright|shop
+menubg|mb_scorpion_flames_mortal_kombat|Scorpion Flames Mortal Kombat|shop
+menubg|mb_1758629071|Shop Background 1|shop
+menubg|mb_1766057987|Shop Background 2|shop
+menubg|mb_1766062391|Shop Background 3|shop
+menubg|mb_1766405042|Shop Background 4|shop
+menubg|mb_1766827156|Shop Background 5|shop
+menubg|mb_1767690438|Shop Background 6|shop
+menubg|mb_1768915249|Shop Background 7|shop
+menubg|mb_1769180461|Shop Background 8|shop
+menubg|mb_1769432312|Shop Background 9|shop
+menubg|mb_1772803216|Shop Background 10|shop
+menubg|mb_1773918867|Shop Background 11|shop
+menubg|mb_1773999084|Shop Background 12|shop
+menubg|mb_1774537417|Shop Background 13|shop
+menubg|mb_1774620995|Shop Background 14|shop
+menubg|mb_1774789399|Shop Background 15|shop
+menubg|mb_1778585338|Shop Background 16|shop
+menubg|mb_1000354604|Shop Background 17|shop
+menubg|mb_cyber_ninja|Cyber Ninja|shop
+menubg|mb_gothic_neon_blue_rose_purple_eyes|Gothic Neon Blue Rose Purple Eyes|shop
+menubg|mb_3qhzy8hh3qb3fmp_silver_wolf_honkai_st|Silver Wolf Honkai Star|shop
+menubg|mb_jdm_nissan_silvia_s14|JDM Nissan Silvia S14|shop
+menubg|mb_blue_frost_blade|Blue Frost Blade|shop
+menubg|mb_bakyvxhpjo9a3ag_mualani_genshin_impac|Mualani Genshin Impact 2|shop
+menubg|mb_rainy_night_girl_retro_jdm_car|Rainy Night Retro JDM Car|shop
+menubg|mb_gazing_at_bioluminescent_jellyfish|Gazing At Bioluminescent Jellyfish|shop
+menubg|mb_flowers_windows_10_animated_wallpaper|Flowers|shop
+menubg|mb_flowers_windows_animated_wallpaper|Flowers 2|shop
+menubg|mb_grztxsa1pn89tm7_leviatan_valorant_4_1|Leviatan Valorant|shop
+menubg|mb_kqcn0ctgtfkuhmx_tracer_overwatch_live|Tracer Overwatch|shop
+menubg|mb_dfv2prob4|Shop Background 18|shop
+menubg|mb_cyberpunk2077streetcarlivewallpaper|Cyberpunk Street Car|shop
+menubg|mb_miles_morales_streetwear_glitch|Miles Morales Streetwear Glitch|shop
+menubg|mb_nwmmdix9icctzsc_lunar_vow_honkai_impa|Lunar Vow Honkai Impact|shop
+menubg|mb_nzrwa31j0g6o2bw_streamer_moca_live_wa|Streamer Moca|shop
+menubg|mb_anime_girl_x_cat|Anime Girl X Cat|shop
+menubg|mb_spider_man_red_hoodie|Spider Man Red Hoodie|shop
+menubg|mb_qrfvcvi7lkbvw4n_azure_lane_animated_b|Azure Lane|shop
+menubg|mb_kakashi_hatake_blood_moon|Kakashi Hatake Blood Moon|shop
+menubg|mb_sr9mbtpd2qqyorz_hololive_nekomata_oka|Hololive Okayu|shop
+menubg|mb_the_quintessential_quintuplets_got_bu|Quintessential Quintuplets|shop
+menubg|mb_sukuna_domain_expansion|Sukuna Domain Expansion|shop
+menubg|mb_background|Shop Background 19|shop
+menubg|mb_crystal_blade_techwear|Crystal Blade Techwear|shop
+menubg|mb_sakura_katana|Sakura Katana|shop
+menubg|mb_wzaky91or79g572_sanji_cyberpunk_3840x|Sanji Cyberpunk|shop
+menubg|mb_thewutheringwavescyberpunkedgerunners|Wuthering Waves Edgerunners|shop
+menubg|mb_ypxtatmomdr8yx5_madkat_fortnite_glitc|Madkat Fortnite Glitch|shop
+menubg|mb_ydvdsu34obfzrl0_naruto_aesthetic_live|Naruto Aesthetic|shop
+menubg|mb_bmw_m4_neon_lights|BMW M4 Neon Lights|shop
+menubg|mb_angrygokulivewallpaper|Angry Goku|shop
+menubg|mb_adntzq21s16irvw_green_skull_soldier_l|Green Skull Soldier|shop
+menubg|mb_cartoon_icons_in_suits|Cartoon Icons In Suits|shop
+menubg|mb_itachi_crimson_halo|Itachi Crimson Halo|shop
+menubg|mb_cyberpunk_rainy_city|Cyberpunk Rainy City|shop
+menubg|mb_blue_katana_with_glowing_flowers|Blue Katana With Glowing Flowers|shop
+menubg|mb_knight_in_burning_ruins|Knight In Burning Ruins|shop
+menubg|mb_epwyohcoypjg7u0_girl_playing_guitar_l|Girl Playing Guitar|shop
+menubg|mb_green_bmw_m3_burnout|Green BMW M3 Burnout|shop
+menubg|mb_blue_sword_in_flower_field|Blue Sword In Flower Field|shop
+menubg|mb_framing_with_hands|Framing With Hands|shop
+menubg|mb_monster_energy_can|Monster Energy Can|shop
+menubg|mb_neon_chaos|Neon Chaos|shop
+menubg|mb_hzuygqbtpv3qw1q_flower_girl_live_wall|Flower Girl|shop
+menubg|mb_porsche_911_in_the_dark|Porsche 911 In The Dark|shop
+menubg|mb_dark_knight_in_red_flowers|Dark Knight In Red Flowers|shop
+menubg|mb_ih9uuheonrx0ngl_breath_of_wind_lofi_l|Breath Of Wind Lofi|shop
+menubg|mb_jg5n801ostkeicv_mori_calliope_7_11172|Mori Calliope|shop
+menubg|mb_jirmdxurjhvoeeq_playstation_shapes_li|Playstation Shapes|shop
+menubg|mb_kakashi_vs_obito|Kakashi Vs Obito|shop
+menubg|mb_spider_man_neon_spectrum|Spider Man Neon Spectrum|shop
+menubg|mb_lan8avjh3wo9eia_ht|Neon Silhouette|shop
+menubg|mb_glowing_eyes|Glowing Eyes|shop
+menubg|mb_liquid_silver_cosmic_statue|Liquid Silver Cosmic Statue|shop
+menubg|mb_lucy_blackwall_breach|Lucy Blackwall Breach|shop
+menubg|mb_n1yyudzmhnuiq1k_elf_gamer_girl_3_1821|Elf Gamer Girl|shop
+menubg|mb_cyberpunkgirlheadlivewallpaper|Cyberpunk Girl|shop
+menubg|mb_ohknhc5swnwk0oj_wallpaper_5_prob4_1_1|Neon Dreams|shop
+menubg|mb_grand_theft_auto_vi|Grand Theft Auto VI|shop
+menubg|mb_deadlock_amber_patron|Deadlock Amber Patron|shop
+menubg|mb_minecraft_japanese_summer|Minecraft Japanese Summer|shop
+menubg|mb_neon_queen|Neon Queen|shop
+menubg|mb_rft6ew03b7cucqg_goddess_of_victory_ni|Goddess Of Victory Nikke|shop
+menubg|mb_white_rose_blue_eyes|White Rose Blue Eyes|shop
+menubg|mb_talia_neon_rebellion|Talia Neon Rebellion|shop
+menubg|mb_satoru_gojo_sketch|Satoru Gojo Sketch|shop
+menubg|mb_symbiote_spider_man_glitch_web|Symbiote Spider Man Glitch Web|shop
+menubg|mb_summer_sky_fence_walk|Summer Sky Fence Walk|shop
+menubg|mb_vh4ducibizx29ac_mechanize_2560x1080|Mechanize|shop
+menubg|mb_cyberpunk_edgerunners_lucy_monowire|Cyberpunk Edgerunners Lucy Monowire|shop
+menubg|mb_1979pontiacfirebirdlivewallpaper|1979 Pontiac Firebird|shop
+menubg|mb_katana_among_cherry_blossoms|Katana Among Cherry Blossoms|shop
+menubg|mb_winter_convenience_store|Winter Convenience Store|shop
+menubg|mb_midnight_vending_machine|Midnight Vending Machine|shop
+menubg|mb_columbina_genshin_impact|Columbina Genshin Impact|shop
+menubg|mb_snakeeyes2livewallpaper|Shop Background 20|shop
+menubg|mb_yuta_and_yuji_jujutsu_kaisen|Yuta And Yuji Jujutsu Kaisen|shop
+menubg|mb_yuta_okkotsu_awakening|Yuta Okkotsu Awakening|shop

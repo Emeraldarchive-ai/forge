@@ -1,7 +1,6 @@
 package forge.screens;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -15,17 +14,15 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 
 import forge.Forge;
 import forge.interfaces.IVideoPlayer;
-import forge.localinstance.properties.ForgeConstants;
 
 /**
- * Emerald's Forge moving backgrounds for the Adventure start menu. A random video from
- * res/adventure/common/emerald_backgrounds/ plays muted and looping behind the buttons, filling the
- * screen; every 5 seconds it dips through black to another one. Videos are decoded by the platform
+ * Emerald's Forge moving backgrounds for the Adventure start menu and pause menu: the menu backgrounds the player
+ * switched on (EmeraldMenuBackgrounds) play muted behind the buttons, filling the screen; with more than one on, every
+ * 5 seconds it dips through black to another one, shuffled. Videos are decoded by the platform
  * (IDeviceAdapter.createVideoPlayer, Android only) into an external OES texture drawn with a small shader.
  * Wherever that isn't available, or a video fails, the menu's normal background image stays.
  */
 public final class EmeraldAdventureBackground {
-    private static final String DIR = ForgeConstants.ADVENTURE_COMMON_DIR + "emerald_backgrounds" + File.separator;
     private static final float SWITCH_SECONDS = 5f;
     private static final float FADE_SECONDS = 0.6f;
     private static final int GL_TEXTURE_EXTERNAL_OES = 0x8D65;
@@ -159,20 +156,16 @@ public final class EmeraldAdventureBackground {
         return videos == null ? 0 : videos.size();
     }
 
+    /** The menu backgrounds the player switched on (re-read every time a video ends, so changes show at once). */
+    private static void refreshVideos() {
+        videos = forge.adventure.util.EmeraldMenuBackgrounds.activeFiles();
+    }
+
     private static boolean startNext() {
-        if (videos == null) {
-            videos = new ArrayList<>();
-            final File[] files = new File(DIR).listFiles((dir, name) -> name.toLowerCase().endsWith(".mp4"));
-            if (files != null) {
-                for (final File f : files) {
-                    videos.add(f);
-                }
-            }
-        }
+        refreshVideos();
         File next = override;
         if (next == null && videos.isEmpty()) {
-            unsupported = true;
-            return false;
+            return false; //none switched on: the menu's normal picture (not "unsupported", so turning one on works at once)
         }
         if (next == null) {
             next = videos.get(random.nextInt(videos.size()));
