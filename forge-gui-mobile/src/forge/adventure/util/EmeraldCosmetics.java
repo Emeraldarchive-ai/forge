@@ -120,12 +120,12 @@ public final class EmeraldCosmetics {
         frame("f_inferno", "Inferno", 800, "inferno");
         frame("f_void", "Void", 800, "void");
         frame("f_rainbow", "Rainbow", 1500, "rainbow");
-        //frames to earn
-        earnedFrame("f_boss_crown", "Boss Crown", Goal.BOSSES, 10, "crown");
-        earnedFrame("f_champion", "Champion", Goal.DUELS, 25, "champion");
-        earnedFrame("f_pack_master", "Pack Master", Goal.PACKS, 50, "packmaster");
-        earnedFrame("f_devotee", "Devotee", Goal.QUESTS, 30, "devotee");
-        earnedFrame("f_prism", "Collector's Prism", Goal.CARDS, 1000, "prism");
+        //these used to be earned; their goals now earn animated exclusives (EmeraldExclusives), so they're sold
+        frame("f_boss_crown", "Boss Crown", 1200, "crown");
+        frame("f_champion", "Champion", 1500, "champion");
+        frame("f_pack_master", "Pack Master", 1000, "packmaster");
+        frame("f_devotee", "Devotee", 1000, "devotee");
+        frame("f_prism", "Collector's Prism", 2000, "prism");
     }
 
     private static final Set<String> owned = new LinkedHashSet<>();
@@ -171,7 +171,9 @@ public final class EmeraldCosmetics {
         }
         animLoaded = true;
         for (final EmeraldAvatars.Avatar a : EmeraldAvatars.allFrameSheets()) {
-            catalog.put(a.id, new Item(a.id, a.name, true, ANIM_FRAME_PRICE, null, 0, ANIM + a.id));
+            final EmeraldExclusives.Reward r = EmeraldExclusives.of(EmeraldExclusives.Kind.FRAME, a.id);
+            catalog.put(a.id, r == null ? new Item(a.id, a.name, true, ANIM_FRAME_PRICE, null, 0, ANIM + a.id)
+                    : new Item(a.id, a.name, true, 0, r.goal, r.target, ANIM + a.id)); //earned only
         }
     }
 
@@ -315,15 +317,17 @@ public final class EmeraldCosmetics {
         if (!EmeraldEmotes.hasPlayer()) {
             return unlocked;
         }
+        loadAnimFrames(); //so earned animated frames are checked too
         for (final Item i : catalog.values()) {
             if (i.earned() && !owns(i.id) && progress(i.goal) >= i.target) {
                 owned.add(i.id);
                 unlocked.add((i.frame ? "frame " : "title ") + i.name);
             }
         }
+        unlocked.addAll(EmeraldExclusives.checkUnlocks()); //exclusive emotes, sounds and avatars
         for (final String u : unlocked) {
             try {
-                forge.adventure.stage.GameHUD.getInstance().addNotification("Unlocked the " + u + "! Equip it in the Shop.");
+                forge.adventure.stage.GameHUD.getInstance().addNotification("Unlocked the " + u + "! It's yours in the Shop.");
             } catch (final Exception ignored) {
                 //not in the world right now
             }

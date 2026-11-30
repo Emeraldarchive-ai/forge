@@ -213,6 +213,7 @@ public final class EmeraldEmoteShop {
         final float size = tileW * 0.72f;
         //pages of 24, freeing the pictures of other pages, so hundreds of emotes stay light on memory
         final List<EmeraldEmotes.Emote> all = EmeraldEmotes.allEmotes();
+        all.sort((a, b) -> Boolean.compare(!isEx(EmeraldExclusives.Kind.EMOTE, a.id), !isEx(EmeraldExclusives.Kind.EMOTE, b.id))); //exclusives first
         final int perPage = 24;
         final int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
         emotePage = Math.max(0, Math.min(emotePage, pages - 1));
@@ -240,10 +241,11 @@ public final class EmeraldEmoteShop {
             shown.add(e.id);
             final Table tile = new Table();
             tile.add(new EmoteActor(e)).size(size).row();
-            tile.add(wrapped(e.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
+            final EmeraldExclusives.Reward ex = EmeraldExclusives.of(EmeraldExclusives.Kind.EMOTE, e.id);
+            tile.add(wrapped(star(ex) + e.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final boolean owned = EmeraldEmotes.ownsEmote(e.id);
-            final TextraButton buy = Controls.newTextButton(owned ? "Owned" : e.price() + " gold",
-                    () -> confirmBuy(e.name, e.price(), () -> EmeraldEmotes.buyEmote(e.id)));
+            final TextraButton buy = owned || ex == null ? Controls.newTextButton(owned ? "Owned" : e.price() + " gold",
+                    () -> confirmBuy(e.name, e.price(), () -> EmeraldEmotes.buyEmote(e.id))) : earnButton(e.name, ex);
             buy.setDisabled(owned);
             tile.add(buy).width(tileW - 8).height(portrait ? 24 : 18);
             content.add(tile).width(tileW).pad(2).padBottom(6);
@@ -256,6 +258,7 @@ public final class EmeraldEmoteShop {
 
     private void buildAvatars() {
         final List<EmeraldAvatars.Avatar> all = EmeraldAvatars.all();
+        all.sort((a, b) -> Boolean.compare(!isEx(EmeraldExclusives.Kind.AVATAR, a.id), !isEx(EmeraldExclusives.Kind.AVATAR, b.id))); //exclusives first
         if (all.isEmpty()) {
             content.add(wrapped("The avatars aren't downloaded yet. Restart the app to update the card pack.", panelW - 30))
                     .width(panelW - 30).padTop(20);
@@ -294,9 +297,12 @@ public final class EmeraldEmoteShop {
             shown.add(a.id);
             final Table tile = new Table();
             tile.add(new AvatarActor(a)).size(size).row();
-            tile.add(wrapped(a.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
+            final EmeraldExclusives.Reward ex = EmeraldExclusives.of(EmeraldExclusives.Kind.AVATAR, a.id);
+            tile.add(wrapped(star(ex) + a.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final TextraButton action;
-            if (EmeraldAvatars.owns(a.id)) {
+            if (!EmeraldAvatars.owns(a.id) && ex != null) {
+                action = earnButton(a.name, ex);
+            } else if (EmeraldAvatars.owns(a.id)) {
                 final boolean worn = EmeraldAvatars.equipped() == a;
                 action = Controls.newTextButton(worn ? "[#7CFFCB]Take off" : "Wear", () -> {
                     EmeraldAvatars.toggleEquip(a);
@@ -317,13 +323,16 @@ public final class EmeraldEmoteShop {
 
     private void buildSounds() {
         final float nameW = panelW - (portrait ? 150 : 170);
-        for (final EmeraldEmotes.EmoteSound s : EmeraldEmotes.allSounds()) {
-            content.add(wrapped(s.name, nameW)).width(nameW).left().padLeft(4);
+        final List<EmeraldEmotes.EmoteSound> sounds = EmeraldEmotes.allSounds();
+        sounds.sort((a, b) -> Boolean.compare(!isEx(EmeraldExclusives.Kind.SOUND, a.id), !isEx(EmeraldExclusives.Kind.SOUND, b.id))); //exclusives first
+        for (final EmeraldEmotes.EmoteSound s : sounds) {
+            final EmeraldExclusives.Reward ex = EmeraldExclusives.of(EmeraldExclusives.Kind.SOUND, s.id);
+            content.add(wrapped(star(ex) + s.name, nameW)).width(nameW).left().padLeft(4);
             content.add(Controls.newTextButton("Play", () -> EmeraldEmotes.playSound("preview", s.id)))
                     .width(50).height(portrait ? 24 : 18).padRight(4);
             final boolean owned = EmeraldEmotes.ownsSound(s.id);
-            final TextraButton buy = Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.SOUND_PRICE + " gold",
-                    () -> confirmBuy(s.name, EmeraldEmotes.SOUND_PRICE, () -> EmeraldEmotes.buySound(s.id)));
+            final TextraButton buy = owned || ex == null ? Controls.newTextButton(owned ? "Owned" : EmeraldEmotes.SOUND_PRICE + " gold",
+                    () -> confirmBuy(s.name, EmeraldEmotes.SOUND_PRICE, () -> EmeraldEmotes.buySound(s.id))) : earnButton(s.name, ex);
             buy.setDisabled(owned);
             content.add(buy).width(portrait ? 76 : 80).height(portrait ? 24 : 18).padTop(2).padBottom(2).row();
         }
@@ -474,6 +483,7 @@ public final class EmeraldEmoteShop {
         if (all.isEmpty()) {
             return;
         }
+        all.sort((a, b) -> Boolean.compare(!a.earned(), !b.earned())); //exclusives first
         final int pages = (all.size() + AVATARS_PER_PAGE - 1) / AVATARS_PER_PAGE;
         animFramePage = Math.max(0, Math.min(animFramePage, pages - 1));
         final int cols = portrait ? 3 : 6;
@@ -505,9 +515,12 @@ public final class EmeraldEmoteShop {
             shown.add(i.id);
             final Table tile = new Table();
             tile.add(new FramePreview(i.color)).size(size).row();
-            tile.add(wrapped(i.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
+            final EmeraldExclusives.Reward ex = EmeraldExclusives.of(EmeraldExclusives.Kind.FRAME, i.id);
+            tile.add(wrapped(star(ex) + i.name, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(1).row();
             final TextraButton action;
-            if (EmeraldCosmetics.owns(i.id)) {
+            if (!EmeraldCosmetics.owns(i.id) && ex != null) {
+                action = earnButton(i.name, ex);
+            } else if (EmeraldCosmetics.owns(i.id)) {
                 final boolean worn = EmeraldCosmetics.equippedFrame() == i;
                 action = Controls.newTextButton(worn ? "[#7CFFCB]Take off" : "Equip", () -> {
                     EmeraldCosmetics.toggleEquip(i);
@@ -524,6 +537,22 @@ public final class EmeraldEmoteShop {
         }
         shown.add(EmeraldAvatars.equippedId()); //keep the avatar shown in the previews
         EmeraldAvatars.unloadExcept(shown);
+    }
+
+    private static boolean isEx(final EmeraldExclusives.Kind kind, final String id) {
+        return EmeraldExclusives.isExclusive(kind, id);
+    }
+
+    /** A gold star before an exclusive's name. */
+    private static String star(final EmeraldExclusives.Reward r) {
+        return r == null ? "" : "[#FFD966]\u2605 []";
+    }
+
+    /** The button on an exclusive the player hasn't earned: it explains the goal. */
+    private TextraButton earnButton(final String name, final EmeraldExclusives.Reward r) {
+        return Controls.newTextButton("[#FFD966]\u2605 Earn it", () -> host.showDialog(host.createGenericDialog("",
+                name + " is an exclusive: it can't be bought, only earned.\n" + EmeraldExclusives.goalLine(r),
+                Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null)));
     }
 
     private static TypingLabel typing(final String text) {

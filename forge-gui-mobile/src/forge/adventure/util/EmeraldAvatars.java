@@ -177,7 +177,7 @@ public final class EmeraldAvatars {
 
     /** Buys an avatar for {@link #PRICE} gold and wears it. @return whether it was bought */
     public static boolean buy(final Avatar a) {
-        if (a == null || owned.contains(a.id)) {
+        if (a == null || owned.contains(a.id) || EmeraldExclusives.isExclusive(EmeraldExclusives.Kind.AVATAR, a.id)) {
             return false;
         }
         final AdventurePlayer p = Current.player();
@@ -189,6 +189,11 @@ public final class EmeraldAvatars {
         equipped = a.id;
         EmeraldDaily.onEmoteShopPurchase();
         return true;
+    }
+
+    /** Gives an exclusive avatar that was earned. @return whether it was new */
+    static boolean grant(final String id) {
+        return get(id) != null && owned.add(id);
     }
 
     /** The picture to show for the player right now: the worn avatar's frame, or null for the normal picture. */
