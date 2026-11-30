@@ -267,7 +267,7 @@ Android treat it as a different app and break updates), the `-duel` version suff
 
 ## Card sleeves (V.10)
 
-- `EmeraldSleeves`: 204 sleeves in `forge-gui/res/emerald_sleeves/` (`sleeves/<id>.png`, 360x500 with rounded corners,
+- `EmeraldSleeves`: 401 sleeves in `forge-gui/res/emerald_sleeves/` (`sleeves/<id>.png`, 360x500 with rounded corners,
   dark rim, inner line and sheen baked in; `catalog.txt`). Rebuild with
   `forge-duel/tools/sleeves.py forge-duel/sleeves_list.txt forge-gui/res/emerald_sleeves` (the list names each picture;
   sheets with several sleeves are split, `@x0,y0,x1,y1` crops). 250 gold each (`PRICE`); saved as `emeraldSleeves` /
