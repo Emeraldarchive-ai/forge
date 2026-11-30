@@ -606,7 +606,7 @@ public final class EmeraldEmoteShop {
             tile.add(new SleeveActor(sl)).size(picW, picH).row();
             final boolean owned = EmeraldSleeves.owns(sl.id);
             final boolean inUse = EmeraldSleeves.equipped() == sl;
-            tile.add(wrapped("[#E9FFF5]" + sl.name + "\n" + (inUse ? "[#7CFFCB]In use" : owned ? "[#A9C9BE]Owned" : "[#A9C9BE]" + EmeraldSleeves.PRICE + " gold"),
+            tile.add(wrapped("[#E9FFF5]" + sl.name + (inUse ? "\n[#7CFFCB]In use" : owned ? "\n[#A9C9BE]Owned" : ""), //the button shows the price
                     tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(2).row();
             final TextraButton action = owned
                     ? Controls.newTextButton(inUse ? "[#7CFFCB]Take off" : "Use", () -> {

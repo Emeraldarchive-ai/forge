@@ -313,7 +313,8 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
 
 
         if (backTexture == null) {
-            backTexture = FSkin.getSleeves().get(0);
+            final EmeraldSleeves.Sleeve mine = EmeraldSleeves.equipped(); //Emerald's Forge: your Shop sleeve on reward card backs
+            backTexture = mine != null && mine.picture() != null ? mine.picture() : FSkin.getSleeves().get(0);
         }
         switch (reward.type) {
             case Card: {

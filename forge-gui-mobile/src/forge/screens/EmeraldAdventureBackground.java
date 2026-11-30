@@ -70,6 +70,7 @@ public final class EmeraldAdventureBackground {
         sceneBackground = background;
         active = true;
         failures = 0;
+        unsupported = false; //a video that failed once (a hiccup) must not switch videos off for good
         disposePlayer();
     }
 
@@ -87,6 +88,7 @@ public final class EmeraldAdventureBackground {
         final File f = path == null ? null : new File(path);
         override = f != null && f.isFile() ? f : null;
         failures = 0;
+        unsupported = false; //try again: the shop's arcade, or the menu's videos after it
         disposePlayer(); //the chosen video starts on the next frame
     }
 
