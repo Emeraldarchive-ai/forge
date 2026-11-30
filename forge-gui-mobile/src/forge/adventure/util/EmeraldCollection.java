@@ -13,11 +13,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Align;
 import com.github.tommyettinger.textra.TextraButton;
 import com.github.tommyettinger.textra.TypingLabel;
 import forge.adventure.scene.RewardScene;
-import forge.assets.ImageCache;
 import forge.card.CardEdition;
 import forge.card.CardRarity;
 import forge.card.ColorSet;
@@ -300,37 +298,37 @@ public final class EmeraldCollection {
         root.top();
         //top bar
         final Table top = new Table();
-        top.add(label("[%125][#E9FFF5]Set Collection")).left().padRight(10);
+        top.add(label("[%100][#E9FFF5]Set Collection")).left().padRight(8);
         top.add(Controls.newTextButton(SORTS[sort] + " v", () -> {
             sort = (sort + 1) % SORTS.length;
             sets = null;
             showSets();
-        })).width(portrait ? 130 : 150).height(portrait ? 26 : 22).padRight(6);
+        })).width(portrait ? 112 : 112).height(portrait ? 22 : 18).padRight(4);
         top.add(Controls.newTextButton(SET_FILTERS[setFilter] + " v", () -> {
             setFilter = (setFilter + 1) % SET_FILTERS.length;
             sets = null;
             showSets();
-        })).width(portrait ? 90 : 100).height(portrait ? 26 : 22);
+        })).width(portrait ? 70 : 70).height(portrait ? 22 : 18);
         top.add().expandX();
-        top.add(Controls.newTextButton("Close", EmeraldCollection::close)).width(portrait ? 56 : 60).height(portrait ? 26 : 22);
-        root.add(top).width(W).padBottom(6).colspan(2).row();
+        top.add(Controls.newTextButton("Close", EmeraldCollection::close)).width(portrait ? 50 : 50).height(portrait ? 22 : 18);
+        root.add(top).width(W).padBottom(4).colspan(2).row();
 
-        final float statsW = portrait ? W : Math.min(250, W * 0.36f);
+        final float statsW = portrait ? W : Math.min(170, W * 0.36f);
         final float gridW = portrait ? W : W - statsW - 8;
-        final float gridH = portrait ? (H - 40) * 0.5f : H - 40;
-        final float statsH = portrait ? H - 40 - gridH - 6 : H - 40;
+        final float gridH = portrait ? (H - 28) * 0.52f : H - 28;
+        final float statsH = portrait ? H - 28 - gridH - 6 : H - 28;
 
         //badge grid
         final Table grid = new Table();
         grid.top().left();
-        final float badge = portrait ? 74 : 72;
-        final int cols = Math.max(2, (int) ((gridW - 14) / (badge + 14)));
+        final float badge = portrait ? 48 : 42;
+        final int cols = Math.max(3, (int) ((gridW - 12) / (badge + 10)));
         if (sets.isEmpty()) {
             grid.add(wrapped("[#A9C9BE]Your collection is empty. Win fights and open packs to fill it!", gridW - 30)).width(gridW - 30).padTop(20);
         }
         int i = 0;
         for (final SetInfo s : sets) {
-            grid.add(badge(s, badge)).width(badge + 14).padBottom(8);
+            grid.add(badge(s, badge)).width(badge + 10).padBottom(5);
             if (++i % cols == 0) {
                 grid.row();
             }
@@ -358,13 +356,13 @@ public final class EmeraldCollection {
         stack.add(new Ring(s, s == selected));
         final Table mid = new Table();
         final String code = s.edition.getCode();
-        mid.add(label((code.length() > 4 ? "[%80]" : "[%105]") + (s == selected ? "[#FFFFFF]" : "[#D8EFE7]") + code)).center();
+        mid.add(label((code.length() > 4 ? "[%55]" : "[%70]") + (s == selected ? "[#FFFFFF]" : "[#D8EFE7]") + code)).center();
         stack.add(mid);
         final Table t = new Table();
         t.add(stack).size(size, size).row();
         final Date d = s.edition.getDate();
         final String year = d == null ? "" : new SimpleDateFormat("yyyy", Locale.US).format(d);
-        t.add(label("[%75][#A9C9BE]" + year + "  [#E9FFF5]" + Math.round(s.fraction() * 100) + "%")).padTop(1);
+        t.add(label("[%55][#A9C9BE]" + year + "  [#E9FFF5]" + Math.round(s.fraction() * 100) + "%")).padTop(1);
         t.setTouchable(Touchable.enabled);
         t.addListener(new ClickListener() {
             @Override
@@ -380,14 +378,14 @@ public final class EmeraldCollection {
     private static Table stats(final SetInfo s, final float w, final float h, final boolean portrait) {
         final Table t = new Table();
         t.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.01f, 0.05f, 0.06f, 0.86f)));
-        t.top().pad(8);
+        t.top().pad(5);
         if (s == null) {
             return t;
         }
-        t.add(wrapped("[%120][#E9FFF5]" + s.edition.getName().replace("[", "[["), w - 20)).width(w - 20).left().row();
+        t.add(wrapped("[%90][#E9FFF5]" + s.edition.getName().replace("[", "[["), w - 12)).width(w - 12).left().row();
         final Date d = s.edition.getDate();
-        t.add(label("[%85][#A9C9BE]Release Date: [#E9FFF5]" + (d == null ? "unknown"
-                : new SimpleDateFormat("MMMM d, yyyy", Locale.US).format(d)))).left().padBottom(6).row();
+        t.add(label("[%65][#A9C9BE]Released: [#E9FFF5]" + (d == null ? "unknown"
+                : new SimpleDateFormat("MMMM d, yyyy", Locale.US).format(d)))).left().padBottom(4).row();
 
         final int[] rTot = new int[4], rOwn = new int[4];
         final int[] cTot = new int[7], cOwn = new int[7];
@@ -403,7 +401,7 @@ public final class EmeraldCollection {
             }
         }
         final Table rows = new Table();
-        rows.add(statRow(new Gem(RARITY_COLORS[0]), null, "Total", s.ownedUnique(), s.total(), w, true)).row();
+        rows.add(statRow(new Gem(EMERALD), null, "Total", s.ownedUnique(), s.total(), w, true)).row();
         for (int r = 0; r < 4; r++) {
             if (rTot[r] > 0) {
                 rows.add(statRow(new Gem(RARITY_COLORS[r]), null, RARITY_NAMES[r], rOwn[r], rTot[r], w, false)).row();
@@ -417,9 +415,9 @@ public final class EmeraldCollection {
         final ScrollPane sp = new ScrollPane(rows, RewardScene.thinScrollBarStyle());
         sp.setScrollingDisabled(true, false);
         sp.setFadeScrollBars(false);
-        t.add(sp).width(w - 16).expandY().fillY().top().row();
-        final TextraButton open = Controls.newTextButton("[%120]Collection", EmeraldCollection::showCards);
-        t.add(open).width(w - 30).height(portrait ? 36 : 30).padTop(6);
+        t.add(sp).width(w - 10).expandY().fillY().top().row();
+        final TextraButton open = Controls.newTextButton("[%100]Collection", EmeraldCollection::showCards);
+        t.add(open).width(w - 20).height(portrait ? 26 : 22).padTop(4);
         return t;
     }
 
@@ -427,17 +425,17 @@ public final class EmeraldCollection {
                                  final float w, final boolean big) {
         final Table row = new Table();
         if (icon != null) {
-            row.add(icon).size(12, 16).padRight(6);
+            row.add(icon).size(8, 10).padRight(4);
         } else {
-            row.add(label(iconTag)).width(18).padRight(4);
+            row.add(label("[%70]" + iconTag)).width(12).padRight(2);
         }
         final Table right = new Table();
-        right.add(label((big ? "[%100]" : "[%90]") + "[#E9FFF5]" + own + "/" + total
+        right.add(label((big ? "[%75]" : "[%65]") + "[#E9FFF5]" + own + "/" + total
                 + (name == null ? "" : "  [#A9C9BE]" + name))).left().row();
-        right.add(new Bar(total <= 0 ? 0f : own / (float) total)).width(w - 60).height(big ? 6 : 4).left().padTop(1);
+        right.add(new Bar(total <= 0 ? 0f : own / (float) total)).width(w - 40).height(big ? 3 : 2).left().padTop(1);
         row.add(right).left().expandX();
         final Table wrap = new Table();
-        wrap.add(row).width(w - 26).left().padBottom(5);
+        wrap.add(row).width(w - 18).left().padBottom(3);
         return wrap;
     }
 
@@ -483,11 +481,11 @@ public final class EmeraldCollection {
         top.add(Controls.newTextButton("< Sets", () -> {
             inCards = false;
             showSets();
-        })).width(portrait ? 64 : 70).height(portrait ? 26 : 22).padRight(8);
-        top.add(label("[%110][#E9FFF5]" + s.edition.getName().replace("[", "[[") + "  [%85][#A9C9BE]" + s.ownedUnique() + "/" + s.total()))
+        })).width(portrait ? 54 : 54).height(portrait ? 22 : 18).padRight(6);
+        top.add(label("[%85][#E9FFF5]" + s.edition.getName().replace("[", "[[") + "  [%70][#A9C9BE]" + s.ownedUnique() + "/" + s.total()))
                 .left().expandX();
-        top.add(Controls.newTextButton("Close", EmeraldCollection::close)).width(portrait ? 56 : 60).height(portrait ? 26 : 22);
-        root.add(top).width(W).padBottom(4).row();
+        top.add(Controls.newTextButton("Close", EmeraldCollection::close)).width(portrait ? 50 : 50).height(portrait ? 22 : 18);
+        root.add(top).width(W).padBottom(3).row();
 
         //filters: colours, owned/missing, pages
         final Table filters = new Table();
@@ -502,13 +500,13 @@ public final class EmeraldCollection {
             if (colorOn[c]) {
                 b.setColor(EMERALD);
             }
-            filters.add(b).width(portrait ? 30 : 32).height(portrait ? 26 : 22).padRight(2);
+            filters.add(b).width(portrait ? 24 : 24).height(portrait ? 20 : 16).padRight(2);
         }
         filters.add(Controls.newTextButton(OWNED_FILTERS[ownedFilter] + " v", () -> {
             ownedFilter = (ownedFilter + 1) % OWNED_FILTERS.length;
             cardPage = 0;
             showCards();
-        })).width(portrait ? 84 : 90).height(portrait ? 26 : 22).padLeft(6);
+        })).width(portrait ? 70 : 70).height(portrait ? 20 : 16).padLeft(4);
         filters.add().expandX();
         final TextraButton prev = Controls.newTextButton("<", () -> {
             cardPage--;
@@ -520,15 +518,15 @@ public final class EmeraldCollection {
             showCards();
         });
         next.setDisabled(cardPage >= pages - 1);
-        filters.add(prev).width(32).height(portrait ? 26 : 22);
-        filters.add(label("[#E9FFF5]" + (cardPage + 1) + "/" + pages)).width(52).center();
-        filters.add(next).width(32).height(portrait ? 26 : 22);
-        root.add(filters).width(W).padBottom(6).row();
+        filters.add(prev).width(26).height(portrait ? 20 : 16);
+        filters.add(label("[%75][#E9FFF5]" + (cardPage + 1) + "/" + pages)).width(40).center();
+        filters.add(next).width(26).height(portrait ? 20 : 16);
+        root.add(filters).width(W).padBottom(3).row();
 
         //cards
-        final float gridH = H - (portrait ? 74 : 62);
+        final float gridH = H - (portrait ? 52 : 44);
         final float cellW = (W - 10) / cols;
-        final float cardH = Math.min(gridH / rowsPer - 16, (cellW - 10) / 0.716f);
+        final float cardH = Math.min(gridH / rowsPer - 12, (cellW - 8) / 0.716f);
         final float cardW = cardH * 0.716f;
         final Table grid = new Table();
         grid.top();
@@ -539,7 +537,7 @@ public final class EmeraldCollection {
             final String name = shown.get(k);
             final int copies = s.owned.getOrDefault(name, 0);
             final Table cell = new Table();
-            cell.add(new Diamonds(copies)).width(cardW).height(10).padBottom(2).row();
+            cell.add(new Diamonds(copies)).width(cardW).height(6).padBottom(2).row();
             final CardTile tile = new CardTile(s, name, copies);
             tile.addListener(new ClickListener() {
                 @Override
@@ -579,7 +577,7 @@ public final class EmeraldCollection {
         final float h = stage.getHeight() * 0.78f, w = h * 0.716f;
         zoom.add(new CardTile(s, name, copies)).size(w, h).row();
         final CardRarity r = s.cards.get(name);
-        zoom.add(label("[%110][#E9FFF5]" + name.replace("[", "[[") + "  [#A9C9BE]" + (r == null ? "" : r.getLongName())
+        zoom.add(label("[%85][#E9FFF5]" + name.replace("[", "[[") + "  [#A9C9BE]" + (r == null ? "" : r.getLongName())
                 + "  " + (copies > 0 ? "[#7CFFCB]Owned: " + copies : "[#8A9A95]Not owned"))).padTop(6);
         stage.addActor(zoom);
         zoom.toFront();
@@ -745,7 +743,7 @@ public final class EmeraldCollection {
         @Override
         public void draw(final Batch batch, final float parentAlpha) {
             final float a = getColor().a * parentAlpha;
-            final float s = Math.min(getHeight(), 9f);
+            final float s = Math.min(getHeight(), 6f);
             final float gap = s * 1.25f;
             final float x0 = getX() + getWidth() / 2f - gap * 1.5f;
             final float cy = getY() + getHeight() / 2f;
@@ -768,64 +766,72 @@ public final class EmeraldCollection {
         }
     }
 
-    /** A card's picture; greyed out when not owned. Missing pictures are downloaded once. */
+    private static long loadFrame = -1;
+
+    /** A card's picture; greyed out when not owned. Missing pictures are downloaded, then loaded from the file. */
     private static final class CardTile extends Widget {
-        private final SetInfo set;
-        private final String name;
         private final boolean owned;
-        private PaperCard card;
-        private TypingLabel fallback;
+        private final PaperCard card;
+        private Texture tex;
+        private String path;
 
         CardTile(final SetInfo set, final String name, final int copies) {
-            this.set = set;
-            this.name = name;
             this.owned = copies > 0;
             this.card = set.card(name);
             setTouchable(Touchable.enabled);
         }
 
+        private void tryLoad() {
+            if (tex != null || card == null) {
+                return;
+            }
+            try {
+                if (path == null) {
+                    final java.io.File f = forge.ImageKeys.getImageFile(card.getCardImageKey());
+                    if (f == null || !f.exists()) {
+                        final String key = card.getImageKey(false);
+                        if (key != null && fetchRequested.add(key)) {
+                            GuiBase.getInterface().getImageFetcher().fetchImage(key, () -> Gdx.graphics.requestRendering());
+                        }
+                        Gdx.graphics.requestRendering(); //look again on a later frame
+                        return;
+                    }
+                    path = f.getPath();
+                }
+                final com.badlogic.gdx.assets.AssetManager am = forge.Forge.getAssets().manager();
+                tex = am.get(path, Texture.class, false);
+                if (tex == null && Gdx.graphics.getFrameId() != loadFrame) { //one new picture per frame keeps it smooth
+                    loadFrame = Gdx.graphics.getFrameId();
+                    am.load(path, Texture.class, forge.Forge.getAssets().getTextureFilter());
+                    am.finishLoadingAsset(path);
+                    tex = am.get(path, Texture.class, false);
+                }
+                if (tex == null) {
+                    Gdx.graphics.requestRendering();
+                }
+            } catch (final Exception e) {
+                path = null;
+            }
+        }
+
         @Override
         public void draw(final Batch batch, final float parentAlpha) {
             final float a = getColor().a * parentAlpha;
-            Texture tex = null;
-            if (card != null) {
-                try {
-                    final String key = card.getImageKey(false);
-                    tex = ImageCache.getInstance().getImage(card);
-                    if (tex == null && key != null && !ImageCache.getInstance().imageKeyFileExists(key) && fetchRequested.add(key)) {
-                        GuiBase.getInterface().getImageFetcher().fetchImage(key, () -> Gdx.graphics.requestRendering());
-                    }
-                    if (tex == null) {
-                        Gdx.graphics.requestRendering(); //it loads one picture per frame
-                    }
-                } catch (final Exception ignored) {
-                    tex = null;
-                }
-            }
+            tryLoad();
             if (tex != null) {
-                if (owned) {
-                    batch.setColor(1f, 1f, 1f, a);
-                } else {
-                    batch.setColor(0.32f, 0.34f, 0.34f, a); //greyed out
-                }
+                batch.setColor(owned ? 1f : 0.3f, owned ? 1f : 0.32f, owned ? 1f : 0.32f, a);
                 batch.draw(tex, getX(), getY(), getWidth(), getHeight());
                 if (!owned) { //wash the colour out a little more
-                    batch.setColor(0.45f, 0.47f, 0.47f, a * 0.35f);
+                    batch.setColor(0.42f, 0.44f, 0.44f, a * 0.4f);
                     batch.draw(white(), getX(), getY(), getWidth(), getHeight());
                 }
-            } else { //no picture yet: a card-shaped plate with the name
-                batch.setColor(owned ? 0.08f : 0.05f, owned ? 0.2f : 0.08f, owned ? 0.2f : 0.09f, a);
+            } else { //still downloading: a card-shaped plate with a soft shimmer
+                final float t = EmeraldEmotes.time();
+                final float glowA = 0.05f + 0.04f * (float) Math.sin(t * 4f + getX() * 0.05f);
+                batch.setColor(0.04f, 0.1f + glowA, 0.11f + glowA, a);
                 batch.draw(white(), getX(), getY(), getWidth(), getHeight());
-                if (fallback == null) {
-                    fallback = label("[%80]" + (owned ? "[#E9FFF5]" : "[#7A8A85]") + name.replace("[", "[["));
-                    fallback.setWrap(true);
-                    fallback.setAlignment(Align.center);
-                }
-                fallback.setWidth(getWidth() - 8);
-                fallback.layout();
-                fallback.setPosition(getX() + 4, getY() + getHeight() / 2f - fallback.getPrefHeight() / 2f);
-                batch.setColor(Color.WHITE);
-                fallback.draw(batch, a);
+                EmeraldBackgrounds.drawEdge(batch, getX(), getY(), getWidth(), getHeight(), a * 0.35f);
+                Gdx.graphics.requestRendering();
             }
             batch.setColor(Color.WHITE);
         }
