@@ -150,6 +150,7 @@ public final class EmeraldAccountUi {
             @Override
             public void clicked(final InputEvent event, final float x, final float y) {
                 if (EmeraldAccount.exists()) {
+                    EmeraldGlass.playClick();
                     EmeraldProfile.show(stage);
                 }
             }

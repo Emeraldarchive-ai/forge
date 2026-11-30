@@ -518,6 +518,7 @@ public class StartScene extends UIScene {
         if (!glassApplied) { //Emerald's Forge: see-through glass buttons over the moving backgrounds
             glassApplied = true;
             forge.adventure.util.EmeraldGlass.apply(ui);
+            forge.adventure.util.EmeraldGlass.menuSounds(ui); //the menu's own sound on its buttons
         }
         //Emerald's Forge (V.13): the profile is shared by every save; before any save is loaded the menu shows its items.
         //The first time, the player makes it (types a username) before anything else.

@@ -1112,13 +1112,20 @@ public final class EmeraldEmoteShop {
                     Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
         }
-        host.showDialog(host.createGenericDialog("", "Buy " + name + " for " + price + " gems?", "Buy",
+        final com.badlogic.gdx.scenes.scene2d.ui.Dialog dialog = host.createGenericDialog("", "Buy " + name + " for " + price + " gems?", "Buy",
                 Forge.getLocalizer().getMessage("lblCancel"), () -> {
                     host.removeDialog();
                     if (buy.getAsBoolean()) {
+                        EmeraldSfx.play("buy"); //the Buy button's sound, instead of the press
                         refresh();
                     }
-                }, host::removeDialog));
+                }, host::removeDialog);
+        for (final com.badlogic.gdx.scenes.scene2d.Actor a : dialog.getButtonTable().getChildren()) {
+            if (a instanceof TextraButton && "Buy".equals(((TextraButton) a).getText())) {
+                EmeraldGlass.silence(a);
+            }
+        }
+        host.showDialog(dialog);
     }
 
     private static TypingLabel label(final String text) {
