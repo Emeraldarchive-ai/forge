@@ -3,6 +3,8 @@
 - Customize: on your profile card, tap Customize (bottom-right) to pick your avatar, frame, title, sleeve, background and menu backgrounds, pin your match emotes, and change your name. Everything you own from the Shop is there.
 - Your profile card now shows off your avatar, frame, sleeve and one showcased emote (choose it in Customize > Emotes). Your friend sees the same in duels.
 - New startup screen: a sharp emerald-crystal background made for the sideways screen (the old one was blurry).
+- Close buttons have their own sound.
+- Fixed: opening Duel could crash ("NullPointerException ... TreeMap") while the lobby loaded the deck lists.
 - New gem icon: gems now show as a rainbow crystal in the Shop, on your profile card and on the Daily page.
 ## V.12
 - Your profile: the first time you open Adventure, you make your profile by typing a username. It's your name in duels, and you can change it any time (tap your picture, then Change name).
