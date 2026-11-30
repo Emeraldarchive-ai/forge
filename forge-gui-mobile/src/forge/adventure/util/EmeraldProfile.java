@@ -19,7 +19,8 @@ public final class EmeraldProfile {
 
     /** Everything on a card. Your own is read from the save; your friend's arrives in their look. */
     public static final class Card {
-        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "", background = "";
+        /** favEmote: the showcased emote (V.12; before, the most used one). */
+        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "", background = "", sleeve = "";
         public int level;
         public int duelWins, duelLosses, bestDuelStreak, fights, bosses, packs, cards, bestLogin, emotes, avatars, frames, titles;
     }
@@ -40,8 +41,9 @@ public final class EmeraldProfile {
             c.frame = f == null ? "" : f.color;
             c.avatar = EmeraldAvatars.equippedId();
             c.background = EmeraldBackgrounds.equippedId();
-            final EmeraldEmotes.Emote fav = EmeraldEmotes.mostUsed();
+            final EmeraldEmotes.Emote fav = EmeraldEmotes.showcase();
             c.favEmote = fav == null ? "" : fav.id;
+            c.sleeve = EmeraldSleeves.equippedId();
             final int[] duels = EmeraldDuelStats.totals();
             c.duelWins = duels[0];
             c.duelLosses = duels[1];
@@ -73,7 +75,8 @@ public final class EmeraldProfile {
                 String.valueOf(c.bosses), String.valueOf(c.packs), String.valueOf(c.cards), String.valueOf(c.bestLogin),
                 String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles),
                 clean(c.background), //added in V.10; older versions read only the first 18 fields
-                String.valueOf(c.level)); //added in V.12
+                String.valueOf(c.level), //added in V.12
+                clean(c.sleeve));
     }
 
     /** @return the card, or null when the text isn't one (an older version sends none) */
@@ -118,6 +121,7 @@ public final class EmeraldProfile {
         } catch (final NumberFormatException ignored) {
             c.level = 0;
         }
+        c.sleeve = p.length > 20 ? p[20] : "";
         return c;
     }
 
@@ -194,18 +198,19 @@ public final class EmeraldProfile {
             final EmeraldEmotes.Emote fav = EmeraldEmotes.emote(c.favEmote);
             if (fav != null) {
                 final Table favRow = new Table();
-                favRow.add(label("[#A9C9BE]Favourite emote")).padRight(6);
+                favRow.add(label("[#A9C9BE]Showcase")).padRight(6);
                 favRow.add(new EmeraldEmoteShop.EmoteActor(fav)).size(portrait ? 40 : 32);
                 who.add(favRow).padTop(4).row();
             }
             head.add(who).expandX().left();
-            final Table buttons = new Table();
-            buttons.add(Controls.newTextButton("Close", EmeraldProfile::close)).width(portrait ? 96 : 84).height(portrait ? 28 : 22).row();
-            buttons.add(Controls.newTextButton("Change name", () -> {
-                close();
-                EmeraldAccountUi.askName(stage, false, () -> show(stage));
-            })).width(portrait ? 96 : 84).height(portrait ? 28 : 22).padTop(4).row();
-            head.add(buttons).top();
+            final EmeraldSleeves.Sleeve sleeve = EmeraldSleeves.get(c.sleeve);
+            if (sleeve != null) {
+                final Table sleeveBox = new Table();
+                sleeveBox.add(new EmeraldEmoteShop.SleeveActor(sleeve)).size(pic * 0.62f, pic * 0.62f * 500f / 360f).row();
+                sleeveBox.add(label("[#5F8F80]Sleeve")).padTop(1);
+                head.add(sleeveBox).padRight(10);
+            }
+            head.add(Controls.newTextButton("Close", EmeraldProfile::close)).width(portrait ? 60 : 54).height(portrait ? 28 : 22).top();
             panel.add(head).width(panelW - 20).padBottom(6).row();
 
             //level, XP to the next one, and gems
@@ -243,11 +248,21 @@ public final class EmeraldProfile {
                 }
             }
             panel.add(stats).width(panelW - 20).row();
+            //bottom row: the hint, and Customize in the bottom-right corner
+            final float btnW = portrait ? 110 : 90;
+            final Table bottom = new Table();
             final TypingLabel hint = label("[#5F8F80]In online duels, your friend can long-press your picture to see this card.");
             hint.setWrap(true);
-            hint.setWidth(panelW - 20);
+            hint.setWidth(panelW - 30 - btnW);
             hint.layout();
-            panel.add(hint).width(panelW - 20).padTop(8).row();
+            bottom.add(hint).width(panelW - 30 - btnW).left().expandX();
+            bottom.add(Controls.newTextButton("Customize", () -> {
+                close();
+                final forge.adventure.scene.UIScene host = forge.Forge.getCurrentScene() instanceof forge.adventure.scene.UIScene
+                        ? (forge.adventure.scene.UIScene) forge.Forge.getCurrentScene() : null;
+                EmeraldEmoteShop.showCustomize(host, stage, () -> show(stage)); //back to the card when Customize closes
+            })).width(btnW).height(portrait ? 30 : 24).right().bottom();
+            panel.add(bottom).width(panelW - 20).padTop(8).row();
             root.add(panel).width(panelW);
             EmeraldGlass.apply(root);
             page = root;
