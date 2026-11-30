@@ -1,13 +1,15 @@
 # Emerald's Forge: builds res/emerald_backgrounds from a folder of looping background videos (webm/mp4).
 # Usage: python3 backgrounds.py <videos folder> forge-gui/res/emerald_backgrounds
 # Each video becomes a JPEG sprite sheet (sheets/<id>.jpg, frames left to right then the next row, at most
-# 2048 px square, up to 12 fps and 48 frames, frames at most 256 px wide) and a still thumbnail (thumbs/<id>.jpg,
-# 160 px wide) for the Shop grid. catalog.txt lists them in file-name order; that order also sets which
-# background each 10th win unlocks. Files named with a long hex hash get "Background N". Needs ffmpeg, Pillow.
+# 2048 px square, up to 15 fps and 72 frames, frames at most 320 px wide; JPEG q82) and a still (thumbs/<id>.jpg,
+# 240 px wide) for the Shop grid. catalog.txt lists them in file-name order; wins give the ones not owned
+# in that order. Files named with a long hex hash get "Background N". Needs ffmpeg, Pillow.
 import os, re, sys, math, subprocess, tempfile, shutil
 from PIL import Image
 SRC, OUT = sys.argv[1], sys.argv[2]
-MAXW, FPS, MAXFRAMES, SHEET, THUMBW, QUALITY = 256, 12, 48, 2048, 160, 75
+MAXW = int(os.environ.get('BG_MAXW', 320)); FPS = int(os.environ.get('BG_FPS', 15)); MAXFRAMES = int(os.environ.get('BG_FRAMES', 72))
+SHEET, THUMBW = 2048, 240
+QUALITY = int(os.environ.get('BG_Q', 82)); SUBSAMPLING = int(os.environ.get('BG_SUB', 2))  # 2 = 4:2:0
 for sub in ('sheets', 'thumbs'):
     os.makedirs(os.path.join(OUT, sub), exist_ok=True)
     for old in os.listdir(os.path.join(OUT, sub)):
@@ -37,7 +39,7 @@ for f in files:
     dur = duration(path)
     tmp = tempfile.mkdtemp()
     try:
-        # frames at up to 12 fps, at most 256 px wide; decoded with libvpx so webm alpha/odd formats come out right
+        # frames at up to 15 fps, at most 320 px wide; decoded with libvpx so webm alpha/odd formats come out right
         fps = FPS if dur * FPS <= MAXFRAMES else MAXFRAMES / dur
         subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf',
                         "fps=%.4f,scale='min(%d,iw)':-2:flags=lanczos,format=rgb24" % (fps, MAXW),
@@ -61,7 +63,7 @@ for f in files:
             sheet.paste(im, ((k % cols) * fw, (k // cols) * fh))
         num += 1
         bid = ident(base)
-        sheet.save(os.path.join(OUT, 'sheets', bid + '.jpg'), quality=QUALITY, optimize=True, progressive=False)
+        sheet.save(os.path.join(OUT, 'sheets', bid + '.jpg'), quality=QUALITY, subsampling=SUBSAMPLING, optimize=True, progressive=False)
         thumb = Image.open(os.path.join(tmp, frames[n // 3])).convert('RGB')
         thumb = thumb.resize((THUMBW, max(1, round(fh * THUMBW / fw))), Image.LANCZOS)
         thumb.save(os.path.join(OUT, 'thumbs', bid + '.jpg'), quality=82, optimize=True)

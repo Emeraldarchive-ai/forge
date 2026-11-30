@@ -28,8 +28,7 @@ final class EmeraldProfileOverlay extends FOverlay {
     private final FImage picture;
     private final String fallbackName;
     private final Rectangle panel = new Rectangle();
-    private final TextureRegion crop = new TextureRegion();
-    private static final Color VEIL = new Color(0.01f, 0.05f, 0.06f, 0.55f);
+    private static final Color VEIL = new Color(0.01f, 0.05f, 0.06f, 0.94f);
     private final FSkinFont nameFont = FSkinFont.get(18), font = FSkinFont.get(12), small = FSkinFont.get(10);
 
     EmeraldProfileOverlay(final EmeraldProfile.Card card, final FImage picture, final String fallbackName) {
@@ -51,15 +50,10 @@ final class EmeraldProfileOverlay extends FOverlay {
         g.fillRect(new Color(0f, 0f, 0f, 0.5f), 0, 0, getWidth(), getHeight());
         final float r = Utils.scale(12), pad = Utils.scale(12);
         final EmeraldBackgrounds.Background bg = EmeraldBackgrounds.get(card.background);
-        TextureRegion bgFrame = bg == null ? null : bg.frame(EmeraldEmotes.time());
-        if (bgFrame == null && bg != null) {
-            bgFrame = bg.thumb();
-        }
-        if (bgFrame != null) { //their moving background, under a veil so the text stays readable
-            final float in = r * 0.3f;
-            g.drawImage(EmeraldBackgrounds.cover(bgFrame, panel.width - in * 2f, panel.height - in * 2f, crop),
-                    panel.x + in, panel.y + in, panel.width - in * 2f, panel.height - in * 2f);
+        if (bg != null) { //their moving background, under a soft vignette so the text stays readable
             g.fillRoundRect(VEIL, panel.x, panel.y, panel.width, panel.height, r);
+            final float in = r * 0.3f, bw = panel.width - in * 2f, bh = panel.height - in * 2f;
+            EmeraldBackgrounds.draw(g.getBatch(), bg, g.adjustX(panel.x + in), g.adjustY(panel.y + in, bh), bw, bh, 1f, true);
         } else {
             g.fillRoundRect(PANEL, panel.x, panel.y, panel.width, panel.height, r);
         }

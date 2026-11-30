@@ -690,7 +690,7 @@ public final class EmeraldEmoteShop {
         refresh(); //also frees the moving picture unless it is in use
     }
 
-    /** A background in its box, cut to fill it: the still (Shop grid) or the moving picture. */
+    /** A background in its box, cut to fill it: the still (Shop grid, edge brighter when in use) or the moving picture. */
     static final class BackgroundActor extends Widget {
         private final EmeraldBackgrounds.Background background;
         private final boolean moving;
@@ -703,16 +703,17 @@ public final class EmeraldEmoteShop {
 
         @Override
         public void draw(final Batch batch, final float parentAlpha) {
-            TextureRegion r = moving ? background.frame(EmeraldEmotes.time()) : background.thumb();
-            if (r == null) {
-                r = moving ? background.thumb() : null;
-            }
-            if (r == null) {
+            final float a = getColor().a * parentAlpha;
+            if (moving) {
+                EmeraldBackgrounds.draw(batch, background, getX(), getY(), getWidth(), getHeight(), a, false);
                 return;
             }
-            final Color c = getColor();
-            batch.setColor(c.r, c.g, c.b, c.a * parentAlpha);
-            batch.draw(EmeraldBackgrounds.cover(r, getWidth(), getHeight(), crop), getX(), getY(), getWidth(), getHeight());
+            final TextureRegion r = background.thumb();
+            if (r != null) {
+                batch.setColor(1f, 1f, 1f, a);
+                batch.draw(EmeraldBackgrounds.cover(r, getWidth(), getHeight(), crop), getX(), getY(), getWidth(), getHeight());
+            }
+            EmeraldBackgrounds.drawEdge(batch, getX(), getY(), getWidth(), getHeight(), a * (EmeraldBackgrounds.equipped() == background ? 1f : 0.35f));
             batch.setColor(Color.WHITE);
         }
 
