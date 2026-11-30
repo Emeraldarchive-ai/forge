@@ -335,6 +335,7 @@ public final class EmeraldAccount {
         EmeraldBackgrounds.save(d);
         EmeraldSleeves.save(d);
         EmeraldMenuBackgrounds.save(d);
+        EmeraldCardMusic.save(d);
         return d;
     }
 
@@ -346,14 +347,15 @@ public final class EmeraldAccount {
         EmeraldBackgrounds.load(d);
         EmeraldSleeves.load(d);
         EmeraldMenuBackgrounds.load(d);
+        EmeraldCardMusic.load(d);
     }
 
     private static final Set<String> SETS = new LinkedHashSet<>(Arrays.asList("emeraldEmotes", "emeraldEmoteSounds",
             "emeraldEmoteFavorites", "emeraldCosmetics", "emeraldAvatars", "emeraldBackgrounds", "emeraldSleeves",
-            "emeraldMenuBackgrounds"));
+            "emeraldMenuBackgrounds", "emeraldCardSongs"));
     private static final Set<String> COUNTS = new LinkedHashSet<>(Arrays.asList("emeraldCounters", "emeraldEmoteUse"));
     private static final Set<String> EQUIPPED = new LinkedHashSet<>(Arrays.asList("emeraldTitle", "emeraldFrame",
-            "emeraldAvatar", "emeraldBackground", "emeraldSleeve", "emeraldShowcase"));
+            "emeraldAvatar", "emeraldBackground", "emeraldSleeve", "emeraldShowcase", "emeraldCardSong"));
     private static final String[] DAILY_STRINGS = {"emeraldQuestDate", "emeraldLoginDate"};
 
     /** Profile items + one save's items: owned lists joined, counters at their highest, the profile's picks first. */

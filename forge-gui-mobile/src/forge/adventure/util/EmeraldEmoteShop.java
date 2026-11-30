@@ -27,8 +27,10 @@ import java.util.List;
  * It is a layer on the menu's stage; the menu's dialogs ask before buying.
  */
 public final class EmeraldEmoteShop {
-    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, SLEEVES, MENUS, MINE }
-    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Sleeves", "Menus", "Mine"};
+    private enum Tab { EMOTES, SOUNDS, AVATARS, TITLES, FRAMES, BACKGROUNDS, SLEEVES, MENUS, MINE, MUSIC }
+    private static final String[] TAB_NAMES = {"Emotes", "Sounds", "Avatars", "Titles", "Frames", "Backgrounds", "Sleeves", "Menus", "Mine", "Music"};
+    /** The Shop's tabs (card music has no shop songs yet). */
+    private static final Tab[] SHOP_TABS = {Tab.EMOTES, Tab.SOUNDS, Tab.AVATARS, Tab.TITLES, Tab.FRAMES, Tab.BACKGROUNDS, Tab.SLEEVES, Tab.MENUS, Tab.MINE};
     /** Menu backgrounds per page: their stills are freed when the page changes. */
     private static final int MENUS_PER_PAGE = 12;
     private int menuPage;
@@ -44,8 +46,8 @@ public final class EmeraldEmoteShop {
     private int avatarPage;
 
     /** Customize (V.12): the same screen with only your own items, to put them on; opened from the profile card. */
-    private static final Tab[] CUSTOMIZE_TABS = {Tab.AVATARS, Tab.FRAMES, Tab.TITLES, Tab.SLEEVES, Tab.BACKGROUNDS, Tab.MENUS, Tab.MINE};
-    private static final String[] CUSTOMIZE_NAMES = {"Avatar", "Frame", "Title", "Sleeve", "Background", "Menus", "Emotes"};
+    private static final Tab[] CUSTOMIZE_TABS = {Tab.AVATARS, Tab.FRAMES, Tab.TITLES, Tab.SLEEVES, Tab.BACKGROUNDS, Tab.MENUS, Tab.MINE, Tab.MUSIC};
+    private static final String[] CUSTOMIZE_NAMES = {"Avatar", "Frame", "Title", "Sleeve", "Background", "Menus", "Emotes", "Music"};
     private final boolean customize;
     private Runnable afterClose;
 
@@ -96,8 +98,8 @@ public final class EmeraldEmoteShop {
         panel.add(top).width(panelW - 12).row();
 
         final Table tabs = new Table();
-        final Tab[] values = customize ? CUSTOMIZE_TABS : Tab.values();
-        final int perRow = customize ? (portrait ? 4 : 7) : (portrait ? 4 : 5); //Shop: 9 tabs in two rows; Customize: 7 in one
+        final Tab[] values = customize ? CUSTOMIZE_TABS : SHOP_TABS;
+        final int perRow = customize ? (portrait ? 4 : 8) : (portrait ? 4 : 5); //Shop: 9 tabs in two rows; Customize: 8 in one
         final int tabRows = (values.length + perRow - 1) / perRow;
         for (int i = 0; i < values.length; i++) {
             final Tab t = values[i];
@@ -203,6 +205,7 @@ public final class EmeraldEmoteShop {
             return true;
         }
         EmeraldEmotes.stopSound("preview");
+        EmeraldCardMusic.stop(); //a song preview
         EmeraldBackgrounds.unloadExcept(null); //free the background pictures (keeps the one in use)
         EmeraldSleeves.unloadExcept(null, null); //and the sleeves (keeps the one in use)
         EmeraldMenuBackgrounds.unloadExcept(null);
@@ -269,6 +272,9 @@ public final class EmeraldEmoteShop {
     }
 
     private void show(final Tab t) {
+        if (t != Tab.MUSIC) {
+            EmeraldCardMusic.stop(); //a song preview ends when you leave the Card music tab
+        }
         tab = t;
         for (int i = 0; i < TAB_NAMES.length; i++) {
             if (tabButtons[i] != null) {
@@ -295,6 +301,7 @@ public final class EmeraldEmoteShop {
             case BACKGROUNDS: buildBackgrounds(); break;
             case SLEEVES: buildSleeves(); break;
             case MENUS: buildMenus(); break;
+            case MUSIC: buildMusic(); break;
             default:
                 if (pickingFor != null) {
                     buildSoundPicker();
@@ -823,6 +830,45 @@ public final class EmeraldEmoteShop {
     }
 
     /** Sleeves: card backs in pages, 25 gems each; the one in use shows on your cards in matches. */
+    /** Card music: the song your profile card plays. Listen to any, showcase one. */
+    private void buildMusic() {
+        final List<EmeraldCardMusic.Song> all = EmeraldCardMusic.all();
+        all.removeIf(x -> !EmeraldCardMusic.owns(x));
+        final EmeraldCardMusic.Song chosen = EmeraldCardMusic.chosen();
+        content.add(wrapped("[#A9C9BE]Your card music plays while someone looks at your profile card (you, or your friend in a duel), "
+                + "and the card says [#E9FFF5]Now playing[#A9C9BE] with its name. [#E9FFF5]Showcased: "
+                + (chosen == null ? "[#5F8F80]none" : "[#7CFFCB]" + chosen.name.replace("[", "[[")) + "[#A9C9BE]. More songs are coming to the Shop.",
+                panelW - 30)).colspan(3).width(panelW - 30).padBottom(6).row();
+        if (all.isEmpty()) {
+            content.add(wrapped("[#A9C9BE]No songs found. Restart the app to update the card pack.", panelW - 30)).colspan(3).width(panelW - 30).row();
+            return;
+        }
+        final float bw = portrait ? 92 : 84, bh = portrait ? 26 : 20;
+        final float textW = panelW - 40 - bw * 2 - 16;
+        String group = null;
+        for (final EmeraldCardMusic.Song song : all) {
+            if (!song.group.equals(group)) {
+                group = song.group;
+                content.add(typing("[%110][#7CFFCB]" + group)).colspan(3).left().padTop(6).padBottom(2).row();
+            }
+            final boolean shown = chosen != null && chosen.id.equals(song.id);
+            final boolean listening = EmeraldCardMusic.isPlaying(song.id);
+            content.add(label((shown ? "[#7CFFCB]" : "[#E9FFF5]") + song.name.replace("[", "[["))).width(textW).left().padLeft(6);
+            content.add(Controls.newTextButton(listening ? "[#7CFFCB]Stop" : "Listen", () -> {
+                if (EmeraldCardMusic.isPlaying(song.id)) {
+                    EmeraldCardMusic.stop();
+                } else {
+                    EmeraldCardMusic.play(song.id);
+                }
+                refresh();
+            })).width(bw).height(bh).padLeft(4);
+            content.add(Controls.newTextButton(shown ? "[#7CFFCB]Showcased" : "Showcase", () -> {
+                EmeraldCardMusic.toggleChosen(song);
+                refresh();
+            })).width(bw).height(bh).padLeft(4).padBottom(2).row();
+        }
+    }
+
     private void buildSleeves() {
         final List<EmeraldSleeves.Sleeve> all = new java.util.ArrayList<>(EmeraldSleeves.all());
         if (customize) {

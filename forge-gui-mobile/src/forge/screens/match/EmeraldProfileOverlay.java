@@ -92,6 +92,10 @@ final class EmeraldProfileOverlay extends FOverlay {
         }
         g.drawText(card.title.isEmpty() ? "No title" : card.title, font, tc, tx, y, tw, font.getLineHeight(), false, Align.left, false);
         y += font.getLineHeight() + Utils.scale(6);
+        if (nowPlaying != null) {
+            g.drawText("Now playing - " + nowPlaying, small, EDGE, tx, y, tw, small.getLineHeight(), false, Align.left, false);
+            y += small.getLineHeight() + Utils.scale(4);
+        }
         final EmeraldEmotes.Emote fav = EmeraldEmotes.emote(card.favEmote);
         final TextureRegion favFrame = fav == null ? null : fav.frame(EmeraldEmotes.time());
         if (favFrame != null) {
@@ -122,5 +126,19 @@ final class EmeraldProfileOverlay extends FOverlay {
     public boolean tap(final float x, final float y, final int count) {
         hide();
         return true;
+    }
+
+    private String nowPlaying;
+
+    @Override
+    public void show() {
+        nowPlaying = forge.adventure.util.EmeraldCardMusic.play(card.song); //their card's song, if this phone has it
+        super.show();
+    }
+
+    @Override
+    public void hide() {
+        forge.adventure.util.EmeraldCardMusic.stop();
+        super.hide();
     }
 }

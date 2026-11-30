@@ -20,7 +20,7 @@ public final class EmeraldProfile {
     /** Everything on a card. Your own is read from the save; your friend's arrives in their look. */
     public static final class Card {
         /** favEmote: the showcased emote (V.12; before, the most used one). */
-        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "", background = "", sleeve = "";
+        public String name = "", title = "", titleColor = "", frame = "", avatar = "", favEmote = "", background = "", sleeve = "", song = "";
         public int level;
         public int duelWins, duelLosses, bestDuelStreak, fights, bosses, packs, cards, bestLogin, emotes, avatars, frames, titles;
     }
@@ -44,6 +44,7 @@ public final class EmeraldProfile {
             final EmeraldEmotes.Emote fav = EmeraldEmotes.showcase();
             c.favEmote = fav == null ? "" : fav.id;
             c.sleeve = EmeraldSleeves.equippedId();
+            c.song = EmeraldCardMusic.chosenId();
             final int[] duels = EmeraldDuelStats.totals();
             c.duelWins = duels[0];
             c.duelLosses = duels[1];
@@ -76,7 +77,8 @@ public final class EmeraldProfile {
                 String.valueOf(c.emotes), String.valueOf(c.avatars), String.valueOf(c.frames), String.valueOf(c.titles),
                 clean(c.background), //added in V.10; older versions read only the first 18 fields
                 String.valueOf(c.level), //added in V.12
-                clean(c.sleeve));
+                clean(c.sleeve),
+                clean(c.song)); //added in V.13
     }
 
     /** @return the card, or null when the text isn't one (an older version sends none) */
@@ -122,6 +124,7 @@ public final class EmeraldProfile {
             c.level = 0;
         }
         c.sleeve = p.length > 20 ? p[20] : "";
+        c.song = p.length > 21 ? p[21] : "";
         return c;
     }
 
@@ -150,6 +153,7 @@ public final class EmeraldProfile {
     }
 
     public static boolean close() {
+        EmeraldCardMusic.stop();
         if (page == null) {
             return false;
         }
@@ -201,6 +205,10 @@ public final class EmeraldProfile {
                 favRow.add(label("[#A9C9BE]Showcase")).padRight(6);
                 favRow.add(new EmeraldEmoteShop.EmoteActor(fav)).size(portrait ? 40 : 32);
                 who.add(favRow).padTop(4).row();
+            }
+            final String song = EmeraldCardMusic.play(c.song); //the card's song plays while it's open
+            if (song != null) {
+                who.add(label("[#A9C9BE]Now playing - [#7CFFCB]" + song.replace("[", "[["))).padTop(4).row();
             }
             head.add(who).expandX().left();
             final EmeraldSleeves.Sleeve sleeve = EmeraldSleeves.get(c.sleeve);
