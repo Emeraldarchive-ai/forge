@@ -570,11 +570,12 @@ public final class EmeraldEmoteShop {
         final float tileW = (panelW - 10 - 14 - cols * 4f) / cols;
         final float picH = tileW / (16f / 9f);
 
-        final EmeraldBackgrounds.Background next = nextFree(all, wins);
+        final java.util.Map<String, Integer> freeAt = EmeraldBackgrounds.freeAt();
+        final EmeraldBackgrounds.Background next = EmeraldBackgrounds.nextFree(0);
         content.add(wrapped("[#A9C9BE]Your background moves behind your profile card, and your friend sees it in duels. "
-                + EmeraldBackgrounds.PRICE + " gold each, or win them: one comes free every " + EmeraldBackgrounds.WINS_PER_UNLOCK
-                + " Adventure fights you win, in this order. [#E9FFF5]You've won " + wins + "."
-                + (next == null ? "" : " [#FFD966]Next free: " + next.name + " at " + next.winsNeeded() + " wins.")
+                + EmeraldBackgrounds.PRICE + " gold each, or win them: every " + EmeraldBackgrounds.WINS_PER_UNLOCK
+                + " Adventure fights you win gives you the next one you don't own, in this order. [#E9FFF5]You've won " + wins + "."
+                + (next == null ? "" : " [#FFD966]Next free: " + next.name + " at " + freeAt.get(next.id) + " wins.")
                 + " [#5F8F80]Tap a picture to see it move.", panelW - 30)).colspan(cols).width(panelW - 30).padBottom(6).row();
 
         final Table head = new Table();
@@ -612,8 +613,9 @@ public final class EmeraldEmoteShop {
             tile.add(pic).size(tileW - 4, picH).row();
             final boolean owned = EmeraldBackgrounds.owns(b.id);
             final boolean inUse = EmeraldBackgrounds.equipped() == b;
+            final int at = freeAt.getOrDefault(b.id, 0);
             final String status = inUse ? "[#7CFFCB]In use" : owned ? "[#A9C9BE]Owned"
-                    : "[#FFD966]Free at " + b.winsNeeded() + " wins [#A9C9BE](" + Math.min(wins, b.winsNeeded()) + "/" + b.winsNeeded() + ")";
+                    : "[#FFD966]Free at " + at + " wins [#A9C9BE](" + Math.min(wins, at) + "/" + at + ")";
             tile.add(wrapped("[#E9FFF5]" + b.name + "\n" + status, tileW - 4)).width(tileW - 4).height(portrait ? 38 : 30).padTop(2).row();
             tile.add(backgroundAction(b, false)).width(tileW - 8).height(portrait ? 24 : 18);
             content.add(tile).width(tileW).pad(2).padBottom(8);
@@ -622,15 +624,6 @@ public final class EmeraldEmoteShop {
             }
         }
         EmeraldBackgrounds.unloadExcept(shown); //free the pictures of other pages
-    }
-
-    private static EmeraldBackgrounds.Background nextFree(final List<EmeraldBackgrounds.Background> all, final int wins) {
-        for (final EmeraldBackgrounds.Background b : all) {
-            if (b.winsNeeded() > wins) {
-                return b;
-            }
-        }
-        return null;
     }
 
     /** Buy, Use or Take off for a background. */
@@ -659,7 +652,7 @@ public final class EmeraldEmoteShop {
         final Table layer = new Table();
         layer.setFillParent(true);
         layer.setTouchable(Touchable.enabled);
-        layer.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.01f, 0.02f, 0.82f)));
+        layer.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0f, 0.01f, 0.02f, 0.92f)));
         layer.addListener(new ClickListener() {
             @Override
             public void clicked(final InputEvent event, final float x, final float y) {
@@ -674,7 +667,8 @@ public final class EmeraldEmoteShop {
         box.add(new BackgroundActor(b, true)).size(w, h).colspan(2).row();
         final int wins = EmeraldBackgrounds.wins();
         final String status = EmeraldBackgrounds.owns(b.id) ? "[#A9C9BE]You own it."
-                : "[#FFD966]Free at " + b.winsNeeded() + " wins [#A9C9BE](you have " + wins + "), or " + EmeraldBackgrounds.PRICE + " gold.";
+                : "[#FFD966]Free at " + EmeraldBackgrounds.freeAt().getOrDefault(b.id, 0) + " wins [#A9C9BE](you have " + wins + "), or "
+                + EmeraldBackgrounds.PRICE + " gold.";
         box.add(wrapped("[%115][#E9FFF5]" + b.name + "\n[%100]" + status, w - 200)).width(w - 200).left().padTop(6);
         final Table buttons = new Table();
         buttons.add(backgroundAction(b, true)).width(96).height(portrait ? 28 : 22).padRight(6);
