@@ -299,6 +299,9 @@ public class GameHUD extends Stage {
 
     @Override
     public boolean touchDragged(int screenX, int screenY, int pointer) {
+        if (forge.adventure.util.EmeraldProfile.isOpen()) {
+            return super.touchDragged(screenX, screenY, pointer);
+        }
         screenToStageCoordinates(touchDraggedDirection.set(screenX, screenY));
 
         float x = (touchDraggedDirection.x - miniMap.getX()) / miniMap.getWidth();
@@ -319,6 +322,9 @@ public class GameHUD extends Stage {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        if (forge.adventure.util.EmeraldProfile.isOpen()) {
+            return super.touchDown(screenX, screenY, pointer, button); //the profile card takes the taps
+        }
         screenToStageCoordinates(touchDownCoords.set(screenX, screenY));
         screenToStageCoordinates(touchDownDirection.set(screenX, screenY));
 
@@ -401,6 +407,7 @@ public class GameHUD extends Stage {
 
     public void enter() {
         forge.screens.EmeraldPauseMusic.resume(); //Emerald's Forge: back from the pause menu, world music resumes
+        forge.adventure.util.EmeraldProfile.close();
         forge.adventure.util.EmeraldDaily.showChestIfWaiting(this); //Emerald's Forge: today's login chest
         updateKeys();
         Pixmap biomeImage = WorldSave.getCurrentSave().getWorld().getBiomeImage();
@@ -985,6 +992,9 @@ public class GameHUD extends Stage {
             return true;
         }
         if (KeyBinding.Back.isPressed(keycode)) {
+            if (forge.adventure.util.EmeraldProfile.close()) {
+                return true;
+            }
             if (console.isVisible()) {
                 toggleConsole();
                 return true;
@@ -1129,10 +1139,12 @@ public class GameHUD extends Stage {
         public void tap(InputEvent event, float x, float y, int count, int button) {
             if (console.isVisible())
                 return;
-            if (count > 1 && button == 0)
+            if (count > 1 && button == 0) {
+                forge.adventure.util.EmeraldProfile.close();
                 showHideHUD(!hidden);
-            else if (button == 0)
-                setHUDOpacity(!transluscent);
+            } else if (button == 0) {
+                forge.adventure.util.EmeraldProfile.show(GameHUD.this); //Emerald's Forge: your profile card
+            }
             super.tap(event, x, y, count, button);
         }
     }

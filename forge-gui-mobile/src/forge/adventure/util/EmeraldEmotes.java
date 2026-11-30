@@ -135,6 +135,27 @@ public final class EmeraldEmotes {
     private static final List<String> favorites = new ArrayList<>();
     public static final int MAX_FAVORITES = 4;
     private static final Map<String, Music> playing = new HashMap<>();
+    /** How many times each emote was sent in matches (the profile's favourite emote). */
+    private static final Map<String, Integer> uses = new HashMap<>();
+
+    public static void noteSent(final String id) {
+        if (id != null) {
+            uses.merge(id, 1, Integer::sum);
+        }
+    }
+
+    /** The owned emote sent most often, or null if none has been sent. */
+    public static Emote mostUsed() {
+        String best = null;
+        int n = 0;
+        for (final Map.Entry<String, Integer> e : uses.entrySet()) {
+            if (e.getValue() > n && ownedEmotes.contains(e.getKey()) && emote(e.getKey()) != null) {
+                best = e.getKey();
+                n = e.getValue();
+            }
+        }
+        return emote(best);
+    }
     private static final long START = System.nanoTime();
     /** Music volume while an emote sound plays. */
     private static final float MUSIC_UNDER_EMOTE = 0.15f;
@@ -352,6 +373,7 @@ public final class EmeraldEmotes {
         ownedSounds.clear();
         pairs.clear();
         favorites.clear();
+        uses.clear();
     }
 
     public static void save(final SaveFileData data) {
@@ -363,6 +385,11 @@ public final class EmeraldEmotes {
         }
         data.storeObject("emeraldEmotePairs", list.toArray(new String[0]));
         data.storeObject("emeraldEmoteFavorites", favorites.toArray(new String[0]));
+        final List<String> used = new ArrayList<>();
+        for (final Map.Entry<String, Integer> e : uses.entrySet()) {
+            used.add(e.getKey() + "=" + e.getValue());
+        }
+        data.storeObject("emeraldEmoteUse", used.toArray(new String[0]));
     }
 
     public static void load(final SaveFileData data) {
@@ -373,6 +400,18 @@ public final class EmeraldEmotes {
             }
             if (data.containsKey("emeraldEmoteSounds")) {
                 Collections.addAll(ownedSounds, (String[]) data.readObject("emeraldEmoteSounds"));
+            }
+            if (data.containsKey("emeraldEmoteUse")) {
+                for (final String u : (String[]) data.readObject("emeraldEmoteUse")) {
+                    final int i = u.lastIndexOf('=');
+                    if (i > 0) {
+                        try {
+                            uses.put(u.substring(0, i), Integer.parseInt(u.substring(i + 1)));
+                        } catch (final NumberFormatException ignored) {
+                            //skip a broken entry
+                        }
+                    }
+                }
             }
             if (data.containsKey("emeraldEmoteFavorites")) {
                 Collections.addAll(favorites, (String[]) data.readObject("emeraldEmoteFavorites"));

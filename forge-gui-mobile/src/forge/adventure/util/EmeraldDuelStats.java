@@ -71,11 +71,45 @@ public final class EmeraldDuelStats {
             streak = streak < 0 ? streak - 1 : -1;
         }
         p.setProperty(k + ".streak", String.valueOf(streak));
+        if (streak > getBest()) {
+            p.setProperty("_best.streak", String.valueOf(streak)); //best win streak against anyone, for the profile card
+        }
         try (OutputStream out = new FileOutputStream(file())) {
             p.store(out, "Emerald's Forge duel stats");
         } catch (final Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private static int getBest() {
+        try {
+            return Integer.parseInt(load().getProperty("_best.streak", "0"));
+        } catch (final NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Duel totals against everyone on this phone: {wins, losses, draws, best win streak}. */
+    public static synchronized int[] totals() {
+        int w = 0, l = 0, d = 0;
+        for (final String key : load().stringPropertyNames()) {
+            if (key.startsWith("_")) {
+                continue;
+            }
+            try {
+                final int v = Integer.parseInt(load().getProperty(key, "0"));
+                if (key.endsWith(".w")) {
+                    w += v;
+                } else if (key.endsWith(".l")) {
+                    l += v;
+                } else if (key.endsWith(".d")) {
+                    d += v;
+                }
+            } catch (final NumberFormatException ignored) {
+                //a name, not a number
+            }
+        }
+        return new int[] {w, l, d, getBest()};
     }
 
     /**

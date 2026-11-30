@@ -35,6 +35,7 @@ import java.util.Map;
 public final class EmeraldLook {
     private static final String TAG = "§emerald-look|";
     private static String theirFrame = "", theirTitle = "", theirColor = "", theirAvatar = "";
+    private static forge.adventure.util.EmeraldProfile.Card theirCard;
     private static final Map<String, Texture> glows = new HashMap<>();
 
     private EmeraldLook() { }
@@ -67,6 +68,7 @@ public final class EmeraldLook {
         theirTitle = p.length > 1 ? p[1] : "";
         theirColor = p.length > 2 ? p[2] : "";
         theirAvatar = p.length > 3 ? p[3] : ""; //an older version sends no avatar
+        theirCard = p.length > 4 ? forge.adventure.util.EmeraldProfile.decode(p[4]) : null;
         return true;
     }
 
@@ -86,6 +88,31 @@ public final class EmeraldLook {
         } catch (final Exception e) {
             e.printStackTrace();
         }
+    }
+
+    /** Long-pressing a picture in an online duel. @return whether a profile card opened */
+    public static boolean onAvatarLongPress(final forge.game.player.PlayerView player) {
+        try {
+            final MatchController mc = MatchController.instance;
+            if (player == null || mc == null || !forge.gui.GuiBase.isNetPlay(mc)) {
+                return false;
+            }
+            final boolean mine = mc.isLocalPlayer(player);
+            final forge.adventure.util.EmeraldProfile.Card card = mine ? forge.adventure.util.EmeraldProfile.mine() : theirCard;
+            if (card == null) {
+                return false; //they're on an older version: keep the normal long-press
+            }
+            new EmeraldProfileOverlay(card, MatchController.getPlayerAvatar(player), player.getName()).show();
+            return true;
+        } catch (final Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** Draws a picture with its avatar, frame and title (the profile card uses it too). */
+    static void drawPicture(final Graphics g, final Rectangle a, final String avatarId, final String frame, final String title, final String color) {
+        drawLook(g, a, avatarId, frame, title, color);
     }
 
     private static void drawLook(final Graphics g, final Rectangle a, final String avatarId, final String frame, final String title, final String color) {
