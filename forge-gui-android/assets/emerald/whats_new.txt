@@ -2,6 +2,7 @@
 ## V.11
 - New Set Collection: your sets as badges, each ringed by how much of it you own (sort newest, oldest, most collected or A to Z; show your sets or all sets). Tap a set to see its stats: release date, and how many you own by rarity and by colour.
 - Tap Collection to see that set's cards: the ones you own in full colour with a diamond for each copy, the ones you don't greyed out. Filter by colour or owned/missing, and tap a card to see it big.
+- Emerald's Forge is now always sideways (landscape), on every phone and tablet. Turn the phone either way round; the portrait option is gone from Settings.
 - Fixed: the arcade background behind the Shop (and the moving menu backgrounds) could stop playing after a hiccup until the app restarted.
 ## V.10
 - Profile card: tap your picture on the Adventure map (or Extras > Profile) to see your avatar, frame, title, favourite emote and stats: duel record and best streak, fights won, bosses beaten, packs opened, cards collected, best login streak and your collection.

@@ -373,7 +373,7 @@ public class SettingsScene extends UIScene {
         if (!GuiBase.isAndroid()) {
             addCheckBox(localizer.getMessage("lblBattlefieldTextureFiltering"), ForgePreferences.FPref.UI_LIBGDX_TEXTURE_FILTERING);
             //addCheckBox(localizer.getMessage("lblAltZoneTabs"), ForgePreferences.FPref.UI_ALT_PLAYERZONETABS);
-        } else {
+        } else if (!Forge.EMERALD_LANDSCAPE_ONLY) { //Emerald's Forge is always sideways: no portrait switch
             addCheckBox(localizer.getMessage("lblLandscapeMode") + " (" +
                 localizer.getMessage("lblRestartRequired") + ")",
                     ForgePreferences.FPref.UI_LANDSCAPE_MODE, () -> {

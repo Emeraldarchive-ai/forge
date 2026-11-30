@@ -116,6 +116,8 @@ public class Forge implements ApplicationListener {
     public static boolean hdbuttons = false;
     public static boolean hdstart = false;
     public static boolean isPortraitMode = false;
+    /** Emerald's Forge is always sideways: the portrait setting is hidden. */
+    public static final boolean EMERALD_LANDSCAPE_ONLY = true;
     public static boolean gameInProgress = false;
     public static boolean disposeTextures = false;
     public static boolean isMobileAdventureMode = false;
