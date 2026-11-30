@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import forge.adventure.player.AdventurePlayer;
 import forge.localinstance.properties.ForgeConstants;
 
 import java.util.ArrayList;
@@ -25,7 +24,7 @@ import java.util.Set;
  * Owned avatars and the one worn are kept in the Adventure save.
  */
 public final class EmeraldAvatars {
-    public static final int PRICE = 150;
+    public static final int PRICE = 15; //gems
     private static final String DIR = "emerald_avatars/";
 
     /** One avatar: its sprite sheet layout. */
@@ -180,11 +179,9 @@ public final class EmeraldAvatars {
         if (a == null || owned.contains(a.id) || EmeraldExclusives.isExclusive(EmeraldExclusives.Kind.AVATAR, a.id)) {
             return false;
         }
-        final AdventurePlayer p = Current.player();
-        if (p == null || p.getGold() < PRICE) {
+        if (!EmeraldAccount.spend(PRICE)) {
             return false;
         }
-        p.takeGold(PRICE);
         owned.add(a.id);
         equipped = a.id;
         EmeraldDaily.onEmoteShopPurchase();

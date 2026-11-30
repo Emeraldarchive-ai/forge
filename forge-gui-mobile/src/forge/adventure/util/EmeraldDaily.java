@@ -49,7 +49,7 @@ public final class EmeraldDaily {
     private static final String[] ZONE_NAMES = {"the red zone", "the white zone", "the black zone", "the green zone",
             "the blue zone", "the wastes"};
     /** Login rewards for days 1-7 of a streak: gold, with day 4 a free emote and day 7 a booster pack. */
-    private static final int[] LOGIN_GOLD = {50, 75, 100, 0, 150, 200, 100};
+    private static final int[] LOGIN_GOLD = {5, 8, 10, 0, 15, 20, 25}; //gems since V.13
 
     /** One daily quest. reward: gold amount, or 0 for a free emote, -1 for a free emote sound. */
     public static final class Quest {
@@ -75,7 +75,7 @@ public final class EmeraldDaily {
         }
 
         public String rewardText() {
-            return reward > 0 ? reward + " gold" : reward == 0 ? "a free emote" : "a free emote sound";
+            return reward > 0 ? gemsFor(reward) + " gems" : reward == 0 ? "a free emote" : "a free emote sound";
         }
 
         String save() {
@@ -165,7 +165,7 @@ public final class EmeraldDaily {
 
     /** Today's quests, rolling new ones after midnight. */
     public static List<Quest> quests() {
-        if (!EmeraldEmotes.hasPlayer()) {
+        if (!EmeraldAccount.exists()) {
             return Collections.emptyList();
         }
         if (!today().equals(questDate) || quests.isEmpty()) {
@@ -177,7 +177,7 @@ public final class EmeraldDaily {
     private static void rollQuests() {
         questDate = today();
         quests.clear();
-        final String who = Current.player() == null || Current.player().getName() == null ? "" : Current.player().getName();
+        final String who = EmeraldAccount.username();
         final Random r = new Random(today().hashCode() * 31L + who.hashCode());
         final List<Kind> kinds = new ArrayList<>(java.util.Arrays.asList(Kind.values()));
         Collections.shuffle(kinds, r);
@@ -194,7 +194,7 @@ public final class EmeraldDaily {
                 default: q.target = 1; break;
             }
             final int roll = r.nextInt(10);
-            q.reward = roll == 0 ? 0 : roll == 1 ? -1 : (q.kind == Kind.WIN_BOSS ? 200 : 60 + 10 * r.nextInt(10));
+            q.reward = roll == 0 ? 0 : roll == 1 ? -1 : (q.kind == Kind.WIN_BOSS ? 20 : 6 + r.nextInt(10));
             quests.add(q);
         }
     }
@@ -270,27 +270,33 @@ public final class EmeraldDaily {
 
     /** Claims a finished quest's reward. @return what was given, or null */
     public static String claim(final Quest q) {
-        if (q == null || !q.done() || q.claimed || Current.player() == null) {
+        if (q == null || !q.done() || q.claimed) {
             return null;
         }
         q.claimed = true;
         final String got = giveReward(q.reward);
         EmeraldCosmetics.count(EmeraldCosmetics.Goal.QUESTS);
-        return got;
+        final List<String> news = EmeraldAccount.addXp(EmeraldAccount.QUEST_XP);
+        EmeraldAccount.notify(news);
+        return got + ", " + EmeraldAccount.QUEST_XP + " XP" + (news.isEmpty() ? "" : "\n" + String.join("\n", news));
     }
 
-    /** reward: gold, 0 = free emote, -1 = free emote sound. Falls back to gold when everything's owned. */
+    /** Quests saved before V.13 hold their reward in gold: 10 gold = 1 gem. */
+    static int gemsFor(final int reward) {
+        return reward > 30 ? Math.max(1, reward / 10) : reward;
+    }
+
+    /** reward: gems, 0 = free emote, -1 = free emote sound. Falls back to gems when everything's owned. */
     private static String giveReward(final int reward) {
-        final AdventurePlayer p = Current.player();
         if (reward == 0 || reward == -1) {
             final String got = reward == 0 ? EmeraldEmotes.giveRandomEmote() : EmeraldEmotes.giveRandomSound();
             if (got != null) {
                 return got;
             }
         }
-        final int gold = reward > 0 ? reward : 150;
-        p.giveGold(gold);
-        return gold + " gold";
+        final int gems = reward > 0 ? gemsFor(reward) : 15;
+        EmeraldAccount.addGems(gems);
+        return gems + " gems";
     }
 
     // ---- login reward ----
@@ -311,9 +317,9 @@ public final class EmeraldDaily {
             return "a free emote";
         }
         if (d == 6) {
-            return "a booster pack + 100 gold";
+            return "a booster pack + " + LOGIN_GOLD[6] + " gems";
         }
-        return LOGIN_GOLD[d] + " gold";
+        return LOGIN_GOLD[d] + " gems";
     }
 
     /** The streak day today's chest counts as. */
@@ -347,11 +353,11 @@ public final class EmeraldDaily {
             } catch (final Exception e) {
                 e.printStackTrace();
             }
-            p.giveGold(LOGIN_GOLD[d]);
-            return extra + LOGIN_GOLD[d] + " gold";
+            EmeraldAccount.addGems(LOGIN_GOLD[d]);
+            return extra + LOGIN_GOLD[d] + " gems";
         }
-        p.giveGold(LOGIN_GOLD[d]);
-        return LOGIN_GOLD[d] + " gold";
+        EmeraldAccount.addGems(LOGIN_GOLD[d]);
+        return LOGIN_GOLD[d] + " gems";
     }
 
     /** Shows today's treasure chest over the world, if it's still waiting (GameHUD.enter). */
@@ -585,8 +591,8 @@ public final class EmeraldDaily {
         if (page != null) {
             return;
         }
-        if (!EmeraldEmotes.hasPlayer()) {
-            host.showDialog(host.createGenericDialog("", "Load an Adventure game to see your daily quests and rewards.",
+        if (!EmeraldAccount.exists()) {
+            host.showDialog(host.createGenericDialog("", "Make your profile first to see your daily quests and rewards.",
                     forge.Forge.getLocalizer().getMessage("lblOK"), null, host::removeDialog, null));
             return;
         }
@@ -614,7 +620,8 @@ public final class EmeraldDaily {
         panel.pad(portrait ? 6 : 5);
         final Table top = new Table();
         top.add(typing("[%120][#7CFFCB]Daily")).left().expandX();
-        top.add(typing("[+Gold] [GOLD]" + Current.player().getGold())).padRight(8);
+        top.add(new EmeraldAccountUi.GemIcon()).size(portrait ? 22 : 16).padRight(3);
+        top.add(typing("[#7CFFCB]" + EmeraldAccount.gems())).padRight(8);
         top.add(Controls.newTextButton("Close", EmeraldDaily::closePage)).width(portrait ? 56 : 52).height(portrait ? 26 : 20);
         panel.add(top).width(panelW - 12).row();
 

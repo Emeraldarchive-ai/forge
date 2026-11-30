@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import forge.adventure.player.AdventurePlayer;
 import forge.localinstance.properties.ForgeConstants;
 
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ import java.util.Set;
  * frees the pages it moves away from. Owned sleeves and the one in use are kept in the Adventure save.
  */
 public final class EmeraldSleeves {
-    public static final int PRICE = 250;
+    public static final int PRICE = 25; //gems
     private static final String DIR = "emerald_sleeves/";
 
     /** One sleeve. */
@@ -137,20 +136,34 @@ public final class EmeraldSleeves {
         equipped = s.id.equals(equipped) ? "" : s.id;
     }
 
-    /** Buys a sleeve for {@link #PRICE} gold and puts it on. @return whether it was bought */
+    /** Buys a sleeve for {@link #PRICE} gems and puts it on. @return whether it was bought */
     public static boolean buy(final Sleeve s) {
         if (s == null || owned.contains(s.id)) {
             return false;
         }
-        final AdventurePlayer p = Current.player();
-        if (p == null || p.getGold() < PRICE) {
+        if (!EmeraldAccount.spend(PRICE)) {
             return false;
         }
-        p.takeGold(PRICE);
         owned.add(s.id);
         equipped = s.id;
         EmeraldDaily.onEmoteShopPurchase();
         return true;
+    }
+
+    /** Gives a random sleeve not owned yet (a level reward). @return its name, or null when all are owned */
+    static String giveRandom() {
+        final List<Sleeve> missing = new ArrayList<>();
+        for (final Sleeve s : all()) {
+            if (!owned.contains(s.id)) {
+                missing.add(s);
+            }
+        }
+        if (missing.isEmpty()) {
+            return null;
+        }
+        final Sleeve s = missing.get(new java.util.Random().nextInt(missing.size()));
+        owned.add(s.id);
+        return s.name;
     }
 
     /** Frees loaded pictures except the ones in keep, the one in use and theirs (keepAlso). */

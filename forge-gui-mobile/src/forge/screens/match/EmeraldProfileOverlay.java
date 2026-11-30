@@ -71,7 +71,7 @@ final class EmeraldProfileOverlay extends FOverlay {
         //name, title and favourite emote beside it
         final float tx = a.x + pic + framePad + pad, tw = panel.x + panel.width - pad - tx;
         float y = panel.y + pad;
-        final String name = card.name.isEmpty() ? fallbackName : card.name;
+        final String name = (card.name.isEmpty() ? fallbackName : card.name) + (card.level > 0 ? "   Lv " + card.level : "");
         g.drawText(name, nameFont, TEXT, tx, y, tw, nameFont.getLineHeight(), false, Align.left, false);
         y += nameFont.getLineHeight() + Utils.scale(2);
         Color tc = DIM;

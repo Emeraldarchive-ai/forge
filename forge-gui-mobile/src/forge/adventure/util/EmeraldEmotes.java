@@ -30,7 +30,7 @@ import java.util.Set;
  * Adventure save (AdventurePlayer.save/load call {@link #save} and {@link #load}).
  */
 public final class EmeraldEmotes {
-    public static final int STILL_PRICE = 50, MOVING_PRICE = 150, SOUND_PRICE = 100;
+    public static final int STILL_PRICE = 5, MOVING_PRICE = 15, SOUND_PRICE = 10; //gems
     private static final String DIR = "emerald_emotes/";
 
     /** One emote: its sprite sheet layout. */
@@ -300,9 +300,9 @@ public final class EmeraldEmotes {
         return true;
     }
 
+    /** The profile's gems (the Shop's money). */
     public static int gold() {
-        final AdventurePlayer p = Current.player();
-        return p == null ? 0 : p.getGold();
+        return EmeraldAccount.gems();
     }
 
     /** Buys an emote for its price. @return whether it was bought */
@@ -370,12 +370,7 @@ public final class EmeraldEmotes {
     }
 
     private static boolean pay(final int price) {
-        final AdventurePlayer p = Current.player();
-        if (p == null || p.getGold() < price) {
-            return false;
-        }
-        p.takeGold(price);
-        return true;
+        return EmeraldAccount.spend(price);
     }
 
     // ---- save file ----

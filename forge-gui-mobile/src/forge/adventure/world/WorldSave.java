@@ -108,6 +108,7 @@ public class WorldSave {
                 SaveFileData mainData = (SaveFileData) oos.readObject();
                 currentSave.player.load(mainData.readSubData("player"));
                 GamePlayerUtil.getGuiPlayer().setName(currentSave.player.getName());
+                forge.adventure.util.EmeraldAccount.applyName(); //Emerald's Forge: your username is your name in matches
                 try {
                     currentSave.world.load(mainData.readSubData("world"));
                     currentSave.pointOfInterestChanges.load(mainData.readSubData("pointOfInterestChanges"));

@@ -1,6 +1,12 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.13
+- Your profile: the first time you open Adventure, you make your profile by typing a username. It's your name in duels, and you can change it any time (tap your picture, then Change name).
+- One profile for all your saves: your username, level, gems and everything from the Shop go with you into every save. Things you bought in older saves are all in your profile now.
+- Gems: the Shop now costs gems instead of gold (about a tenth of the old prices). Earn them by winning fights (10, bosses 25), even by losing (2), from levels, daily quests and the daily chest, and milestones (first win, 10, 50, 100 wins and every 100 after). Or trade gold: 100 gold = 1 gem, as much as you like (Trade gold, at the top of the Shop).
+- Levels: earn XP from every fight (win 100, boss 300, loss 25) and daily quest (50). Each level gives 20 gems, every 5th a free sleeve or title, every 10th a free player background (on top of the background every 10 wins). Levels never stop. Your level badge changes colour: bronze, silver at 10, gold at 25, emerald at 50.
+- New Adventure menu: your picture, username and level in the top-left corner (tap it for your profile card); What's New?, Daily and Collection down the top-right corner. Extras is gone.
 ## V.12
-- New menu backgrounds: the old moving backgrounds behind the Adventure menu and pause menu are gone. In their place: 12 free Magic backgrounds, plus 105 more in the new Menus tab of the Shop (1000 gold each).
+- New menu backgrounds: the old moving backgrounds behind the Adventure menu and pause menu are gone. In their place: 12 free Magic backgrounds, plus 105 more in the new Menus tab of the Shop (1000 gold each; 100 gems since V.13).
 - Choose your own: in the Menus tab, switch on the ones you want. With more than one on, they shuffle every 5 seconds. Tap a picture to preview it full screen.
 - Full screen: the game now fills the whole screen sideways, including the camera notch area, and the phone's navigation bar hides (swipe from the edge to bring it back).
 ## V.11
