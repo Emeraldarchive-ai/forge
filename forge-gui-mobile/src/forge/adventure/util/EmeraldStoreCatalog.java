@@ -82,7 +82,9 @@ public final class EmeraldStoreCatalog {
         if (sets == null) {
             final List<CardEdition> list = new ArrayList<>();
             for (final CardEdition e : StaticData.instance().getEditions()) {
-                if (e != null && e.hasBoosterTemplate() && e.getDate() != null) {
+                //real products only: no digital-only sets (Alchemy, Arena, MTGO)
+                if (e != null && e.hasBoosterTemplate() && e.getDate() != null && e.getType() != CardEdition.Type.ONLINE
+                        && !e.getName().startsWith("Alchemy")) {
                     list.add(e);
                 }
             }
@@ -124,7 +126,7 @@ public final class EmeraldStoreCatalog {
     private static final String[] FOREIGN = {"japanese", "chinese", "korean", "german", "french", "italian", "spanish",
             "portuguese", "russian", "case", "sleeved", "blister", "gift", "starter kit", "commander", "secret lair",
             "prerelease", "theme booster", "jumpstart", "deck", "omega", "mini", "draft night", "beginner", "arena", "sample",
-            " tin", "tins ", "pinfinity", " pin ", "playmat", "sleeves", "dice", "token", "topper", "life counter", "display case", "bundle case", "art card", "scene box", "gift box", "build-a-box", "box set", "anthology"};
+            " tin", "tins ", "pinfinity", " pin ", "playmat", "sleeves", "dice", "token", "topper", "life counter", "display case", "bundle case", "art card", "scene box", "gift box", "build-a-box", "box set", "anthology", "play pack", "2-pack", "3-pack", "blister"};
 
     /** What a TCGplayer product is, or null for things the store doesn't open (decks, cases, foreign...). */
     private static Product classify(final CardEdition ed, final EmeraldPrices.Sealed s) {

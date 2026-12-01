@@ -321,7 +321,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 foilIndex = reward.getCard().isFoil() ? MyRandom.getRandom().nextInt(50) + 1 : 0;
                 if (!reward.isNoSell) {
                     int sellPrice = AdventurePlayer.current().cardSellPrice(reward.getCard());
-                    priceTag = FModel.getPreferences().getPrefBoolean(FPref.ADV_DISPLAY_PRICE_IN_REWARD_SCREEN) && sellPrice > 0 ? String.valueOf(sellPrice) : "";
+                    priceTag = FModel.getPreferences().getPrefBoolean(FPref.ADV_DISPLAY_PRICE_IN_REWARD_SCREEN) && sellPrice > 0 ? forge.adventure.util.EmeraldPrices.money(sellPrice) : "";
                     autoSell = Controls.newTextButton("[%85][GRAY] " + priceTag);
                     autoSell.getColor().a = 0.7f; // semi-transparent by default
                     autoSell.addListener(new InputListener() {
@@ -1748,7 +1748,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
 
     /** Emerald's Forge: "$12.37" with the bills and coins it came in. */
     private static String cashLabel(final int cents) {
-        final StringBuilder sb = new StringBuilder("[%170]").append(forge.adventure.util.EmeraldPrices.money(cents)).append("\n[%70]");
+        final StringBuilder sb = new StringBuilder("[%220]").append(forge.adventure.util.EmeraldPrices.money(cents)).append("\n[%120]");
         final int[] n = forge.adventure.util.EmeraldPrices.breakdown(cents);
         boolean first = true;
         for (int i = 0; i < n.length; i++) {
