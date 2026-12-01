@@ -3,6 +3,11 @@
 - Arena's end screen: the big VICTORY / DEFEAT banner stays up with your gems and XP, and one Continue button takes you back (or to the next game). The game log is a small button in the corner.
 - The skull now reads the cards' real effects (triggers like -1/-1 when blocked, first strike, pump effects, protection), using Forge's own combat predictor.
 - Your spread-out hand stays clear of the main button.
+- Triggers that happen together get Arena's order screen: tap the cards 1, 2, 3 in the order you want them to resolve.
+- X spells use Arena's number picker (big number, - / + and a slider), starting at the most you can pay and never higher.
+- Prompts are short and sit beside the main button instead of across the board, so they never hide an attacker's counters.
+- Planeswalkers show their loyalty once, on the shield.
+- Mulligan: one tap marks a card for the bottom, and the buttons read Done and Keep 6 / Keep 5.
 
 ## V.16
 - Battles are laid out exactly like MTG Arena on a phone: the same card, land and creature sizes for each side, your graveyard and library beside your picture, a tight hand that spreads out and shows the card big when you touch it, the big stack card on the right, Arena's button and phase icons, and plain prompt text.
