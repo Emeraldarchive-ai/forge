@@ -33,6 +33,7 @@ public class EmeraldStoreScene extends ForgeScene {
         if (screen != null) {
             screen.release();
         }
+        forge.Forge.clearCurrentScreen(); //back to drawing the Adventure scenes (rewards, the world)
         return super.leave();
     }
 }
