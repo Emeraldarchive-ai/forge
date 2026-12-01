@@ -554,7 +554,7 @@ public class EmeraldStoreScreen extends FScreen {
         }
         if (openAllRect != null && openAllRect.contains(x, y) && groups.containsKey(packGroup)) {
             final List<Deck> all = groups.get(packGroup);
-            openPacks(all.subList(0, Math.min(all.size(), 36))); //a box at a time
+            openPacks(all.subList(0, Math.min(all.size(), 10))); //ten at a time, so the cards stay big enough to read
             return true;
         }
         return true;
@@ -597,6 +597,7 @@ public class EmeraldStoreScreen extends FScreen {
                     open.getMain().add(c);
                 }
             }
+            EmeraldPackOpening.request(open); //the same opening, with Reveal All
         }
         for (final Deck d : list) {
             player().getBoostersOwned().removeValue(d, true);
