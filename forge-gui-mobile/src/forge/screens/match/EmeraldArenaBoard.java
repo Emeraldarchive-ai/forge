@@ -155,6 +155,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final PlayerView me = bottomPanel.getPlayer(), them = topPanel.getPlayer();
         try {
             final CombatView combat = game.getCombat();
+            predictDeaths(combat);
             startMotion(game, me, them);
             drawOpponentHand(g, them);
             drawPiles(g, them, true);
@@ -194,6 +195,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             endMotion(tiles);
             applyDropTarget(game);
             EmeraldArenaChooser.draw(g, sw, sh);
+            EmeraldArenaAsk.draw(g, sw, sh);
             EmeraldArenaMenu.draw(g, sw, sh);
             EmeraldArenaInspect.draw(g, sw, sh);
         } catch (final Exception e) {
@@ -252,6 +254,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     }
 
     private int liftedCard = -1;
+    /** Your hand last frame (null at the start of a game), and cards sliding in from the library. */
+    private java.util.Set<Integer> prevMyHand;
+    private final Map<Integer, Long> drawSlides = new java.util.HashMap<>();
 
     private void drawHand(final Graphics g, final PlayerView p) {
         handRects.clear();
@@ -271,10 +276,43 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final float x0 = sw / 2f - total / 2f;
         final float baseY = mulligan ? sh * 0.30f : open ? sh * 0.67f : sh * 0.80f;
         final boolean selecting = MatchController.instance.isSelecting();
+        //new cards in your hand slide in from your library, one after another
+        final long nowMs = System.currentTimeMillis();
+        if (prevMyHand != null && !mulligan) {
+            int k = 0;
+            for (final CardView c : cards) {
+                if (!prevMyHand.contains(c.getId()) && !prevTiles.containsKey(c.getId()) && !drawSlides.containsKey(c.getId())) {
+                    drawSlides.put(c.getId(), nowMs + k * 140L);
+                    k++;
+                }
+            }
+        }
+        prevMyHand = new java.util.HashSet<>();
+        for (final CardView c : cards) {
+            prevMyHand.add(c.getId());
+        }
+        drawSlides.values().removeIf(t0 -> nowMs - t0 > 1500L);
+        final Rectangle lib = pileRects.get("me|" + ZoneType.Library);
         for (int i = 0; i < n; i++) {
             final CardView c = cards.get(i);
             if (dragging && dragCard != null && dragFromHand && dragCard.getId() == c.getId()) {
                 continue; //it follows the finger instead
+            }
+            final Long slide = drawSlides.get(c.getId());
+            if (slide != null && lib != null) {
+                final float t = (nowMs - slide) / 450f;
+                if (t < 0f) {
+                    continue; //waiting its turn
+                }
+                if (t < 1f) {
+                    final float x = x0 + i * step, y = baseY;
+                    final float u = ease(t);
+                    final float rx = lib.x + (x - lib.x) * u, ry = lib.y + (y - lib.y) * u;
+                    final float rw = lib.width + (cw - lib.width) * u, rh = lib.height + (ch - lib.height) * u;
+                    glow(g, rx, ry, rw, rh, rw * 0.06f, new Color(1f, 1f, 1f, 0.6f * (1f - u)));
+                    CardRenderer.drawCard(g, c, rx, ry, rw, rh, CardRenderer.CardStackPosition.Top);
+                    continue;
+                }
             }
             final boolean lifted = c.getId() == liftedCard;
             final float x = x0 + i * step;
@@ -702,6 +740,15 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         } else if (s.isBattle()) {
             badge = s.getDefense();
         }
+        if (badge != null && !badge.isEmpty() && s.isPlaneswalker()) { //Arena: loyalty on a shield at the bottom
+            final float bs = h * 0.30f, bx = x + w / 2f - bs / 2f, by = y + h - bs * 0.85f;
+            g.fillRoundRect(new Color(0f, 0f, 0f, 0.6f), bx - bs * 0.06f, by - bs * 0.06f, bs * 1.12f, bs * 0.74f, bs * 0.16f);
+            g.fillTriangle(new Color(0f, 0f, 0f, 0.6f), bx - bs * 0.06f, by + bs * 0.6f, bx + bs * 1.06f, by + bs * 0.6f, bx + bs / 2f, by + bs * 0.98f);
+            g.fillRoundRect(new Color(0.16f, 0.16f, 0.18f, 1f), bx, by, bs, bs * 0.66f, bs * 0.14f);
+            g.fillTriangle(new Color(0.16f, 0.16f, 0.18f, 1f), bx, by + bs * 0.62f, bx + bs, by + bs * 0.62f, bx + bs / 2f, by + bs * 0.92f);
+            g.drawText(badge, FSkinFont.forHeight(bs * 0.42f), TEXT, bx, by, bs, bs * 0.7f, false, Align.center, true);
+            badge = null;
+        }
         if (badge != null && !badge.isEmpty()) {
             final FSkinFont bf = FSkinFont.forHeight(h * 0.15f);
             final float bw = Math.max(bf.getBounds(badge).width + h * 0.10f, h * 0.36f), bh = h * 0.20f;
@@ -723,10 +770,120 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             g.drawCircle(Math.max(1f, h * 0.015f), new Color(1f, 1f, 1f, 0.85f), bx, by, rr);
             g.drawText(String.valueOf(best), FSkinFont.forHeight(rr * 1.1f), TEXT, bx - rr, by - rr, rr * 2f, rr * 2f, false, Align.center, true);
         }
+        //Arena's auto-pay preview: the lands Auto is about to tap light up gold
+        if (!tapped && autoTapPreview(c)) {
+            final float pulse = 0.55f + 0.45f * (float) Math.sin(now() * 6f);
+            g.fillRoundRect(new Color(1f, 0.85f, 0.35f, 0.18f + 0.12f * pulse), x, y, w, h, r);
+            g.drawRoundRect(Math.max(3f, h * 0.05f), new Color(1f, 0.85f, 0.35f, 0.7f + 0.3f * pulse), x, y, w, h, r);
+        }
+        //lethal warning: this creature dies if combat goes the way it's set up
+        if (doomed.contains(c.getId())) {
+            final float pulse = 0.5f + 0.5f * (float) Math.sin(now() * 5f);
+            g.fillRoundRect(new Color(0.85f, 0.05f, 0.05f, 0.22f + 0.14f * pulse), x, y, w, h, r);
+            g.drawRoundRect(Math.max(2f, h * 0.035f), new Color(1f, 0.15f, 0.12f, 0.75f + 0.25f * pulse), x, y, w, h, r);
+            drawSkull(g, x + w / 2f, y + h * 0.52f, h * 0.17f);
+        }
         if (tapped) {
             g.fillRoundRect(new Color(0f, 0f, 0f, 0.22f), x, y, w, h, r);
             g.endTransform();
         }
+    }
+
+    /** A little skull, Arena's "this dies" mark. */
+    private static void drawSkull(final Graphics g, final float cx, final float cy, final float s) {
+        final Color bone = new Color(0.96f, 0.94f, 0.90f, 0.95f), hole = new Color(0.12f, 0.02f, 0.02f, 1f);
+        g.fillCircle(new Color(0f, 0f, 0f, 0.45f), cx, cy + s * 0.08f, s * 1.08f);
+        g.fillCircle(bone, cx, cy - s * 0.12f, s * 0.82f);
+        g.fillRoundRect(bone, cx - s * 0.48f, cy + s * 0.25f, s * 0.96f, s * 0.55f, s * 0.15f);
+        g.fillCircle(hole, cx - s * 0.32f, cy - s * 0.05f, s * 0.22f);
+        g.fillCircle(hole, cx + s * 0.32f, cy - s * 0.05f, s * 0.22f);
+        g.fillTriangle(hole, cx, cy + s * 0.12f, cx - s * 0.1f, cy + s * 0.3f, cx + s * 0.1f, cy + s * 0.3f);
+        for (int k = -1; k <= 1; k++) {
+            g.fillRect(hole, cx + k * s * 0.22f - s * 0.04f, cy + s * 0.5f, s * 0.08f, s * 0.26f);
+        }
+    }
+
+    /** Whether Auto would tap this card right now (Forge's own auto-tap plan). */
+    private static boolean autoTapPreview(final CardView c) {
+        try {
+            return MatchController.instance.getActionableStrength(c) >= 2;
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The creatures that die if combat goes the way it's set up now, for the skull. */
+    private final java.util.Set<Integer> doomed = new java.util.HashSet<>();
+
+    private void predictDeaths(final CombatView combat) {
+        doomed.clear();
+        if (combat == null) {
+            return;
+        }
+        try {
+            for (final CardView a : combat.getAttackers()) {
+                final forge.util.collect.FCollection<CardView> bl = combat.getBlockers(a);
+                if (bl == null || bl.isEmpty()) {
+                    continue;
+                }
+                final CardView.CardStateView as = a.getCurrentState();
+                final boolean aFirst = strikesFirst(as);
+                //the attacker's damage, lethal to each blocker in order
+                final java.util.Set<Integer> blockersDie = new java.util.HashSet<>();
+                int left = Math.max(0, as.getPower());
+                final boolean aTouch = as.hasDeathtouch();
+                for (final CardView b : bl) {
+                    final int need = aTouch ? 1 : Math.max(1, b.getLethalDamage());
+                    final int d = Math.min(left, need);
+                    if (d > 0 && dies(b, d, aTouch)) {
+                        blockersDie.add(b.getId());
+                    }
+                    left -= d;
+                    if (left <= 0) {
+                        break;
+                    }
+                }
+                //the blockers' damage to the attacker (a first striker kills normal blockers before they hit back)
+                int toA = 0, firstToA = 0;
+                boolean touchA = false, firstTouchA = false;
+                for (final CardView b : bl) {
+                    final CardView.CardStateView bs = b.getCurrentState();
+                    final int p = Math.max(0, bs.getPower());
+                    if (aFirst && !strikesFirst(bs) && blockersDie.contains(b.getId())) {
+                        continue;
+                    }
+                    toA += p;
+                    touchA |= p > 0 && bs.hasDeathtouch();
+                    if (strikesFirst(bs)) {
+                        firstToA += p;
+                        firstTouchA |= p > 0 && bs.hasDeathtouch();
+                    }
+                }
+                final boolean attackerDies = dies(a, toA, touchA);
+                if (attackerDies) {
+                    doomed.add(a.getId());
+                }
+                //killed by first strike before it deals damage: the blockers live
+                if (!aFirst && dies(a, firstToA, firstTouchA)) {
+                    blockersDie.clear();
+                }
+                doomed.addAll(blockersDie);
+            }
+        } catch (final RuntimeException e) {
+            doomed.clear();
+        }
+    }
+
+    private static boolean strikesFirst(final CardView.CardStateView s) {
+        return s.hasKeyword(forge.game.keyword.Keyword.FIRST_STRIKE) || s.hasKeyword(forge.game.keyword.Keyword.DOUBLE_STRIKE);
+    }
+
+    private static boolean dies(final CardView c, final int dmg, final boolean deathtouch) {
+        final CardView.CardStateView s = c.getCurrentState();
+        if (dmg <= 0 || !s.isCreature() || s.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) {
+            return false;
+        }
+        return deathtouch || dmg >= c.getLethalDamage();
     }
 
     /** Draws the image cut to fill the box (keeps its shape). */
@@ -1225,8 +1382,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             autoSeen = now;
             return;
         }
-        if (now - autoSeen < 220L) {
-            return; //a moment so you see what you're paying for
+        if (now - autoSeen < 450L) {
+            return; //a moment so you see which lands it's about to tap (they light up gold)
         }
         autoPaidKey = key;
         autoSeen = 0L;
@@ -1444,6 +1601,17 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             return;
         }
         smartPassChecked = true;
+        try { //Arena lights the lands auto-pay will use: turn Forge's auto-tap preview on, once
+            final File tapPreview = new File(ForgeConstants.USER_DIR, "emerald_arena_autotap_set");
+            if (!tapPreview.exists()) {
+                tapPreview.createNewFile();
+                final forge.localinstance.properties.ForgePreferences prefs = forge.model.FModel.getPreferences();
+                prefs.setPref(forge.localinstance.properties.ForgePreferences.FPref.UI_SHOW_AUTOTAP_PREVIEW, true);
+                prefs.save();
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
         try { //Arena outlines the cards you can play: turn Forge's highlight on, once (you can turn it off)
             final File glow = new File(ForgeConstants.USER_DIR, "emerald_arena_glow_set");
             if (!glow.exists()) {
@@ -1603,7 +1771,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             return;
         }
         final FButton ok = prompt.getBtnOk(), cancel = prompt.getBtnCancel();
-        if (EmeraldArenaChooser.active() || EmeraldArenaInspect.active() || EmeraldArenaMenu.active()) {
+        if (EmeraldArenaChooser.active() || EmeraldArenaAsk.active() || EmeraldArenaInspect.active() || EmeraldArenaMenu.active()) {
             lastInput = System.currentTimeMillis(); //looking at something: the clock waits
         }
         final boolean myDecision = (ok.isEnabled() && ok.isVisible()) || (cancel.isEnabled() && cancel.isVisible());
@@ -1964,6 +2132,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     private void startMotion(final GameView game, final PlayerView me, final PlayerView them) {
         if (game != motionGame) { //a new game: start fresh
             motionGame = game;
+            prevMyHand = null;
+            drawSlides.clear();
             history.clear();
             historyMine.clear();
             prevBattle = null;
@@ -2449,6 +2619,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (EmeraldArenaInspect.active() || EmeraldArenaMenu.active()) {
             return true;
         }
+        if (EmeraldArenaAsk.active() && EmeraldArenaAsk.press(x, y)) {
+            return true;
+        }
         if (EmeraldArenaChooser.active() && EmeraldArenaChooser.press(x, y)) {
             return true;
         }
@@ -2481,6 +2654,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (EmeraldArenaInspect.active() || EmeraldArenaMenu.active()) {
             return true;
         }
+        if (EmeraldArenaAsk.active() && EmeraldArenaAsk.pan(x, y)) {
+            Gdx.graphics.requestRendering();
+            return true;
+        }
         if (EmeraldArenaChooser.active() && EmeraldArenaChooser.pan(x, y, deltaX)) {
             Gdx.graphics.requestRendering();
             return true;
@@ -2508,6 +2685,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     @Override
     public boolean panStop(final float x, final float y) {
         if (EmeraldArenaInspect.active() || EmeraldArenaMenu.active()) {
+            return true;
+        }
+        if (EmeraldArenaAsk.active() && EmeraldArenaAsk.panStop(x, y)) {
             return true;
         }
         if (EmeraldArenaChooser.active() && EmeraldArenaChooser.panStop(x, y)) {
@@ -2546,6 +2726,28 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 ThreadUtil.invokeInGameThread(() -> {
                     MatchController.instance.getGameController().selectCard(attacker, null, null);
                     MatchController.instance.getGameController().selectCard(c, null, null);
+                    Gdx.graphics.requestRendering();
+                });
+            }
+        } else if (!fromHand && game != null && game.getPhase() == PhaseType.COMBAT_DECLARE_ATTACKERS
+                && MatchController.instance.isLocalPlayer(game.getPlayerTurn()) && dragStartY - y > sh * 0.05f) {
+            //dropped on their planeswalker or battle: attack that; pushed toward them anywhere else: attack the player
+            final CardView over = tileCardAt(x, y);
+            final boolean onDefender = over != null && over.getController() != null && !MatchController.instance.isLocalPlayer(over.getController())
+                    && (over.getCurrentState().isPlaneswalker() || over.getCurrentState().isBattle());
+            final PlayerView opponent = screen.getTopPlayerPanel() == null ? null : screen.getTopPlayerPanel().getPlayer();
+            if (onDefender) {
+                ThreadUtil.invokeInGameThread(() -> {
+                    MatchController.instance.getGameController().selectCard(over, null, null); //aim at it
+                    MatchController.instance.getGameController().selectCard(c, null, null); //and attack it
+                    Gdx.graphics.requestRendering();
+                });
+            } else if (dragStartY - y > sh * 0.10f) {
+                ThreadUtil.invokeInGameThread(() -> {
+                    if (opponent != null) {
+                        MatchController.instance.getGameController().selectPlayer(opponent, null); //an earlier drag may have aimed at a planeswalker
+                    }
+                    MatchController.instance.getGameController().selectCard(c, null, null); //attack (or call back)
                     Gdx.graphics.requestRendering();
                 });
             }
@@ -2593,7 +2795,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         lastDropId = -1;
         dragCard = null;
         dragging = false;
-        if (EmeraldArenaInspect.tap(x, y) || EmeraldArenaMenu.tap(x, y) || EmeraldArenaChooser.tap(x, y)) {
+        if (EmeraldArenaInspect.tap(x, y) || EmeraldArenaMenu.tap(x, y) || EmeraldArenaAsk.tap(x, y) || EmeraldArenaChooser.tap(x, y)) {
             Gdx.graphics.requestRendering();
             return true;
         }
@@ -2614,6 +2816,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (EmeraldArenaInspect.active() || EmeraldArenaMenu.active()) {
             return true;
         }
+        if (EmeraldArenaAsk.active() && EmeraldArenaAsk.longPress(x, y)) {
+            return true;
+        }
         if (EmeraldArenaChooser.active() && EmeraldArenaChooser.longPress(x, y)) {
             return true;
         }
@@ -2630,7 +2835,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (EmeraldArenaInspect.active()) {
             return EmeraldArenaInspect.fling(velocityX);
         }
-        return EmeraldArenaChooser.active() || EmeraldArenaMenu.active();
+        return EmeraldArenaChooser.active() || EmeraldArenaAsk.active() || EmeraldArenaMenu.active();
     }
 
     // ---- drag to target ----
