@@ -255,7 +255,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final boolean selecting = MatchController.instance.isSelecting();
         for (int i = 0; i < n; i++) {
             final CardView c = cards.get(i);
-            if (dragCard != null && dragFromHand && dragCard.getId() == c.getId()) {
+            if (dragging && dragCard != null && dragFromHand && dragCard.getId() == c.getId()) {
                 continue; //it follows the finger instead
             }
             final boolean lifted = c.getId() == liftedCard;
@@ -273,7 +273,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             }
             CardRenderer.drawCard(g, c, dx, y, w, h, CardRenderer.CardStackPosition.Top);
             g.endTransform();
-            final Rectangle r = new Rectangle(dx, Math.max(y, 0), i == n - 1 ? w : Math.max(step, 1f), sh - Math.max(y, 0));
+            final Rectangle r = new Rectangle(dx, Math.max(y, 0), i == n - 1 ? w : Math.max(step, 1f), mulligan ? h : sh - Math.max(y, 0));
             hits.add(new Hit(r, () -> tapHandCard(c), () -> zoom(cards, c)));
             handRects.put(c.getId(), r);
             handCards.put(c.getId(), c);
@@ -962,8 +962,6 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             g.fillRoundRect(new Color(c.r, c.g, c.b, 0.25f * pulse), x - h * 0.08f, y - h * 0.08f, w + h * 0.16f, h + h * 0.16f, r + h * 0.08f);
         }
         g.fillRoundRect(new Color(0f, 0f, 0f, 0.5f), x, y + h * 0.06f, w, h, r);
-        g.fillGradientRect(new Color(Math.min(1f, c.r * 1.15f), Math.min(1f, c.g * 1.15f), Math.min(1f, c.b * 1.15f), 1f),
-                new Color(c.r * 0.8f, c.g * 0.8f, c.b * 0.8f, 1f), true, x + r * 0.3f, y, w - r * 0.6f, h);
         g.fillRoundRect(new Color(c.r, c.g, c.b, 1f), x, y, w, h, r);
         g.fillRoundRect(new Color(1f, 1f, 1f, 0.18f), x + h * 0.08f, y + h * 0.06f, w - h * 0.16f, h * 0.4f, r * 0.8f);
         g.drawRoundRect(Math.max(1f, h * 0.04f), new Color(1f, 1f, 1f, live ? 0.75f : 0.25f), x, y, w, h, r);
@@ -987,7 +985,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final float maxW = sw * 0.42f;
         final float tw = Math.min(maxW, f.getBounds(msg).width + sh * 0.05f);
         final float th = sh * 0.055f * (f.getBounds(msg).width + sh * 0.05f > maxW ? 1.7f : 1f);
-        final float x = sw / 2f - tw / 2f, y = sh * 0.448f - th / 2f;
+        final float x = sw / 2f - tw / 2f, y = (isMulligan() ? sh * 0.21f : sh * 0.448f) - th / 2f;
         g.fillRoundRect(new Color(0f, 0f, 0f, 0.62f), x, y, tw, th, th * 0.35f);
         g.drawText(msg, f, TEXT, x + sh * 0.02f, y, tw - sh * 0.04f, th, true, Align.center, true);
     }
@@ -1107,8 +1105,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     private boolean introDone;
 
     private void drawIntro(final Graphics g, final GameView game, final VPlayerPanel mePanel, final PlayerView them) {
-        if (introDone) {
-            return;
+        if (introDone || !forge.gui.GuiBase.isNetPlay(MatchController.instance)) {
+            return; //Adventure fights already open with their own VS screen
         }
         if (introStart < 0) {
             if (game.getTurn() > 1) { //joined late (or came back): no intro
@@ -1375,7 +1373,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
 
     // dragging: a card from your hand up onto the field plays it; a creature of yours dragged toward them attacks
     private CardView dragCard;
-    private boolean dragFromHand;
+    private boolean dragFromHand, dragging;
     private float dragX, dragY, dragStartY;
     private final Map<Integer, Rectangle> handRects = new java.util.HashMap<>();
     private final Map<Integer, CardView> handCards = new java.util.HashMap<>();
@@ -1383,7 +1381,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     private final Map<Integer, CardView> myTileCards = new java.util.HashMap<>();
 
     private void drawDragged(final Graphics g) {
-        if (dragCard == null || !dragFromHand) {
+        if (dragCard == null || !dragFromHand || !dragging) {
             return;
         }
         final float ch = sh * 0.30f, cw = ch * 0.716f;
@@ -1415,6 +1413,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         dragX = x;
         dragY = y;
         dragStartY = y;
+        dragging = false;
+        if (isMulligan()) {
+            dragCard = null; //no playing cards while choosing to keep
+        }
         return false; //taps and long presses still go through
     }
 
@@ -1429,6 +1431,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         dragX = x;
         dragY = y;
+        if (!dragging && Math.abs(y - dragStartY) < sh * 0.03f) {
+            return true; //not a drag yet
+        }
+        dragging = true;
         if (dragFromHand) {
             liftedCard = -1;
         }
@@ -1439,9 +1445,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     @Override
     public boolean panStop(final float x, final float y) {
         final CardView c = dragCard;
-        final boolean fromHand = dragFromHand;
+        final boolean fromHand = dragFromHand, moved = dragging;
         dragCard = null;
-        if (c == null) {
+        dragging = false;
+        if (c == null || !moved) {
             return false;
         }
         if (fromHand && y < sh * 0.70f) {
@@ -1492,6 +1499,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     @Override
     public boolean tap(final float x, final float y, final int count) {
         lastInput = System.currentTimeMillis();
+        dragCard = null;
+        dragging = false;
         final Hit h = hitAt(x, y);
         if (h == null) {
             liftedCard = -1; //a tap on the playmat drops a lifted card
