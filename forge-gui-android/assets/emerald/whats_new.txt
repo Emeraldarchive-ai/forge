@@ -1,4 +1,6 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.14
+- Fixed: opening Duel could still crash ("ConcurrentModificationException ... DeckPreferences") while the lobby loaded the decks.
 ## V.13
 - Card music: in Customize > Music, showcase a song on your profile card. It plays while the card is open (yours, or your friend's in a duel) and the card says "Now playing" with its name. Any song from the Adventure menu, the pause menu or the main theme; more songs are coming to the Shop.
 - Customize: on your profile card, tap Customize (bottom-right) to pick your avatar, frame, title, sleeve, background and menu backgrounds, pin your match emotes, and change your name. Everything you own from the Shop is there.
