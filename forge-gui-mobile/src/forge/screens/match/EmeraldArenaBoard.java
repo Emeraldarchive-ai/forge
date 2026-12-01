@@ -1401,8 +1401,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     }
 
     private void drawButtons(final Graphics g, final GameView game, final PlayerView me) {
-        if (EmeraldVictory.holding()) {
-            return; //the end screen has its own Continue
+        if (EmeraldVictory.holding() || EmeraldArenaAsk.active()) {
+            return; //the end screen and the Arena question screens have their own buttons
         }
         final VPrompt prompt = screen.getActivePromptForArena();
         if (prompt == null) {
