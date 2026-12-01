@@ -1692,6 +1692,13 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (sel > 0 && msg.indexOf(" - ") > 0 && msg.indexOf(" - ") < sel) {
             msg = msg.substring(sel);
         }
+        //"Liliana of the Veil - +1: Each player discards a card. Discard 1 card(s)": only the last instruction
+        final int dash = msg.indexOf(" - ");
+        final int lastStop = msg.lastIndexOf(". ");
+        if (dash > 0 && lastStop > dash && msg.length() - lastStop < 70) {
+            msg = msg.substring(lastStop + 2).trim();
+        }
+        msg = msg.replaceAll("^Discard 1 card\\(s\\)", "Discard a card").replaceAll("^Discard (\\d+) card\\(s\\)", "Discard $1 cards");
         //"Select 1 creature(s) to sacrifice." -> "Choose a creature to sacrifice"
         msg = msg.replaceAll("^Select 1 (\\w+)\\(s\\)", "Choose a $1").replaceAll("^Select (\\d+) (\\w+)\\(s\\)", "Choose $1 $2s").replaceAll("^Choose a ([aeiouAEIOU])", "Choose an $1");
         if (msg.endsWith(".") && msg.startsWith("Choose ")) {
