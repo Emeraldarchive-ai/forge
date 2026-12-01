@@ -56,6 +56,8 @@ public final class EmeraldArenaAsk {
     private static final List<Integer> picked = new ArrayList<>();
     private static int min, max;
     private static boolean loyalty; //planeswalker: the card big with its abilities as buttons beside it
+    private static boolean ordering; //putting things in order: tap them 1, 2, 3...
+    private static String orderFirst; //what number 1 means ("Resolves first", "Top of library")
     private static Consumer<List<Integer>> onOptions;
 
     //NUMBER
@@ -109,10 +111,34 @@ public final class EmeraldArenaAsk {
                 min = Math.max(0, lo);
                 max = Math.max(1, Math.max(lo, hi));
                 loyalty = loyalty0;
+                ordering = false;
                 onOptions = this;
             }
         }.invokeAndWait();
         return res == null ? new ArrayList<>() : res;
+    }
+
+    /** Put things in order (simultaneous triggers, cards going on top of the library): tap them 1, 2, 3...
+     *  @return the indexes in order, first = the one {@code first} describes */
+    public static List<Integer> askOrder(final String title0, final String first, final List<String> labels0, final List<CardView> cards0) {
+        final List<Integer> res = new WaitCallback<List<Integer>>() {
+            @Override
+            public void run() {
+                open(Kind.OPTIONS, title0, null);
+                labels = new ArrayList<>(labels0);
+                optionCards = new ArrayList<>();
+                for (int i = 0; i < labels.size(); i++) {
+                    optionCards.add(cards0 == null || i >= cards0.size() ? null : cards0.get(i));
+                }
+                picked.clear();
+                min = max = labels.size();
+                loyalty = false;
+                ordering = true;
+                orderFirst = first;
+                onOptions = this;
+            }
+        }.invokeAndWait();
+        return res == null || res.size() != labels0.size() ? null : res;
     }
 
     /** Choose a number. @return the number, or null when cancelled */
@@ -403,6 +429,7 @@ public final class EmeraldArenaAsk {
         onNumber = null;
         onAssign = null;
         sliding = false;
+        ordering = false;
     }
 
     // ---- drawing (UI thread) ----
@@ -483,6 +510,13 @@ public final class EmeraldArenaAsk {
                 }
                 if (on) {
                     g.drawRoundRect(Math.max(3f, ch * 0.012f), PICKED, x, y, cw, ch, cw * 0.05f);
+                    if (ordering) { //Arena's order number on the card
+                        final float rad = cw * 0.13f, bx = x + cw / 2f, byy = y - rad * 0.2f;
+                        g.fillCircle(new Color(0f, 0f, 0f, 0.6f), bx, byy + rad * 0.1f, rad);
+                        g.fillCircle(PICKED, bx, byy, rad);
+                        g.drawCircle(Math.max(2f, rad * 0.08f), TEXT, bx, byy, rad);
+                        g.drawText(String.valueOf(picked.indexOf(i) + 1), FSkinFont.forHeight(rad * 1.1f), TEXT, bx - rad, byy - rad, rad * 2f, rad * 2f, false, Align.center, true);
+                    }
                 }
                 optionRects.add(r);
                 x += cw + gap;
@@ -500,7 +534,7 @@ public final class EmeraldArenaAsk {
                 final boolean on = picked.contains(i);
                 EmeraldArenaBoard.pill(g, false, 0.07f, 0.08f, 0.10f, 0.94f, r.x, r.y, r.width, r.height);
                 EmeraldArenaBoard.pill(g, true, on ? PICKED.r : GLOW.r, on ? PICKED.g : GLOW.g, on ? PICKED.b : GLOW.b, on ? 1f : 0.6f, r.x, r.y, r.width, r.height);
-                g.drawText(labels.get(i), FSkinFont.forHeight(r.height * 0.4f), TEXT, r.x + r.height * 0.3f, r.y, r.width - r.height * 0.6f, r.height, false, Align.center, true);
+                g.drawText((ordering && on ? (picked.indexOf(i) + 1) + ".  " : "") + labels.get(i), FSkinFont.forHeight(r.height * 0.4f), TEXT, r.x + r.height * 0.3f, r.y, r.width - r.height * 0.6f, r.height, false, Align.center, true);
                 optionRects.add(r);
             }
         }
@@ -553,6 +587,20 @@ public final class EmeraldArenaAsk {
     }
 
     private static void drawOptionButtons(final Graphics g) {
+        if (ordering) {
+            final float bw = sh * 0.40f, gap = sh * 0.03f;
+            final Rectangle done = mainButton(sw / 2f + (bw + gap) / 2f);
+            final Rectangle reset = mainButton(sw / 2f - (bw + gap) / 2f);
+            submitRect = done;
+            resetRect = reset;
+            bigButton(g, reset, picked.isEmpty() ? "Auto" : "Reset", BLUE);
+            final int left = min - picked.size();
+            bigButton(g, done, left <= 0 ? "Done" : "Order " + left + " more", left <= 0 ? ORANGE : GREY);
+            final String hint = picked.isEmpty() ? "Tap them in order.  1 = " + (orderFirst == null ? "first" : orderFirst)
+                    : "1 = " + (orderFirst == null ? "first" : orderFirst);
+            g.drawText(hint, FSkinFont.get(12), GOLD, 0, done.y - sh * 0.075f, sw, sh * 0.05f, false, Align.center, true);
+            return;
+        }
         final boolean single = max == 1;
         if (single && min == 0) {
             cancelRect = mainButton(sw / 2f);
@@ -718,7 +766,36 @@ public final class EmeraldArenaAsk {
                     }
                     return true;
                 }
+                if (ordering && resetRect != null && resetRect.contains(x, y)) {
+                    if (picked.isEmpty()) { //Auto: Forge's own order
+                        final List<Integer> all = new ArrayList<>();
+                        for (int k = 0; k < labels.size(); k++) {
+                            all.add(k);
+                        }
+                        finishOptions(all);
+                    } else {
+                        picked.clear();
+                    }
+                    return true;
+                }
                 final int i = indexAt(optionRects, x, y);
+                if (i >= 0 && ordering) {
+                    if (picked.contains(i)) { //take it and everything after it back off
+                        while (picked.size() > picked.indexOf(i)) {
+                            picked.remove(picked.size() - 1);
+                        }
+                    } else {
+                        picked.add(i);
+                        if (picked.size() == labels.size() - 1) { //the last one can only go last
+                            for (int k = 0; k < labels.size(); k++) {
+                                if (!picked.contains(k)) {
+                                    picked.add(k);
+                                }
+                            }
+                        }
+                    }
+                    return true;
+                }
                 if (i >= 0) {
                     if (max == 1) { //one choice: tapping it is the answer, like Arena
                         final List<Integer> one = new ArrayList<>();
