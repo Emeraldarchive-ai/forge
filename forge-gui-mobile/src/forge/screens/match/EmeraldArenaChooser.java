@@ -25,7 +25,7 @@ import forge.util.WaitCallback;
  * It only takes over while the Arena board is showing; otherwise Forge's own dialogs run as before.
  */
 public final class EmeraldArenaChooser {
-    public enum Mode { PICK, SPLIT, VIEW }
+    public enum Mode { PICK, SPLIT, VIEW, CONFIRM }
 
     private static final Color TEXT = new Color(0.95f, 0.95f, 0.92f, 1f);
     private static final Color DIM = new Color(0.70f, 0.74f, 0.78f, 1f);
@@ -183,6 +183,30 @@ public final class EmeraldArenaChooser {
         return res == null ? new ArrayList<>() : res;
     }
 
+    /** A yes/no question about a card (optional triggers, "do you want to..."). @return the option index, or null to let Forge ask */
+    public static Integer tryConfirm(final CardView c, final String question, final List<String> options) {
+        if (!arenaShowing() || FThreads.isGuiThread() || options == null || options.size() < 2 || options.size() > 3) {
+            return null;
+        }
+        final List<CardView> res = new WaitCallback<List<CardView>>() {
+            @Override
+            public void run() {
+                final List<CardView> list = new ArrayList<>();
+                if (c != null) {
+                    list.add(c);
+                }
+                openPick(Mode.CONFIRM, question, list, 0, 0, this);
+                confirmOptions = new ArrayList<>(options);
+                confirmChoice = options.size() - 1;
+            }
+        }.invokeAndWait();
+        return confirmChoice;
+    }
+
+    private static List<String> confirmOptions = new ArrayList<>();
+    private static int confirmChoice;
+    private static final List<Rectangle> optionRects = new ArrayList<>();
+
     // ---- opening (UI thread) ----
 
     public static void openPick(final Mode m, final String title0, final List<CardView> list, final int lo, final int hi, final Consumer<List<CardView>> done) {
@@ -305,6 +329,10 @@ public final class EmeraldArenaChooser {
             g.drawText(head, FSkinFont.get(14), TEXT, sw * 0.12f, sh * 0.03f, sw * 0.76f, sh * 0.10f, true, Align.center, true);
         }
         pill(g, peekRect, new Color(0f, 0f, 0f, 0.6f), "Hide", DIM);
+        if (mode == Mode.CONFIRM) {
+            drawConfirm(g, m);
+            return;
+        }
         if (mode == Mode.SPLIT) {
             drawSplit(g, m);
         } else {
@@ -334,6 +362,29 @@ public final class EmeraldArenaChooser {
             final float ch = sh * 0.34f, cw = ch * 0.716f;
             glowRect(g, dragX - cw / 2f, dragY - ch / 2f, cw, ch, PICKED);
             CardRenderer.drawCard(g, dragCard, dragX - cw / 2f, dragY - ch / 2f, cw, ch, CardRenderer.CardStackPosition.Top);
+        }
+    }
+
+    private static void drawConfirm(final Graphics g, final float m) {
+        optionRects.clear();
+        if (!cards.isEmpty()) {
+            final float ch = sh * 0.52f, cw = ch * 0.716f;
+            final CardView c = cards.get(0);
+            final float x = sw / 2f - cw / 2f, y = sh * 0.15f;
+            glowRect(g, x, y, cw, ch, GLOW);
+            CardRenderer.drawCard(g, c, x, y, cw, ch, CardRenderer.CardStackPosition.Top);
+            cardRects.add(new Rectangle(x, y, cw, ch));
+        }
+        final int n = confirmOptions.size();
+        final float bw = sw * 0.17f, bh = sh * 0.075f, gap = sh * 0.04f;
+        final float total = n * bw + (n - 1) * gap;
+        float x = sw / 2f - total / 2f;
+        final float y = sh - m - bh - sh * 0.04f;
+        for (int i = 0; i < n; i++) {
+            final Rectangle r = new Rectangle(x, y, bw, bh);
+            bigButton(g, r, confirmOptions.get(i), i == 0 ? ORANGE : BLUE);
+            optionRects.add(r);
+            x += bw + gap;
         }
     }
 
@@ -451,6 +502,16 @@ public final class EmeraldArenaChooser {
         }
         if (peek) {
             return false; //let the board take taps while you look
+        }
+        if (mode == Mode.CONFIRM) {
+            for (int i = 0; i < optionRects.size(); i++) {
+                if (optionRects.get(i).contains(x, y)) {
+                    confirmChoice = i;
+                    finish();
+                    return true;
+                }
+            }
+            return true;
         }
         if (buttonRect != null && buttonRect.contains(x, y)) {
             if (mode == Mode.PICK && picked.size() < min) {
