@@ -261,13 +261,9 @@ public final class EmeraldPrices {
 
     private static final DecimalFormat DOLLARS = new DecimalFormat("#,##0");
 
-    /** 123456 cents -> "$1,234.56" (whole dollars drop the cents: "$5"). */
+    /** 123456 cents -> "$1,234.56", always with the cents like a real balance ("$47.00"). */
     public static String money(final long cents) {
-        final boolean neg = cents < 0;
-        final long c = Math.abs(cents);
-        final String whole = DOLLARS.format(c / 100);
-        final long rest = c % 100;
-        return (neg ? "-$" : "$") + whole + (rest == 0 ? "" : "." + (rest < 10 ? "0" : "") + rest);
+        return moneyExact(cents);
     }
 
     /** Always with cents: "$5.00". */
