@@ -365,6 +365,14 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             if (sel || playable) {
                 g.drawRoundRect(Math.max(3f, h * 0.012f), sel ? GLOW : new Color(PLAYABLE.r, PLAYABLE.g, PLAYABLE.b, 0.8f), dx, y, w, h, w * 0.05f);
             }
+            if (chosen(c)) { //picked in a choice (cards to put on the bottom, to discard...): dimmed with an orange edge and a tag
+                g.fillRoundRect(new Color(0f, 0f, 0f, 0.45f), dx, y, w, h, w * 0.05f);
+                g.drawRoundRect(Math.max(4f, h * 0.016f), ORANGE, dx, y, w, h, w * 0.05f);
+                final String tag = chosenTag();
+                final float th = h * 0.11f;
+                pill(g, false, ORANGE.r, ORANGE.g, ORANGE.b, 1f, dx + w * 0.12f, y + h * 0.42f, w * 0.76f, th);
+                g.drawText(tag, FSkinFont.forHeight(th * 0.5f), TEXT, dx + w * 0.12f, y + h * 0.42f, w * 0.76f, th, false, Align.center, true);
+            }
             g.endTransform();
             final Rectangle r = new Rectangle(dx, Math.max(y, 0), i == n - 1 ? w : Math.max(step, 1f), mulligan ? h : sh - Math.max(y, 0));
             hits.add(new Hit(r, () -> tapHandCard(c), () -> zoom(cards, c)));
@@ -394,9 +402,33 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 && prompt.getBtnOk().getText().toLowerCase().contains("keep");
     }
 
+    private static boolean chosen(final CardView c) {
+        try {
+            return MatchController.instance.isHighlighted(c);
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** What a picked hand card is picked for, from the prompt. */
+    private String chosenTag() {
+        final VPrompt prompt = screen.getActivePromptForArena();
+        final String m = prompt == null ? "" : String.valueOf(prompt.getMessage()).toLowerCase();
+        if (m.contains("bottom")) {
+            return "Bottom";
+        }
+        if (m.contains("discard")) {
+            return "Discard";
+        }
+        if (m.contains("exile")) {
+            return "Exile";
+        }
+        return "Chosen";
+    }
+
     /** First tap lifts a card so you can read it; a tap on the lifted card plays it. */
     private void tapHandCard(final CardView c) {
-        if (MatchController.instance.isSelecting() || c.getId() == liftedCard) {
+        if (MatchController.instance.isSelecting() || c.getId() == liftedCard || isMulligan()) { //choosing (or the mulligan bottom pick): one tap
             liftedCard = -1;
             if (!MatchController.instance.isSelecting()) { //casting by tapping: no target left over from an earlier drag
                 dropTargetCard = null;
@@ -1399,7 +1431,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             String keep = ok.getText();
             final int hand = me.getZoneSize(ZoneType.Hand);
             if (keep != null && keep.toLowerCase().contains("keep") && hand > 0) {
-                keep = "Keep " + Math.max(0, hand - mulligansTaken);
+                //Forge puts the cards on the bottom before asking again, so a short hand is already what you keep
+                keep = "Keep " + (hand < 7 ? hand : Math.max(0, hand - mulligansTaken));
             }
             drawBigButton(g, kx, my, mw, mh, keep, ORANGE, true);
             hits.add(new Hit(new Rectangle(kx, my, mw, mh), ok::trigger, null));
@@ -1452,6 +1485,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                     }
                 }
                 label = n == 0 ? "No Blocks" : n + (n == 1 ? " Blocker" : " Blockers");
+            } else if (main == ok && okText.equals(label) && (MatchController.instance.isSelecting() || isMulligan()
+                    || String.valueOf(pmsg).toLowerCase().contains("bottom of your library"))) {
+                label = "Done"; //finishing a choice, like Arena
             } else if (main == ok && okText.equals(label)) {
                 label = game.getStack().isEmpty() ? (game.getPlayerTurn() == me ? nextLabel(game.getPhase()) : "Pass") : "Resolve";
             }

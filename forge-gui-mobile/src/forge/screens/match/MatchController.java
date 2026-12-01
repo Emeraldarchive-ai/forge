@@ -908,8 +908,50 @@ public class MatchController extends NetworkGuiGame {
             if (arena != null) {
                 return arena;
             }
+            final OrderResult<T> ordered = arenaOrder(title, top, remainingObjectsMin, remainingObjectsMax, sourceChoices, destChoices);
+            if (ordered != null) {
+                return ordered;
+            }
         }
         return ((GuiMobile) GuiBase.getInterface()).order(title, top, remainingObjectsMin, remainingObjectsMax, sourceChoices, destChoices, showRememberCheckbox);
+    }
+
+    /** Arena's "tap them in order" screen for simultaneous triggers and cards going back in a set order. */
+    private <T> OrderResult<T> arenaOrder(final String title, final String top, final int remMin, final int remMax,
+                                          final List<T> source, final List<T> dest) {
+        if (remMin != 0 || remMax != 0 || !EmeraldArenaAsk.canAsk()) {
+            return null;
+        }
+        final List<T> items = new ArrayList<>();
+        if (source != null) {
+            items.addAll(source);
+        }
+        if (dest != null) {
+            items.addAll(dest);
+        }
+        if (items.size() < 2 || items.size() > 12) {
+            return null;
+        }
+        final List<String> labels = new ArrayList<>();
+        final List<CardView> cards = new ArrayList<>();
+        for (final T t : items) {
+            String l = EmeraldArenaAsk.labelFor(t);
+            final int cut = l.indexOf(" [");
+            if (t instanceof SpellAbilityView && cut > 0) {
+                l = l.substring(0, cut);
+            }
+            labels.add(l);
+            cards.add(EmeraldArenaAsk.cardFor(t));
+        }
+        final List<Integer> order = EmeraldArenaAsk.askOrder(title, top, labels, cards);
+        if (order == null) {
+            return null;
+        }
+        final List<T> res = new ArrayList<>();
+        for (final Integer i : order) {
+            res.add(items.get(i));
+        }
+        return new OrderResult<>(res, false);
     }
 
     @Override
