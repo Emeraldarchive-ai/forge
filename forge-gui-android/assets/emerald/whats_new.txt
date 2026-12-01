@@ -1,4 +1,9 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.17
+- Arena's end screen: the big VICTORY / DEFEAT banner stays up with your gems and XP, and one Continue button takes you back (or to the next game). The game log is a small button in the corner.
+- The skull now reads the cards' real effects (triggers like -1/-1 when blocked, first strike, pump effects, protection), using Forge's own combat predictor.
+- Your spread-out hand stays clear of the main button.
+
 ## V.16
 - Battles are laid out exactly like MTG Arena on a phone: the same card, land and creature sizes for each side, your graveyard and library beside your picture, a tight hand that spreads out and shows the card big when you touch it, the big stack card on the right, Arena's button and phase icons, and plain prompt text.
 - No more old pop-up boxes in battle: choosing a mode, an ability, a colour or card type, a player, a number or X (big number with - / + and a slider), and splitting combat damage or dividing damage between targets all have Arena-style screens.
