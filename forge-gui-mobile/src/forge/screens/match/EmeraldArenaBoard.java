@@ -189,6 +189,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             drawTimer(g, game, me);
             drawTurnBanner(g, game, me);
             drawGear(g);
+            drawToast(g);
             drawDragged(g);
             drawZonePanel(g);
             drawIntro(g, game, bottomPanel, them);
@@ -202,6 +203,38 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             e.printStackTrace(); //never take the match down with a drawing problem
         }
         Gdx.graphics.requestRendering(); //glows and banners move
+    }
+
+    // ---- notices: Forge's little rule messages ("can't be blocked with 1 creature") as an Arena toast ----
+    private static volatile String toastText;
+    private static volatile long toastAt;
+
+    /** Shows a short notice over the board. @return false when the Arena board isn't showing (Forge's box is used) */
+    public static boolean toast(final String message) {
+        final MatchScreen view = MatchController.getView();
+        if (view == null || !view.isArena() || message == null || message.isEmpty() || message.length() > 300) {
+            return false;
+        }
+        toastText = message.replaceAll("\\(\\d+\\)", "").replaceAll("\\s+", " ").trim();
+        toastAt = System.currentTimeMillis();
+        Gdx.graphics.requestRendering();
+        return true;
+    }
+
+    private void drawToast(final Graphics g) {
+        final String text = toastText;
+        final long age = System.currentTimeMillis() - toastAt;
+        if (text == null || age > 3500L) {
+            return;
+        }
+        final float a = age < 200L ? age / 200f : age > 3000L ? (3500L - age) / 500f : 1f;
+        final FSkinFont f = FSkinFont.get(12);
+        final float tw = Math.min(sw * 0.5f, f.getBounds(text).width + sh * 0.08f);
+        final float th = sh * 0.075f * (f.getBounds(text).width + sh * 0.08f > sw * 0.5f ? 1.6f : 1f);
+        final float x = sw / 2f - tw / 2f, y = sh * 0.36f - th / 2f;
+        pill(g, false, 0.55f, 0.08f, 0.06f, 0.92f * a, x, y, tw, th);
+        pill(g, true, 1f, 0.7f, 0.6f, 0.8f * a, x, y, tw, th);
+        g.drawText(text, f, new Color(1f, 1f, 1f, a), x + sh * 0.03f, y, tw - sh * 0.06f, th, true, Align.center, true);
     }
 
     private static float now() {

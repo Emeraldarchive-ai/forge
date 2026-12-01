@@ -776,6 +776,9 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public void message(final String message, final String title) {
+        if (EmeraldArenaBoard.toast(message)) {
+            return; //Arena battles: a short notice on the board instead of a box to tap away
+        }
         SOptionPane.showMessageDialog(message, title);
     }
 
