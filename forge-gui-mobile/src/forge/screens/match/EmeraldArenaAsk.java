@@ -714,7 +714,7 @@ public final class EmeraldArenaAsk {
         resetRect = new Rectangle(autoRect.x + bw + sh * 0.03f, autoRect.y, bw * 0.8f, bh);
         bigButton(g, resetRect, "Reset", GREY);
         if (maySkip) {
-            skipRect = new Rectangle(sw - sh * 0.04f - bw * 0.8f, sh * 0.03f + sh * 0.1f, bw * 0.8f, bh);
+            skipRect = new Rectangle(sw - sh * 0.04f - bw * 0.8f, sh * 0.20f, bw * 0.8f, bh); //below Hide
             bigButton(g, skipRect, "Skip", GREY);
         }
     }
