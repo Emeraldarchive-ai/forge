@@ -25,13 +25,16 @@ public final class AdventureBackgroundResolver {
         PointOfInterest pointOfInterest = gameScene.getMapPOI();
         String location = gameScene.getAdventurePlayerLocation(false, true);
         FSkinTexture background = getLocationBackground(location);
+        //Emerald playmats come first: one folder per kind of place (cave, forest...), picked at random each fight
+        final String playmats = emeraldPlaymatFolder(location);
         if (!Config.instance().isExtraBattleBackgroundsEnabled()) {
-            return background;
+            return playmats == null ? background : background.getRandomAdventureBackground(null, List.of(playmats));
         }
         String biome = pointOfInterest == null ? null
                 : gameScene.getBiomeByPosition(pointOfInterest.getPosition());
 
         List<String> preferredFolders = new ArrayList<>();
+        addIfPresent(preferredFolders, playmats);
         EnemySprite enemy = DuelScene.instance().getEnemy();
         String pointName = pointOfInterest == null ? null : pointOfInterest.getData().name;
         if (enemy != null) {
@@ -56,6 +59,25 @@ public final class AdventureBackgroundResolver {
         return background.getRandomAdventureBackground(
                 "waste".equals(biome) ? "colorless" : biome,
                 preferredFolders);
+    }
+
+    /** The Emerald playmat folder for this kind of place, or null when it has no pictures. */
+    private static String emeraldPlaymatFolder(final String location) {
+        final String name = switch (location == null ? "" : location) {
+            case "green" -> "forest";
+            case "black" -> "swamp";
+            case "red" -> "mountain";
+            case "blue" -> "island";
+            case "white" -> "plains";
+            case "waste" -> "wastes";
+            case "cave", "dungeon", "castle" -> location;
+            default -> "common";
+        };
+        final String folder = "emerald/" + name;
+        final java.io.File dir = new java.io.File(forge.localinstance.properties.ForgeConstants.ADVENTURE_COMMON_DIR
+                + forge.localinstance.properties.ForgeConstants.SKIN_DIR + "battle_backgrounds/" + folder);
+        final String[] files = dir.list();
+        return files != null && files.length > 0 ? folder : null;
     }
 
     private static void addIfPresent(List<String> backgrounds, String background) {
