@@ -216,18 +216,18 @@ public class InventoryScene extends UIScene {
         int initialCost;
         try {
             // TODO: Apply modifiers from reputation..
-            initialCost = (int) (data.cost * 0.4f);
+            initialCost = (int) (forge.adventure.util.EmeraldPrices.scaled(data.cost) * 0.4f);
         } catch (Exception e) {
-            initialCost = 500;
+            initialCost = forge.adventure.util.EmeraldPrices.scaled(500);
         }
         if (Current.player().getGold() < initialCost) {
-            showDialog(createGenericDialog("", Forge.getLocalizer().getMessage("lblNotEnoughCredits") + "\n[+GoldCoin] " + initialCost,
+            showDialog(createGenericDialog("", Forge.getLocalizer().getMessage("lblNotEnoughCredits") + "\n" + forge.adventure.util.EmeraldPrices.money(initialCost),
                 Forge.getLocalizer().getMessage("lblOK"), null, this::removeDialog, null));
             return;
         }
         final int cost = initialCost;
         showDialog(createGenericDialog("", "[+" + data.iconName + "] " + data.getDisplayName() + "\n" +
-            Forge.getLocalizer().getMessage("lblRepairCost", "[+GoldCoin] " + cost),
+            Forge.getLocalizer().getMessage("lblRepairCost", forge.adventure.util.EmeraldPrices.money(cost)),
             Forge.getLocalizer().getMessage("lblYes"),
             Forge.getLocalizer().getMessage("lblNo"), () -> {
                 if (data.isCracked) {

@@ -199,7 +199,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         this.difficultyData.goldLoss = difficultyData.goldLoss;
         this.difficultyData.lifeLoss = difficultyData.lifeLoss;
 
-        gold = difficultyData.startingMoney;
+        gold = forge.adventure.util.EmeraldPrices.scaled(difficultyData.startingMoney);
         name = n;
         heroRace = race;
         avatarIndex = avatar;
@@ -1211,7 +1211,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
 
     public int falseLifeCost() {
         int ret = 200 + (int) (50 * getStatistic().winLossRatio());
-        return ret < 0 ? 250 : ret;
+        return forge.adventure.util.EmeraldPrices.scaled(ret < 0 ? 250 : ret);
     }
 
     public void heal(int amount) {
@@ -1418,6 +1418,12 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
     public int cardSellPrice(PaperCard card) {
         if (card.hasNoSellValue()) {
             return 0;
+        }
+
+        //Emerald's Forge: a game store's buylist on the card's real TCGplayer price
+        final int market = forge.adventure.util.EmeraldPrices.cardCents(card);
+        if (market > 0) {
+            return Math.min(forge.adventure.util.EmeraldPrices.buylistCents(market), getGoldRoom());
         }
 
         int basePrice = (int) (CardUtil.getCardPrice(card) * difficultyData.sellFactor);

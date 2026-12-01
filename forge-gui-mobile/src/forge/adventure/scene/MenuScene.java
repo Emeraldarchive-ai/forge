@@ -69,8 +69,8 @@ public class MenuScene extends UIScene {
                 Current.player().heal(E.addLife);
             }
             if (E.addGold != 0) { //Gives (positive or negative) gold to the player.
-                if (E.addGold > 0) Current.player().giveGold(E.addGold);
-                else Current.player().takeGold(-E.addGold);
+                if (E.addGold > 0) Current.player().giveGold(forge.adventure.util.EmeraldPrices.scaled(E.addGold));
+                else Current.player().takeGold(forge.adventure.util.EmeraldPrices.scaled(-E.addGold));
             }
             if (E.addShards != 0) { //Gives (positive or negative) mana shards to the player.
                 if (E.addShards > 0) Current.player().addShards(E.addShards);
@@ -215,7 +215,7 @@ public class MenuScene extends UIScene {
                 } else if (condition.not) return false;
             }
             if (condition.hasGold != 0) { //Check for at least X gold.
-                if (player.getGold() < condition.hasGold) {
+                if (player.getGold() < forge.adventure.util.EmeraldPrices.scaled(condition.hasGold)) {
                     if (!condition.not) return false;
                 } else if (condition.not) return false;
             }

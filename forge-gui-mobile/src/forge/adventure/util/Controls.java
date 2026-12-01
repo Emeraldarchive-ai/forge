@@ -731,7 +731,7 @@ public class Controls {
                 });
             } else {
                 currencyAmount = Current.player().getGold();
-                currencyIcon = "[+Gold] "; //fix space since gold sprite is wider than a single glyph
+                currencyIcon = ""; //fix space since gold sprite is wider than a single glyph
                 Current.player().onGoldChange(() -> {
                 if (!isInitializing) { // Avoid unwanted call to update() during scene initialization, triggering animation
                     update(AdventurePlayer.current().getGold(), true);
@@ -807,8 +807,13 @@ public class Controls {
 
         private TextraLabel getUpdateLabel(int newAmount) {
             int delta = newAmount - currencyAmount;
-            String updateText = delta == 0 ? "" : (delta < 0 ? NEGDECOR + delta * -1 : POSDECOR + delta);
+            String updateText = delta == 0 ? "" : (delta < 0 ? NEGDECOR + fmt(delta * -1) : POSDECOR + fmt(delta));
             return newTextraLabel(getLabelText(newAmount, updateText));
+        }
+
+        /** Shards as a count, money as dollars and cents. */
+        private String fmt(int amount) {
+            return isShards ? String.valueOf(amount) : forge.adventure.util.EmeraldPrices.money(amount);
         }
 
         private String getLabelText(int amount) {
@@ -817,16 +822,16 @@ public class Controls {
 
         private String getLabelText(int amount, String updateText) {
             if (updateText == null || updateText.isEmpty()) {
-                String cachedBase = currencyStringsMap.get(amount + currencyIcon);
+                String cachedBase = currencyStringsMap.get(amount + "|" + currencyIcon);
                 if (cachedBase == null) {
-                    cachedBase = amount + " " + currencyIcon;
-                    currencyStringsMap.put(amount + currencyIcon, cachedBase);
+                    cachedBase = fmt(amount) + (currencyIcon.isEmpty() ? "" : " " + currencyIcon);
+                    currencyStringsMap.put(amount + "|" + currencyIcon, cachedBase);
                 }
                 return cachedBase;
             }
 
             // This only executes for a brief second while the update or animation started
-            return amount + " " + currencyIcon + updateText;
+            return fmt(amount) + (currencyIcon.isEmpty() ? "" : " " + currencyIcon) + updateText;
         }
 
         private void replaceLabel(TextraLabel newLabel) {

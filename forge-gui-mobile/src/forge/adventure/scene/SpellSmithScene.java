@@ -58,7 +58,7 @@ public class SpellSmithScene extends UIScene {
     private int cost_low = -1;
     private int cost_high = 9999;
     //Other
-    private final float basePrice = 125f;
+    private final float basePrice = 125f * forge.adventure.util.EmeraldPrices.SCALE;
     private int currentPrice = 0;
     private int lockedPrice = 0;
 
@@ -418,7 +418,7 @@ public class SpellSmithScene extends UIScene {
         poolSize.setText(((cardPool.size() > 0 ? "[/][FOREST]" : "[/][RED]")) + cardPool.size() + " possible card" + (cardPool.size() > 1 ? "s" : ""));
         currentPrice = (int) totalCost;
         currentShardPrice = (int) (totalCost * 0.2f); //Intentionally rounding up via the cast to int
-        pullUsingGold.setText("[+Pull][+goldcoin] "+ currentPrice);
+        pullUsingGold.setText("[+Pull] "+ forge.adventure.util.EmeraldPrices.money(currentPrice));
         pullUsingShards.setText("[+Pull][+shards]" + currentShardPrice);
         pullUsingGold.setDisabled(!(cardPool.size() > 0) || Current.player().getGold() < totalCost);
         pullUsingShards.setDisabled(!(cardPool.size() > 0) || Current.player().getShards() < currentShardPrice);
