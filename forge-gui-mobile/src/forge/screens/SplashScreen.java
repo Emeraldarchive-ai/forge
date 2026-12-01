@@ -385,6 +385,19 @@ public class SplashScreen extends FContainer {
             add(btnHome);
             btnAdventure.setBounds(btn_x, btn_y + height + padding + mody / 1.4f, btn_w, height);
             add(btnAdventure);
+            if (!EmeraldLogin.isLoggedIn()) {
+                //Emerald's Forge: Log In first; the mode buttons appear once the code is right
+                btnHome.setVisible(false);
+                btnAdventure.setVisible(false);
+                final float midY = (btnHome.getTop() + btnAdventure.getBottom()) / 2f;
+                final float lh = height * 1.1f, lw = Math.min(btn_w, getWidth() * 0.4f);
+                final EmeraldLogin login = new EmeraldLogin(new com.badlogic.gdx.math.Rectangle(getWidth() / 2f - lw / 2f, midY - lh / 2f, lw, lh), () -> {
+                    btnHome.setVisible(true);
+                    btnAdventure.setVisible(true);
+                });
+                login.setBounds(0, 0, getWidth(), getHeight());
+                add(login);
+            }
         }
         if (emerald) {
             emeraldLogoBottom = Math.min(btnHome.getTop(), btnAdventure.getTop()) - getHeight() * 0.03f;

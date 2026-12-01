@@ -521,7 +521,11 @@ public class Forge implements ApplicationListener {
                         //selection transition
                         setTransitionScreen(new TransitionScreen(() -> {
                             boolean openedRealScreen;
-                            if (createNewAdventureMap) {
+                            if (!forge.screens.EmeraldLogin.isLoggedIn() && splashScreen != null) {
+                                //Emerald's Forge: nobody gets in without the access code, whatever the start-up mode
+                                splashScreen.setShowModeSelector(true);
+                                openedRealScreen = false;
+                            } else if (createNewAdventureMap) {
                                 openAdventure();
                                 clearSplashScreen();
                                 openedRealScreen = true;
