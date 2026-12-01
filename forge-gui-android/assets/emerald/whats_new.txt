@@ -1,7 +1,7 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.15
 - New battle playmats: every fight plays on a scene that matches where you are, a different one each time: caves (13), forests (15), mountains (14), plains (20), swamps (7), the wastes (9) and islands (11).
-- New launch screen: the first picture when the game opens is now the Emerald's Forge logo on emerald crystals, made for the sideways screen (the old one was stretched and blurry).
+- New launch screen: the first picture when the game opens is now the Emerald's Forge logo over a green nebula, made for the sideways screen (the old one was stretched and blurry).
 ## V.14
 - Arena-style battles in Adventure fights and duels: one playmat, portraits in the corners with your life beside them, your hand fanned at the bottom (tap to lift, tap again or drag up to play), creatures and lands as tiles (lands of the same name stack up), the stack on the right, a phase icon row with one big button (To Combat, Next, Resolve, No Attacks, All Attack...), turn banners, attack arrows and targeting lines, damage numbers.
 - Drag a creature up to attack with it. Pay mana with Auto, or tap your lands yourself. Cards you can play get a blue outline, and targets you can pick light up.
