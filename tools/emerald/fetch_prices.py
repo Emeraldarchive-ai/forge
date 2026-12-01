@@ -12,7 +12,15 @@ Writes two small tab-separated files the game ships in res/emerald/:
       daily public copy of TCGplayer's API data. Rules followed: custom User-Agent, 100 ms between
       requests, about one pull a day (the workflow caches the result by tcgcsv's last-updated stamp).
 
-Usage: fetch_prices.py OUT_DIR [--cards] [--sealed]   (both when neither flag is given)
+  products.tsv.gz       What is inside every sealed product, and the decklists they contain.
+      Source: MTGJSON's AllPrintings (sealedProduct + decks), matched to TCGplayer by product id.
+        P  UUID  SET  CATEGORY  SUBTYPE  TCG_ID  NAME  CONTENTS_JSON
+        D  SET  DECK_NAME  DECK_TYPE        (a decklist; its cards follow)
+        C  SECTION(C/M/S)  COUNT  SET  NUMBER  FOIL(0/1)  NAME
+      CONTENTS_JSON: {"sealed":[[count,uuid,name,set]], "deck":[[set,name]], "card":[[set,number,foil,name]],
+                      "pack":[[set,code]], "variable":[[[weight,{...same keys...}], ...]], "other":[name]}
+
+Usage: fetch_prices.py OUT_DIR [--cards] [--sealed] [--products]   (all when no flag is given)
 """
 import gzip
 import json
@@ -131,6 +139,79 @@ def fetch_sealed(out_dir):
     print(f"Wrote {len(rows)} sealed prices to {path} with {requests} requests")
 
 
+def _contents(c):
+    """MTGJSON sealed-product contents, made compact (see the header)."""
+    out = {}
+    for x in c.get("sealed") or []:
+        out.setdefault("sealed", []).append([int(x.get("count") or 1), x.get("uuid", ""), x.get("name", ""), (x.get("set") or "").upper()])
+    for x in c.get("deck") or []:
+        out.setdefault("deck", []).append([(x.get("set") or "").upper(), x.get("name", "")])
+    for x in c.get("card") or []:
+        out.setdefault("card", []).append([(x.get("set") or "").upper(), x.get("number", ""), 1 if x.get("foil") else 0, x.get("name", "")])
+    for x in c.get("pack") or []:
+        out.setdefault("pack", []).append([(x.get("set") or "").upper(), x.get("code", "")])
+    for x in c.get("other") or []:
+        out.setdefault("other", []).append(x.get("name", ""))
+    for v in c.get("variable") or []:
+        group = []
+        for cfg in v.get("configs") or []:
+            vc = (cfg.get("variable_config") or [{}])[0]
+            group.append([float(vc.get("weight") or vc.get("chance") or 1), _contents(cfg)])
+        if group:
+            out.setdefault("variable", []).append(group)
+    return out
+
+
+def _deck_refs(c, acc):
+    for x in c.get("deck") or []:
+        acc.add(((x.get("set") or "").upper(), x.get("name", "")))
+    for v in c.get("variable") or []:
+        for cfg in v.get("configs") or []:
+            _deck_refs(cfg, acc)
+
+
+def fetch_products(out_dir):
+    import lzma
+    meta = json.loads(get("https://mtgjson.com/api/v5/Meta.json"))
+    stamp = (meta.get("meta") or meta.get("data") or {}).get("date", "")
+    raw = get("https://mtgjson.com/api/v5/AllPrintings.json.xz", timeout=900)
+    data = json.loads(lzma.decompress(raw))["data"]
+    del raw
+    cards = {}
+    for code, s in data.items():
+        for c in s.get("cards") or []:
+            cards[c["uuid"]] = (code.upper(), c.get("number", ""), c.get("name", "").replace("\t", " "))
+    rows, decks_wanted = [], set()
+    for code, s in data.items():
+        for p in s.get("sealedProduct") or []:
+            if p.get("subtype") == "mtgo_redemption" or not p.get("contents"):
+                continue
+            tcg = (p.get("identifiers") or {}).get("tcgplayerProductId") or ""
+            _deck_refs(p["contents"], decks_wanted)
+            name = (p.get("name") or "").replace("\t", " ")
+            rows.append("\t".join(["P", p["uuid"], (p.get("setCode") or code).upper(), p.get("category") or "", p.get("subtype") or "",
+                                   str(tcg), name, json.dumps(_contents(p["contents"]), separators=(",", ":"))]))
+    ndecks = 0
+    for code, s in data.items():
+        for d in s.get("decks") or []:
+            key = (code.upper(), d.get("name", ""))
+            if key not in decks_wanted:
+                continue
+            ndecks += 1
+            rows.append("\t".join(["D", code.upper(), d.get("name", "").replace("\t", " "), d.get("type") or ""]))
+            for sec, board in (("C", "commander"), ("M", "mainBoard"), ("S", "sideBoard")):
+                for e in d.get(board) or []:
+                    c = cards.get(e.get("uuid"))
+                    if c:
+                        rows.append("\t".join(["C", sec, str(int(e.get("count") or 1)), c[0], c[1], "1" if e.get("isFoil") else "0", c[2]]))
+    path = os.path.join(out_dir, "products.tsv.gz")
+    with gzip.open(path, "wt", encoding="utf-8", compresslevel=9) as f:
+        f.write(f"#mtgjson {stamp}\n")
+        f.write("\n".join(rows) + "\n")
+    nprod = sum(1 for r in rows if r.startswith("P\t"))
+    print(f"Wrote {nprod} products and {ndecks} decklists to {path} ({os.path.getsize(path) // 1024} KB)")
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     flags = set(sys.argv[2:])
@@ -139,7 +220,7 @@ def main():
     work = out.rstrip("/") + ".partial"
     os.makedirs(work, exist_ok=True)
     failed = False
-    for want, fn in (("--cards", fetch_cards), ("--sealed", fetch_sealed)):
+    for want, fn in (("--cards", fetch_cards), ("--sealed", fetch_sealed), ("--products", fetch_products)):
         if flags and want not in flags:
             continue
         try:

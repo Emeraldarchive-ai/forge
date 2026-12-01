@@ -106,47 +106,20 @@ public class AdventureDeckEditor extends FDeckEditor {
 
         @Override
         public List<CardEdition> getBasicLandSets(Deck currentDeck) {
-            List<CardEdition> unlockedEditions = new ArrayList<>();
-
-            // Loop through Landscapes and add them to unlockedEditions
-            Map<String, CardEdition> editionsByName = new HashMap<>();
-            for (CardEdition e : FModel.getMagicDb().getEditions()) {
-                editionsByName.put(e.getName().toLowerCase(), e);
-                editionsByName.put(e.getName().replace(":", "").toLowerCase(), e); //TODO: Proper item migration support. This is just there to fix one typo'd item name
-                editionsByName.put(e.getName().replace("'", "").toLowerCase(), e);
-            }
-            // Older names of renamed items, still present in saved games
-            editionsByName.put("thrones of eldraine", FModel.getMagicDb().getEditions().get("ELD"));
-            editionsByName.put("magic 2021", FModel.getMagicDb().getEditions().get("M21"));
-            editionsByName.put("sixth edition", FModel.getMagicDb().getEditions().get("6ED"));
-
-            String sketchbookPrefix = "landscape sketchbook - ";
-            for (ItemData itemData : AdventurePlayer.current().getItems()) {
-                if (itemData == null)
-                    continue;
-                String itemName = itemData.name;
-                if (!itemName.toLowerCase().startsWith(sketchbookPrefix)) {
-                    continue;
-                }
-
-                // Extract the set name after the prefix
-                String setName = itemName.substring(sketchbookPrefix.length()).trim();
-                CardEdition edition = editionsByName.get(setName.toLowerCase());
-
-                // Add the edition if found and it has basic lands
-                if (edition != null && edition.hasBasicLands()) {
-                    unlockedEditions.add(edition);
+            //Emerald's Forge: basic lands are bought like every other card, so the land sets offered are the ones
+            //whose basics you own, most first
+            Map<CardEdition, Integer> owned = new HashMap<>();
+            for (Map.Entry<PaperCard, Integer> e : Current.player().getCards()) {
+                PaperCard c = e.getKey();
+                if (c.isVeryBasicLand()) {
+                    CardEdition ed = FModel.getMagicDb().getEditions().get(c.getEdition());
+                    if (ed != null)
+                        owned.merge(ed, e.getValue(), Integer::sum);
                 }
             }
-
-            // Add the default edition unless it's already unlocked above
-            String defaultArtSetCode = Config.instance().getConfigData().defaultBasicLandSet;
-            CardEdition defaultArtEdition = FModel.getMagicDb().getEditions().get(defaultArtSetCode);
-            if (!unlockedEditions.contains(defaultArtEdition)) {
-                unlockedEditions.add(defaultArtEdition);
-            }
-
-            return unlockedEditions;
+            List<CardEdition> sets = new ArrayList<>(owned.keySet());
+            sets.sort((a, b) -> owned.get(b) - owned.get(a));
+            return sets;
         }
     }
 
@@ -985,46 +958,85 @@ public class AdventureDeckEditor extends FDeckEditor {
         return this.deckHeader;
     }
 
+    /** Basic lands you own that aren't in this deck. */
+    private int ownedBasicsAvailable() {
+        CatalogPage catalog = getCatalogPage();
+        if (catalog == null)
+            return 0;
+        int n = 0;
+        for (Map.Entry<PaperCard, Integer> e : catalog.getCardPool()) {
+            if (e.getKey().isVeryBasicLand())
+                n += e.getValue();
+        }
+        return n;
+    }
+
+    private static final String NO_FREE_LANDS = "Basic lands are bought like any other card now: get them from packs, bundles (their land packs), "
+            + "Deck Builder's Toolkits and precon decks in the Store.";
+
+    @Override
+    protected void showAddBasicLandsDialog() {
+        if (!isLimitedEditor() && ownedBasicsAvailable() == 0) {
+            forge.toolbox.FOptionPane.showMessageDialog("You don't have any basic lands to add.\n\n" + NO_FREE_LANDS, "Basic Lands");
+            return;
+        }
+        super.showAddBasicLandsDialog();
+    }
+
     @Override
     protected void addChosenBasicLands(CardPool landsToAdd) {
-        if (isLimitedEditor())
-            super.addChosenBasicLands(landsToAdd);
-
-        //Take the basic lands from the player's collection if they have them. If they need more, create unsellable copies.
-        CatalogPage catalog = getCatalogPage();
-        if (catalog != null) { // TODO find out why this is null on some devices since it shouldn't be null
-            CardPool requiredNewLands = new CardPool();
-            CardPool landsToMove = new CardPool();
-            ItemPool<PaperCard> availablePool = catalog.getCardPool();
-            for (Map.Entry<PaperCard, Integer> entry : landsToAdd) {
-                int needed = entry.getValue();
-                PaperCard card = entry.getKey();
-                int moveableSellable = Math.min(availablePool.count(card), needed);
-                landsToMove.add(card, moveableSellable);
-                needed -= moveableSellable;
-                if (needed <= 0)
-                    continue;
-                // the copies made here are new cards for the player, so they follow the exclusions
-                PaperCard allowed = CardUtil.allowedPrint(card);
-                if (allowed == null)
-                    continue;
-                PaperCard unsellable = allowed.getNoSellVersion();
-                //It'd probably be better to do some kind of fuzzy search that matches prints but ignores flags.
-                //But for now, unsellable is the only one that should matter here.
-                int moveableUnsellable = Math.min(availablePool.count(unsellable), needed);
-                landsToMove.add(unsellable, needed); //We'll acquire the rest later.
-                if (needed > moveableUnsellable)
-                    requiredNewLands.add(unsellable, needed - moveableUnsellable);
-            }
-            if (!requiredNewLands.isEmpty())
-                Current.player().addCards(requiredNewLands);
-            catalog.refresh();
-            catalog.moveCards(landsToMove, getMainDeckPage());
+        if (isLimitedEditor()) {
+            super.addChosenBasicLands(landsToAdd); //events hand out lands, like a real land station
+            return;
         }
+        //Emerald's Forge: only lands you own. The art you picked first, then your other printings of that land.
+        CatalogPage ownedCatalog = getCatalogPage();
+        if (ownedCatalog == null)
+            return;
+        CardPool left = new CardPool();
+        left.addAll(ownedCatalog.getCardPool());
+        CardPool moving = new CardPool();
+        StringBuilder short_ = new StringBuilder();
+        for (Map.Entry<PaperCard, Integer> entry : landsToAdd) {
+            PaperCard want = entry.getKey();
+            int needed = entry.getValue();
+            List<PaperCard> options = new ArrayList<>();
+            for (Map.Entry<PaperCard, Integer> e : left) {
+                if (e.getKey().getName().equals(want.getName()))
+                    options.add(e.getKey());
+            }
+            options.sort((a, b) -> rank(a, want) - rank(b, want));
+            for (PaperCard c : options) {
+                if (needed <= 0)
+                    break;
+                int take = Math.min(needed, left.count(c));
+                if (take <= 0)
+                    continue;
+                moving.add(c, take);
+                left.remove(c, take);
+                needed -= take;
+            }
+            if (needed > 0)
+                short_.append("\n").append(needed).append(" ").append(want.getName());
+        }
+        if (!moving.isEmpty()) {
+            ownedCatalog.refresh();
+            ownedCatalog.moveCards(moving, getMainDeckPage());
+        }
+        if (short_.length() > 0)
+            forge.toolbox.FOptionPane.showMessageDialog("You don't own enough lands for that. Missing:" + short_ + "\n\n" + NO_FREE_LANDS, "Basic Lands");
+    }
+
+    /** The printing asked for first, then the same set, then anything. */
+    private static int rank(PaperCard c, PaperCard want) {
+        boolean sameSet = c.getEdition().equals(want.getEdition());
+        return sameSet ? (c.getArtIndex() == want.getArtIndex() ? 0 : 1) : 2;
     }
 
     @Override
     protected PaperCard supplyPrintForImporter(PaperCard missingCard) {
+        if (!isLimitedEditor())
+            return null; //Emerald's Forge: no free basic lands from a pasted decklist either
         PaperCard out = super.supplyPrintForImporter(missingCard);
         if (out != null)
             out = CardUtil.allowedPrint(out);

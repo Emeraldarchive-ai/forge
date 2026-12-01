@@ -1,4 +1,9 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.19
+- The Store sells everything now, not just boosters: Commander and precon decks, starter and beginner boxes, bundles, prerelease kits, Deck Builder's Toolkits, gift boxes and Secret Lair drops, each with what is really inside it and its TCGplayer price. New Decks, Kits and Secret Lair tabs.
+- What you buy goes to Packs to open: every booster, every deck and land pack, and the promo cards. A deck you open is also saved in a free deck slot, ready to play.
+- Basic lands aren't free any more: Add Basic Lands only adds lands you own, in the art you own. Get lands from packs, bundles, toolkits and precon decks. Events still hand out lands.
+
 ## V.18
 - Log In at the start: tap Log In and enter the access code to get into the game.
 - Adventure runs on real money now: dollars and cents instead of gold. Winnings come as cash with change (bills and coins), a few dollars from weak enemies, $10-$50 from tough ones, $100s from bosses. Old gold carries over at 100 gold = $1.
