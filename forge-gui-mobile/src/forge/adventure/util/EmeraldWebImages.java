@@ -72,8 +72,7 @@ public final class EmeraldWebImages {
         if (pending.add(url)) {
             POOL.execute(() -> {
                 final File jpg = new File(f.getPath() + ".jpg");
-                boolean ok = download(bigger(url), jpg) || download(url, jpg);
-                ok = ok && cutOut(jpg, f);
+                final boolean ok = (download(bigger(url), jpg) || download(url, jpg)) && cutOut(jpg, f);
                 jpg.delete();
                 Gdx.app.postRunnable(() -> {
                     pending.remove(url);
