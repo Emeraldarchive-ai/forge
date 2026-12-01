@@ -1,5 +1,10 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.14
+- Arena-style battles in Adventure fights and duels: one playmat, round life badges, portraits in the corners, your hand fanned at the bottom (tap to lift, tap again or drag up to play), creatures and lands as tiles, the stack on the right, a phase icon row with one big button (To Combat, Next, Resolve, No Attacks, All Attack...), turn banners, attack arrows and targeting lines, damage numbers.
+- A VS screen before each battle, Play First / Draw First in the middle, and the mulligan hand shown big.
+- Auto Pass skips the moments you can't do anything; tap Full Control (above the phase icons) to stop at every step.
+- Online duels have a timer: take too long and a rope burns down the middle; 3 timeouts lose the game.
+- Tap your graveyard or exile to see them laid out, then Done. Switch the whole look off in Settings ("Arena-style battles").
 - Fixed: opening Duel could still crash ("ConcurrentModificationException ... DeckPreferences") while the lobby loaded the decks.
 ## V.13
 - Card music: in Customize > Music, showcase a song on your profile card. It plays while the card is open (yours, or your friend's in a duel) and the card says "Now playing" with its name. Any song from the Adventure menu, the pause menu or the main theme; more songs are coming to the Shop.
