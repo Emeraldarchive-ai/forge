@@ -78,6 +78,12 @@ public class EmeraldStoreScreen extends FScreen {
     protected void doLayout(final float startY, final float width, final float height) {
     }
 
+    /** Full screen in landscape: no home-screen menu beside it. */
+    @Override
+    public FScreen getLandscapeBackdropScreen() {
+        return null;
+    }
+
     @Override
     public void onActivate() {
         super.onActivate();
@@ -495,6 +501,7 @@ public class EmeraldStoreScreen extends FScreen {
             return true;
         }
         if (backRect != null && backRect.contains(x, y)) {
+            EmeraldStoreScene.instance().leave(); //switchToLast doesn't call leave: free pictures, stop drawing this screen
             Forge.switchToLast();
             return true;
         }

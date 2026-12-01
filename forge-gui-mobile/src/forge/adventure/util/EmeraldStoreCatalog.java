@@ -123,7 +123,8 @@ public final class EmeraldStoreCatalog {
 
     private static final String[] FOREIGN = {"japanese", "chinese", "korean", "german", "french", "italian", "spanish",
             "portuguese", "russian", "case", "sleeved", "blister", "gift", "starter kit", "commander", "secret lair",
-            "prerelease", "theme booster", "jumpstart", "deck", "omega", "mini", "draft night", "beginner", "arena"};
+            "prerelease", "theme booster", "jumpstart", "deck", "omega", "mini", "draft night", "beginner", "arena", "sample",
+            " tin", "tins ", "pinfinity", " pin ", "playmat", "sleeves", "dice", "token", "topper", "life counter", "display case", "bundle case", "art card", "scene box", "gift box", "build-a-box", "box set", "anthology"};
 
     /** What a TCGplayer product is, or null for things the store doesn't open (decks, cases, foreign...). */
     private static Product classify(final CardEdition ed, final EmeraldPrices.Sealed s) {
