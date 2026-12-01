@@ -556,7 +556,8 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 Sprite item = Config.instance().getItemSprite(reward.type.toString());
                 setItemTooltips(item, backSprite, false);
                 processSprite(backSprite, item, isRewardShop ? null :
-                        Controls.newTextraLabel("[%200]" + reward.getCount() + " " + reward.type), 0, isRewardShop ? 0 : -10, false);
+                        Controls.newTextraLabel(reward.type == Reward.Type.Gold ? cashLabel(reward.getCount()) //Emerald's Forge: cash in bills and coins
+                                : "[%200]" + reward.getCount() + " " + reward.type), 0, isRewardShop ? 0 : -10, false);
                 needsToBeDisposed = true;
                 break;
             }
@@ -1309,8 +1310,10 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 //alignment = Align.topLeft;
                 labelStyle = "dialog";
                 break;
-            case Life:
             case Gold:
+                display = "Cash";
+                break;
+            case Life:
             case Shards:
                 display = reward.type.toString();
                 break;
@@ -1741,5 +1744,21 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                     Actions.removeActor() // Remove tooltip without animation
             ));
         }
+    }
+
+    /** Emerald's Forge: "$12.37" with the bills and coins it came in. */
+    private static String cashLabel(final int cents) {
+        final StringBuilder sb = new StringBuilder("[%170]").append(forge.adventure.util.EmeraldPrices.money(cents)).append("\n[%70]");
+        final int[] n = forge.adventure.util.EmeraldPrices.breakdown(cents);
+        boolean first = true;
+        for (int i = 0; i < n.length; i++) {
+            if (n[i] == 0) {
+                continue;
+            }
+            final int d = forge.adventure.util.EmeraldPrices.DENOMINATIONS[i];
+            sb.append(first ? "" : "  ").append(n[i]).append("x").append(d >= 100 ? "$" + d / 100 : d + "c");
+            first = false;
+        }
+        return sb.toString();
     }
 }
