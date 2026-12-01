@@ -500,6 +500,18 @@ public class MatchController extends NetworkGuiGame {
         if (abilities.size() == 1) {
             return abilities.get(0);
         }
+        if (EmeraldArenaAsk.canAsk()) { //Arena battles: abilities as buttons (planeswalkers: loyalty buttons beside the card)
+            final List<String> labels = new java.util.ArrayList<>();
+            final List<CardView> cards = new java.util.ArrayList<>();
+            for (final SpellAbilityView sa : abilities) {
+                labels.add(EmeraldArenaAsk.labelFor(sa));
+                cards.add(hostCard);
+            }
+            final boolean pw = EmeraldArenaAsk.isPlaneswalker(hostCard);
+            final List<Integer> pick = EmeraldArenaAsk.askOptions(pw ? hostCard.getName() + ": choose a loyalty ability"
+                    : Forge.getLocalizer().getMessage("lblChooseAbilityToPlay"), hostCard, labels, cards, 0, 1, pw);
+            return pick.isEmpty() ? null : abilities.get(pick.get(0));
+        }
         return SGuiChoose.oneOrNone(Forge.getLocalizer().getMessage("lblChooseAbilityToPlay"), abilities);
     }
 
@@ -568,6 +580,9 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public Map<CardView, Integer> assignCombatDamage(final CardView attacker, final List<CardView> blockers, final int damage, final GameEntityView defender, final boolean overrideOrder, final boolean maySkip) {
+        if (EmeraldArenaAsk.canAsk() && blockers != null && !blockers.isEmpty() && blockers.size() <= 6) {
+            return EmeraldArenaAsk.askCombatDamage(attacker, blockers, damage, defender, overrideOrder, maySkip);
+        }
         return new WaitCallback<Map<CardView, Integer>>() {
             @Override
             public void run() {
@@ -580,6 +595,9 @@ public class MatchController extends NetworkGuiGame {
     @Override
     public Map<Object, Integer> assignGenericAmount(final CardView effectSource, final Map<Object, Integer> targets,
             final int amount, final boolean atLeastOne, final String amountLabel) {
+        if (EmeraldArenaAsk.canAsk() && targets != null && !targets.isEmpty() && targets.size() <= 6) {
+            return EmeraldArenaAsk.askAmounts(effectSource, targets, amount, atLeastOne, amountLabel);
+        }
         return new WaitCallback<Map<Object, Integer>>() {
             @Override
             public void run() {
@@ -773,11 +791,21 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public int showOptionDialog(final String message, final String title, final FSkinProp icon, final List<String> options, final int defaultOption) {
+        if (EmeraldArenaAsk.canAsk() && options != null && options.size() >= 2 && options.size() <= 24) {
+            final String q = message == null || message.isEmpty() ? title : message;
+            final List<Integer> pick = EmeraldArenaAsk.askOptions(q, null, options, null, 1, 1, false);
+            return pick.isEmpty() ? defaultOption : pick.get(0);
+        }
         return SOptionPane.showOptionDialog(message, title, icon, options, defaultOption);
     }
 
     @Override
     public String showInputDialog(final String message, final String title, final FSkinProp icon, final String initialInput, final List<String> inputOptions, boolean isNumeric) {
+        if (EmeraldArenaAsk.canAsk() && inputOptions != null && inputOptions.size() >= 2 && inputOptions.size() <= 40) {
+            final String q = message == null || message.isEmpty() ? title : message;
+            final List<Integer> pick = EmeraldArenaAsk.askOptions(q, null, inputOptions, null, 0, 1, false);
+            return pick.isEmpty() ? null : inputOptions.get(pick.get(0));
+        }
         return SOptionPane.showInputDialog(message, title, icon, initialInput, inputOptions, isNumeric);
     }
 
@@ -788,7 +816,71 @@ public class MatchController extends NetworkGuiGame {
         if (arena != null) {
             return arena == 0;
         }
+        if (EmeraldArenaAsk.canAsk() && options != null && options.size() > 3 && options.size() <= 24) {
+            final List<Integer> pick = EmeraldArenaAsk.askOptions(question, c, options, null, 1, 1, false);
+            return !pick.isEmpty() && pick.get(0) == 0;
+        }
         return FOptionPane.showCardOptionDialog(c, question, "", SOptionPane.INFORMATION_ICON, options, defaultIsYes ? 0 : 1) == 0;
+    }
+
+    /**
+     * Arena battles: anything else Forge lists (modes, colours, card types, numbers, players) as Arena screens.
+     * @return the choice, or null to let Forge's own box run
+     */
+    private static <T> List<T> askArena(final String message, final int min, final int max, final List<T> choices, final FSerializableFunction<T, String> display) {
+        if (!EmeraldArenaAsk.canAsk() || choices == null || choices.size() < 2 || choices.size() > 40 || (min == -1 && max == -1)) {
+            return null;
+        }
+        try {
+            //numbers (X, "choose a number"): the big number with - / + and a slider
+            final List<Integer> nums = new java.util.ArrayList<>();
+            boolean other = false;
+            for (int i = 0; i < choices.size(); i++) {
+                final T t = choices.get(i);
+                if (t instanceof Integer) {
+                    nums.add((Integer) t);
+                } else if (i == choices.size() - 1 && t instanceof String && !nums.isEmpty()) {
+                    other = true; //Forge's "Other..." for bigger numbers
+                } else {
+                    nums.clear();
+                    break;
+                }
+            }
+            if (nums.size() >= 3 && max <= 1 && !other) {
+                int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                for (final Integer n : nums) {
+                    lo = Math.min(lo, n);
+                    hi = Math.max(hi, n);
+                }
+                if (hi - lo + 1 == nums.size()) { //a plain run of numbers
+                    final Integer v = EmeraldArenaAsk.askNumber(message, null, lo, hi, nums.get(0), min == 0);
+                    final List<T> res = new java.util.ArrayList<>();
+                    if (v != null) {
+                        for (final T t : choices) {
+                            if (v.equals(t)) {
+                                res.add(t);
+                            }
+                        }
+                    }
+                    return res;
+                }
+            }
+            final List<String> labels = new java.util.ArrayList<>();
+            final List<CardView> cards = new java.util.ArrayList<>();
+            for (final T t : choices) {
+                labels.add(display != null ? display.apply(t) : EmeraldArenaAsk.labelFor(t));
+                cards.add(EmeraldArenaAsk.cardFor(t));
+            }
+            final List<Integer> pick = EmeraldArenaAsk.askOptions(message, null, labels, cards, Math.max(0, min), max < 0 ? choices.size() : max, false);
+            final List<T> res = new java.util.ArrayList<>();
+            for (final Integer i : pick) {
+                res.add(choices.get(i));
+            }
+            return res;
+        } catch (final RuntimeException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     @Override
@@ -796,6 +888,10 @@ public class MatchController extends NetworkGuiGame {
         final List<T> arena = EmeraldArenaChooser.tryChoices(message, min, max, choices); //Arena battles: the big card fan
         if (arena != null) {
             return arena;
+        }
+        final List<T> asked = askArena(message, min, max, choices, display);
+        if (asked != null) {
+            return asked;
         }
         return GuiBase.getInterface().getChoices(message, min, max, choices, selected, display);
     }
@@ -828,6 +924,12 @@ public class MatchController extends NetworkGuiGame {
         if (arena != null) {
             return arena.isEmpty() ? null : arena.get(0);
         }
+        if ((delayedReveal == null || delayedReveal.getCards().isEmpty()) && optionList != null && optionList.size() >= 2) {
+            final List<GameEntityView> asked = askArena(title, isOptional ? 0 : 1, 1, new java.util.ArrayList<GameEntityView>(optionList), null);
+            if (asked != null) {
+                return asked.isEmpty() ? null : asked.get(0);
+            }
+        }
         if (delayedReveal == null || delayedReveal.getCards().isEmpty()) {
             if (isOptional) {
                 return SGuiChoose.oneOrNone(title, optionList);
@@ -850,6 +952,12 @@ public class MatchController extends NetworkGuiGame {
         final List<CardView> arena = EmeraldArenaChooser.tryEntities(title, optionList, Math.max(0, min), max < 0 ? optionList.size() : max);
         if (arena != null) {
             return new java.util.ArrayList<>(arena);
+        }
+        if (delayedReveal == null && optionList != null && optionList.size() >= 2) {
+            final List<GameEntityView> asked = askArena(title, Math.max(0, min), max < 0 ? optionList.size() : max, new java.util.ArrayList<GameEntityView>(optionList), null);
+            if (asked != null) {
+                return asked;
+            }
         }
         if (delayedReveal != null) {
             reveal(delayedReveal.getMessagePrefix(), delayedReveal.getCards());

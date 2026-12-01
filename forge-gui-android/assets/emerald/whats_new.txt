@@ -1,6 +1,10 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.16
-- Battles are bigger and easier to read on a phone: larger creatures, hand cards, buttons, phase icons, portraits, life totals and text.
+- Battles are laid out exactly like MTG Arena on a phone: the same card, land and creature sizes for each side, your graveyard and library beside your picture, a tight hand that spreads out and shows the card big when you touch it, the big stack card on the right, Arena's button and phase icons, and plain prompt text.
+- No more old pop-up boxes in battle: choosing a mode, an ability, a colour or card type, a player, a number or X (big number with - / + and a slider), and splitting combat damage or dividing damage between targets all have Arena-style screens.
+- Planeswalkers: tap one to get its loyalty abilities as buttons beside the card, loyalty shows on a shield, and drag an attacker onto their planeswalker or battle to attack it.
+- A skull and red glow on every creature that will die if combat goes the way it's set up.
+- Cards you draw slide from your library into your hand, and the lands auto-pay is about to use light up gold first.
 - Fixed: playing an aura or targeted spell could pick a target you never chose (it took whatever was under your finger when you let go). Now a card only targets what you drop it on when the arrow is showing on it; otherwise you tap the target yourself.
 ## V.15
 - Battles feel like MTG Arena: the card you play grows big in the middle and glides onto the field, spells stand big on the right with glowing arcs to their targets, attackers lunge and strike with sparks, creatures that die shatter, cards fly to the graveyard, and a Saga unrolls as a scroll.
