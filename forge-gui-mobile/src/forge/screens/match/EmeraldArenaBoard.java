@@ -824,11 +824,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         //counters: the biggest kind, as a bubble on the top-right corner
         final Multiset<CounterType> counters = c.getCounters();
-        if (counters != null && !counters.isEmpty()) {
-            int best = 0;
-            for (final Multiset.Entry<CounterType> e : counters.entrySet()) {
-                best = Math.max(best, e.getCount());
-            }
+        if (counters != null && !counters.isEmpty() && counterBubble(counters) > 0) {
+            final int best = counterBubble(counters);
             final float rr = h * 0.12f;
             final float bx = x + w - rr * 0.6f, by = y + nameH + rr * 0.4f;
             g.fillCircle(new Color(0.18f, 0.32f, 0.85f, 1f), bx, by, rr);
@@ -1640,21 +1637,52 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         final FSkinFont f = FSkinFont.get(12);
         if (!isMulligan()) {
-            //Arena: plain text with a shadow just under their creatures ("Target a creature."), no box
-            final float tw = sw * 0.5f, th = sh * 0.06f, x = sw / 2f - tw / 2f, y = sh * 0.425f - th / 2f;
+            //Arena: a short line just above the main button, off the board, so it never covers an attacker
+            msg = arenaWording(msg);
+            final FSkinFont sf = FSkinFont.get(11);
+            final float tw = Math.max(buttonW(), sh * 0.46f), th = sh * 0.09f;
+            final float x = buttonX() + buttonW() - tw, y = ladderY() - sh * 0.035f - th;
             final Color shade = new Color(0f, 0f, 0f, 0.85f);
             final float o = Math.max(1.5f, sh * 0.0025f);
-            g.drawText(msg, f, shade, x + o, y + o, tw, th, true, Align.center, true);
-            g.drawText(msg, f, shade, x - o * 0.5f, y + o * 0.5f, tw, th, true, Align.center, true);
-            g.drawText(msg, f, TEXT, x, y, tw, th, true, Align.center, true);
+            g.drawText(msg, sf, shade, x + o, y + o, tw, th, true, Align.right, false);
+            g.drawText(msg, sf, shade, x - o * 0.5f, y + o * 0.5f, tw, th, true, Align.right, false);
+            g.drawText(msg, sf, TEXT, x, y, tw, th, true, Align.right, false);
             return;
         }
+        msg = msg.replaceAll("^Return 0 card\\(s\\) to the bottom of your library.*$", "Tap Done to keep this hand")
+                .replaceAll("^Return 1 card\\(s\\)", "Choose 1 card")
+                .replaceAll("^Return (\\d+) card\\(s\\)", "Choose $1 cards");
         final float maxW = sw * 0.42f;
         final float tw = Math.min(maxW, f.getBounds(msg).width + sh * 0.05f);
         final float th = sh * 0.055f * (f.getBounds(msg).width + sh * 0.05f > maxW ? 1.7f : 1f);
         final float x = sw / 2f - tw / 2f, y = sh * 0.21f - th / 2f;
         pill(g, false, 0f, 0f, 0f, 0.62f, x - th * 0.25f, y, tw + th * 0.5f, th);
         g.drawText(msg, f, TEXT, x + sh * 0.02f, y, tw - sh * 0.04f, th, true, Align.center, true);
+    }
+
+    /** The biggest pile of counters worth a bubble (loyalty and defense live on the shield). */
+    private static int counterBubble(final Multiset<CounterType> counters) {
+        int best = 0;
+        for (final Multiset.Entry<CounterType> e : counters.entrySet()) {
+            final String kind = String.valueOf(e.getElement()).toUpperCase();
+            if (!kind.contains("LOYALTY") && !kind.contains("DEFENSE")) {
+                best = Math.max(best, e.getCount());
+            }
+        }
+        return best;
+    }
+
+    /** Forge's long prompts in Arena's few words; card ids like "(63)" dropped. */
+    static String arenaWording(final String msg0) {
+        String msg = msg0.replaceAll(" ?\\(\\d+\\)", "").trim();
+        final String low = msg.toLowerCase();
+        if (low.startsWith("select creatures to block") || low.contains("declare blockers")) {
+            return "Declare blockers";
+        }
+        if (low.contains("declare attackers") || low.startsWith("select creatures to attack") || low.contains("attack with")) {
+            return "Declare attackers";
+        }
+        return msg;
     }
 
     /** Forge's targeting prompt is "Card - Select target creature\nTargeted: ...". @return Arena's short label, or null */
