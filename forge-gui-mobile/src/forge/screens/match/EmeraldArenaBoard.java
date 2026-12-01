@@ -1692,6 +1692,11 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (sel > 0 && msg.indexOf(" - ") > 0 && msg.indexOf(" - ") < sel) {
             msg = msg.substring(sel);
         }
+        //"Select 1 creature(s) to sacrifice." -> "Choose a creature to sacrifice"
+        msg = msg.replaceAll("^Select 1 (\\w+)\\(s\\)", "Choose a $1").replaceAll("^Select (\\d+) (\\w+)\\(s\\)", "Choose $1 $2s").replaceAll("^Choose a ([aeiouAEIOU])", "Choose an $1");
+        if (msg.endsWith(".") && msg.startsWith("Choose ")) {
+            msg = msg.substring(0, msg.length() - 1);
+        }
         if (msg.contains("to distribute")) { //"Select any target to distribute damage to (2 more can be targeted)"
             final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\((\\d+) more can be targeted\\)").matcher(msg);
             return "Choose targets to split it" + (m.find() ? " (up to " + m.group(1) + " more)" : "");
