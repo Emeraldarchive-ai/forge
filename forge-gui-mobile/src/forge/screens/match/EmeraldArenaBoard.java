@@ -1643,8 +1643,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             //Arena: a short line just above the main button, off the board, so it never covers an attacker
             msg = arenaWording(msg);
             final FSkinFont sf = FSkinFont.get(11);
-            final float tw = Math.max(buttonW(), sh * 0.46f), th = sh * 0.09f;
-            final float x = buttonX() + buttonW() - tw, y = ladderY() - sh * 0.035f - th;
+            //the strip right of the land row (lands end at 0.80 of the width), so it never covers a card
+            final float right = buttonX() + buttonW();
+            final float tw = right - sw * 0.805f, th = sh * 0.12f;
+            final float x = right - tw, y = ladderY() - sh * 0.035f - th;
             final Color shade = new Color(0f, 0f, 0f, 0.85f);
             final float o = Math.max(1.5f, sh * 0.0025f);
             g.drawText(msg, sf, shade, x + o, y + o, tw, th, true, Align.right, false);
@@ -1689,6 +1691,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final int sel = msg.lastIndexOf("Select ");
         if (sel > 0 && msg.indexOf(" - ") > 0 && msg.indexOf(" - ") < sel) {
             msg = msg.substring(sel);
+        }
+        if (msg.contains("to distribute")) { //"Select any target to distribute damage to (2 more can be targeted)"
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\((\\d+) more can be targeted\\)").matcher(msg);
+            return "Choose targets to split it" + (m.find() ? " (up to " + m.group(1) + " more)" : "");
         }
         if (msg.equalsIgnoreCase("Select any target") || msg.equalsIgnoreCase("Select any target.")) {
             return "Choose any target";

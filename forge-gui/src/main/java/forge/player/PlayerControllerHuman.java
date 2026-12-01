@@ -393,7 +393,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 try {
                     final forge.card.mana.ManaCost mc = cost.getTotalMana();
                     final int xs = mc.countX();
-                    final int avail = forge.ai.ComputerUtilMana.getAvailableManaEstimate(player, false)
+                    final int avail = forge.ai.ComputerUtilMana.getAvailableManaEstimate(player, true)
                             + player.getManaPool().totalMana();
                     final int cap = xs > 0 ? (avail - mc.getCMC()) / xs : -1;
                     if (xs > 0 && cap >= min) {

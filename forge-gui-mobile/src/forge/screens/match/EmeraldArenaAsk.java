@@ -229,7 +229,7 @@ public final class EmeraldArenaAsk {
 
     private static void open(final Kind k, final String title0, final CardView source0) {
         kind = k;
-        title = title0;
+        title = title0 == null ? null : title0.replaceAll("^.+? (?:activated|cast) (.+) - Choose a mode$", "$1: choose one");
         source = source0;
         peek = false;
         sliding = false;
