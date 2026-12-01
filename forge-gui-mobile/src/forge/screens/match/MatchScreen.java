@@ -214,7 +214,7 @@ public class MatchScreen extends FScreen {
             add(unifiedPhase);
             add(unifiedPhase.getMenu()); //above the header, so it opens over the field
         }
-        add(EmeraldEmoteMatch.newQuickBar(this)); //Emerald's Forge: one-tap pinned emotes above your picture
+        //Emerald's Forge: no pinned-emote bar; like Arena, tap your name or picture to pick an emote
     }
 
     //compact layout with a hidden top menu: the bar slides over the top of the field for a few seconds when the menu button
