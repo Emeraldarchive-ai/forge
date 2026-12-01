@@ -2,6 +2,9 @@ package forge.screens.match;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.google.common.collect.Multiset;
@@ -360,7 +363,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final FSkinFont f = FSkinFont.get(11);
         final String s = String.valueOf(n);
         final float w = Math.max(f.getBounds(s).width + sh * 0.02f, sh * 0.035f), h = sh * 0.032f;
-        g.fillRoundRect(new Color(0f, 0f, 0f, 0.75f), cx - w / 2f, cy - h / 2f, w, h, h / 2f);
+        pill(g, false, 0f, 0f, 0f, 0.75f, cx - w / 2f, cy - h / 2f, w, h);
         g.drawText(s, f, TEXT, cx - w / 2f, cy - h / 2f, w, h, false, Align.center, true);
     }
 
@@ -956,16 +959,59 @@ public final class EmeraldArenaBoard extends FDisplayObject {
 
     private void drawBigButton(final Graphics g, final float x, final float y, final float w, final float h, final String text,
                                final Color c, final boolean live) {
-        final float r = h / 2f;
         if (live) {
             final float pulse = 0.5f + 0.5f * (float) Math.sin(now() * 3f);
-            g.fillRoundRect(new Color(c.r, c.g, c.b, 0.25f * pulse), x - h * 0.08f, y - h * 0.08f, w + h * 0.16f, h + h * 0.16f, r + h * 0.08f);
+            pill(g, false, c.r, c.g, c.b, 0.25f * pulse, x - h * 0.08f, y - h * 0.08f, w + h * 0.16f, h + h * 0.16f);
         }
-        g.fillRoundRect(new Color(0f, 0f, 0f, 0.5f), x, y + h * 0.06f, w, h, r);
-        g.fillRoundRect(new Color(c.r, c.g, c.b, 1f), x, y, w, h, r);
-        g.fillRoundRect(new Color(1f, 1f, 1f, 0.18f), x + h * 0.08f, y + h * 0.06f, w - h * 0.16f, h * 0.4f, r * 0.8f);
-        g.drawRoundRect(Math.max(1f, h * 0.04f), new Color(1f, 1f, 1f, live ? 0.75f : 0.25f), x, y, w, h, r);
+        pill(g, false, 0f, 0f, 0f, 0.5f, x, y + h * 0.06f, w, h);
+        pill(g, false, c.r, c.g, c.b, 1f, x, y, w, h);
+        pill(g, false, 1f, 1f, 1f, 0.18f, x + h * 0.1f, y + h * 0.06f, w - h * 0.2f, h * 0.4f);
+        pill(g, true, 1f, 1f, 1f, live ? 0.75f : 0.25f, x, y, w, h);
         g.drawText(text, FSkinFont.forHeight(h * 0.42f), live ? TEXT : DIM, x, y, w, h, false, Align.center, true);
+    }
+
+    private static TextureRegion[] pillParts, ringParts;
+
+    /** A smooth pill (or its outline) from one texture: the stitched round rects left hairlines at the joins. */
+    private static void pill(final Graphics g, final boolean ring, final float r, final float gr, final float b, final float a,
+                             final float x, final float y, final float w, final float h) {
+        if (pillParts == null) {
+            pillParts = pillTexture(false);
+            ringParts = pillTexture(true);
+        }
+        final TextureRegion[] parts = ring ? ringParts : pillParts;
+        final float cap = Math.min(h / 2f, w / 2f);
+        g.setColorRGBA(r, gr, b, a);
+        g.drawImage(parts[0], x, y, cap, h);
+        if (w > cap * 2f) {
+            g.drawImage(parts[1], x + cap, y, w - cap * 2f, h);
+        }
+        g.drawImage(parts[2], x + w - cap, y, cap, h);
+        g.resetAlphaComposite();
+    }
+
+    private static TextureRegion[] pillTexture(final boolean ring) {
+        final int size = 128, rad = size / 2, width = size + 1;
+        final float thick = size * 0.045f;
+        final Pixmap pm = new Pixmap(width, size, Pixmap.Format.RGBA8888);
+        pm.setBlending(Pixmap.Blending.None);
+        for (int px = 0; px < width; px++) {
+            for (int py = 0; py < size; py++) {
+                final float fx = px + 0.5f, fy = py + 0.5f;
+                final float cx = fx < rad ? rad : fx > rad + 1 ? rad + 1 : fx;
+                final float d = (float) Math.hypot(fx - cx, fy - rad);
+                float cov = Math.max(0f, Math.min(1f, rad - d + 0.5f));
+                if (ring) {
+                    cov *= Math.max(0f, Math.min(1f, d - (rad - thick) + 0.5f));
+                }
+                pm.drawPixel(px, py, Color.rgba8888(1f, 1f, 1f, cov));
+            }
+        }
+        final Texture t = new Texture(pm);
+        t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        pm.dispose();
+        return new TextureRegion[] { new TextureRegion(t, 0, 0, rad, size), new TextureRegion(t, rad, 0, 1, size),
+                new TextureRegion(t, rad + 1, 0, rad, size) };
     }
 
     private void drawPrompt(final Graphics g) {
@@ -986,7 +1032,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final float tw = Math.min(maxW, f.getBounds(msg).width + sh * 0.05f);
         final float th = sh * 0.055f * (f.getBounds(msg).width + sh * 0.05f > maxW ? 1.7f : 1f);
         final float x = sw / 2f - tw / 2f, y = (isMulligan() ? sh * 0.21f : sh * 0.448f) - th / 2f;
-        g.fillRoundRect(new Color(0f, 0f, 0f, 0.62f), x, y, tw, th, th * 0.35f);
+        pill(g, false, 0f, 0f, 0f, 0.62f, x - th * 0.25f, y, tw + th * 0.5f, th);
         g.drawText(msg, f, TEXT, x + sh * 0.02f, y, tw - sh * 0.04f, th, true, Align.center, true);
     }
 
@@ -1069,8 +1115,12 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final boolean full = !smartPassOn();
         final float h = sh * 0.045f, w = sw * 0.1f;
         final float x = sw - m - w, y = sh - m - sh * 0.075f - sh * 0.075f - h - sh * 0.02f;
-        g.fillRoundRect(full ? new Color(0.75f, 0.2f, 0.2f, 0.9f) : new Color(0f, 0f, 0f, 0.55f), x, y, w, h, h / 2f);
-        g.drawRoundRect(Math.max(1f, h * 0.05f), new Color(1f, 1f, 1f, full ? 0.9f : 0.35f), x, y, w, h, h / 2f);
+        if (full) {
+            pill(g, false, 0.75f, 0.2f, 0.2f, 0.9f, x, y, w, h);
+        } else {
+            pill(g, false, 0f, 0f, 0f, 0.55f, x, y, w, h);
+        }
+        pill(g, true, 1f, 1f, 1f, full ? 0.9f : 0.35f, x, y, w, h);
         g.drawText(full ? "Full Control" : "Auto Pass", FSkinFont.forHeight(h * 0.5f), full ? TEXT : DIM, x, y, w, h, false, Align.center, true);
         hits.add(new Hit(new Rectangle(x, y, w, h), () -> forge.gamemodes.match.YieldController.toggleAutoPassNoActions(
                 MatchController.instance.getGameController()), null));
