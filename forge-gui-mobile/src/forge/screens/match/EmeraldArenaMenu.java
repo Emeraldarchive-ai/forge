@@ -98,7 +98,7 @@ public final class EmeraldArenaMenu {
             open = false;
             confirmConcede = false;
         });
-        g.drawText("Classic battle screen: Settings > Arena-style battles", EmeraldArenaFx.font(10), DIM, 0, sh - sh * 0.07f, sw, sh * 0.04f, false, Align.center, true);
+        g.drawText("Classic battle screen: Settings > Arena-style battles", FSkinFont.get(10), DIM, 0, sh - sh * 0.07f, sw, sh * 0.04f, false, Align.center, true);
     }
 
     private static float button(final Graphics g, final float x, final float y, final float w, final float h, final String text,

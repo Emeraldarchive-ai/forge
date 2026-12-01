@@ -306,7 +306,7 @@ public final class EmeraldArenaChooser {
         if (mode == Mode.VIEW) {
             final int count = cards.isEmpty() ? backs : cards.size();
             g.drawText(head, FSkinFont.forHeight(sh * 0.05f), TEXT, 0, sh * 0.04f, sw, sh * 0.07f, false, Align.center, true);
-            g.drawText(count + (count == 1 ? " Card" : " Cards"), EmeraldArenaFx.font(12), DIM, 0, sh * 0.11f, sw, sh * 0.04f, false, Align.center, true);
+            g.drawText(count + (count == 1 ? " Card" : " Cards"), FSkinFont.get(12), DIM, 0, sh * 0.11f, sw, sh * 0.04f, false, Align.center, true);
             if (cards.isEmpty() && backs > 0) {
                 final int n = Math.min(backs, 12);
                 final float ch = sh * 0.46f, cw = ch * 0.716f;
@@ -326,7 +326,7 @@ public final class EmeraldArenaChooser {
             if (mode == Mode.PICK) {
                 head = head + chooseHint();
             }
-            g.drawText(head, EmeraldArenaFx.font(14), TEXT, sw * 0.12f, sh * 0.03f, sw * 0.76f, sh * 0.10f, true, Align.center, true);
+            g.drawText(head, FSkinFont.get(14), TEXT, sw * 0.12f, sh * 0.03f, sw * 0.76f, sh * 0.10f, true, Align.center, true);
         }
         pill(g, peekRect, new Color(0f, 0f, 0f, 0.6f), "Hide", DIM);
         if (mode == Mode.CONFIRM) {
@@ -444,7 +444,7 @@ public final class EmeraldArenaChooser {
         g.fillRoundRect(new Color(0f, 0f, 0f, 0.55f), otherBox.x, otherBox.y, otherBox.width, otherBox.height, sh * 0.02f);
         final boolean over = dragging && otherBox.contains(dragX, dragY);
         g.drawRoundRect(Math.max(2f, sh * 0.004f), over ? PICKED : new Color(1f, 1f, 1f, 0.25f), otherBox.x, otherBox.y, otherBox.width, otherBox.height, sh * 0.02f);
-        g.drawText(otherLabel, EmeraldArenaFx.font(14), TEXT, otherBox.x, otherBox.y + otherBox.height + sh * 0.01f, otherBox.width, sh * 0.05f, false, Align.center, true);
+        g.drawText(otherLabel, FSkinFont.get(14), TEXT, otherBox.x, otherBox.y + otherBox.height + sh * 0.01f, otherBox.width, sh * 0.05f, false, Align.center, true);
         final float och = Math.min(sh * 0.30f, otherBox.height * 0.6f), ocw = och * 0.716f;
         final int n = other.size();
         for (int i = 0; i < n; i++) {
@@ -459,7 +459,7 @@ public final class EmeraldArenaChooser {
         //the library: the main fan, leftmost on top
         final float left = sw * 0.30f, right = sw * 0.96f;
         drawFan(g, cards, left, right, sh * 0.47f, sh * 0.42f, true);
-        g.drawText(mainLabel + (cards.size() > 1 ? "  (left card on top)" : ""), EmeraldArenaFx.font(14), TEXT, left, sh * 0.47f + sh * 0.23f, right - left,
+        g.drawText(mainLabel + (cards.size() > 1 ? "  (left card on top)" : ""), FSkinFont.get(14), TEXT, left, sh * 0.47f + sh * 0.23f, right - left,
                 sh * 0.05f, false, Align.center, true);
     }
 
@@ -474,7 +474,7 @@ public final class EmeraldArenaChooser {
         final float a = Math.min(1f, (System.currentTimeMillis() - revealedAt) / 250f);
         g.fillRoundRect(new Color(0f, 0f, 0f, 0.6f * a), x, y, bw, bh, sh * 0.015f);
         g.drawRoundRect(Math.max(1f, sh * 0.003f), new Color(1f, 1f, 1f, 0.25f * a), x, y, bw, bh, sh * 0.015f);
-        g.drawText("Revealed Cards", EmeraldArenaFx.font(11), TEXT, x, y + sh * 0.005f, bw, sh * 0.04f, false, Align.center, true);
+        g.drawText("Revealed Cards", FSkinFont.get(11), TEXT, x, y + sh * 0.005f, bw, sh * 0.04f, false, Align.center, true);
         final int n = Math.min(4, revealed.size());
         final float ch = bh - sh * 0.07f, cw = ch * 0.716f;
         final float step = n <= 1 ? 0f : Math.min(cw * 0.5f, (bw - cw - sh * 0.02f) / (n - 1));

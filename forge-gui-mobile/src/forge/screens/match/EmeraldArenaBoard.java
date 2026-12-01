@@ -233,7 +233,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final FImage sleeve = MatchController.getPlayerSleeve(p);
         final float ch = sh * 0.15f, cw = ch * 0.716f;
         final float step = Math.min(cw * 0.55f, sw * 0.24f / Math.max(1, n));
-        final float x0 = sw * 0.30f - (step * (n - 1) + cw) / 2f;
+        final float x0 = sw * 0.275f - (step * (n - 1) + cw) / 2f;
         final float y = -ch * 0.45f;
         for (int i = 0; i < n; i++) {
             final float x = x0 + i * step;
@@ -262,12 +262,14 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             return;
         }
         final boolean mulligan = isMulligan();
-        final float ch = mulligan ? sh * 0.42f : sh * 0.31f, cw = ch * 0.716f;
-        final float maxW = mulligan ? sw * 0.80f : sw * 0.52f;
-        final float step = n == 1 ? 0f : Math.min(cw * (mulligan ? 1.06f : 0.72f), (maxW - cw) / (n - 1));
+        //Arena: a tight fan at rest (cards 0.286 of the screen tall, tops at 0.80); touch it and it spreads out and rises
+        final boolean open = !mulligan && liftedCard != -1;
+        final float ch = mulligan ? sh * 0.42f : sh * 0.286f, cw = ch * 0.716f;
+        final float maxW = mulligan ? sw * 0.80f : open ? sw * 0.62f : sw * 0.30f;
+        final float step = n == 1 ? 0f : Math.min(cw * (mulligan ? 1.06f : open ? 0.95f : 0.36f), (maxW - cw) / (n - 1));
         final float total = step * (n - 1) + cw;
         final float x0 = sw / 2f - total / 2f;
-        final float baseY = mulligan ? sh * 0.30f : sh * 0.80f;
+        final float baseY = mulligan ? sh * 0.30f : open ? sh * 0.67f : sh * 0.80f;
         final boolean selecting = MatchController.instance.isSelecting();
         for (int i = 0; i < n; i++) {
             final CardView c = cards.get(i);
@@ -278,8 +280,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             final float x = x0 + i * step;
             final float off = i - (n - 1) / 2f;
             final float angle = mulligan ? 0f : off * -2.2f;
-            final float y = baseY + (mulligan ? 0f : Math.abs(off) * Math.abs(off) * sh * 0.004f) - (lifted ? ch * 0.55f : 0f);
-            final float scale = lifted ? 1.18f : 1f;
+            final float y = baseY + (mulligan ? 0f : Math.abs(off) * Math.abs(off) * sh * (open ? 0.003f : 0.004f)) - (lifted ? ch * 0.08f : 0f);
+            final float scale = lifted ? 1.06f : 1f;
             final float w = cw * scale, h = ch * scale;
             final float dx = x - (w - cw) / 2f;
             g.startRotateTransform(dx + w / 2f, y + h, angle);
@@ -297,6 +299,16 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             hits.add(new Hit(r, () -> tapHandCard(c), () -> zoom(cards, c)));
             handRects.put(c.getId(), r);
             handCards.put(c.getId(), c);
+        }
+        //Arena shows the card you're touching big on the right (where the stack sits)
+        if (open) {
+            for (final CardView c : cards) {
+                if (c.getId() == liftedCard && MatchController.instance.getGameView() != null
+                        && MatchController.instance.getGameView().getStack().isEmpty()) {
+                    final float pch = sh * 0.564f, pcw = pch * 0.716f;
+                    CardRenderer.drawCard(g, c, sw - sh * 0.056f - pcw, sh * 0.106f, pcw, pch, CardRenderer.CardStackPosition.Top);
+                }
+            }
         }
     }
 
@@ -329,68 +341,76 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     // ---- libraries and graveyards ----
 
     private void drawPiles(final Graphics g, final PlayerView p, final boolean top) {
-        final float ph = sh * 0.115f, pw = ph * 0.716f;
-        final float x = top ? sw * 0.60f : m + sh * 0.005f;
-        final float y = top ? m * 0.5f : sh * 0.62f;
+        //Arena: your graveyard and library sit right of your picture, partly off the bottom edge;
+        //theirs sit small along the top edge, partly off the top
+        final float pw = top ? sh * 0.09f : sh * 0.126f, ph = pw / 0.716f;
+        final float y = top ? -ph * 0.33f : sh * 0.84f;
+        final float libX = top ? sw * 0.644f : sh * 0.375f;
+        final float graveX = top ? libX + pw + sh * 0.012f : sh * 0.28f;
+        final String side = top ? "them|" : "me|";
+        //graveyard (under the library on your side)
+        final List<CardView> grave = new ArrayList<>(p.getCards(ZoneType.Graveyard));
+        pileRects.put(side + ZoneType.Graveyard, new Rectangle(graveX, y, pw, ph));
+        final float visTop = Math.max(0f, y), visH = top ? y + ph : sh - y;
+        if (!grave.isEmpty()) {
+            final CardView topCard = grave.get(grave.size() - 1);
+            CardRenderer.drawCard(g, topCard, graveX, y, pw, ph, CardRenderer.CardStackPosition.Top);
+            count(g, grave.size(), graveX + pw * 0.5f, top ? y + ph - sh * 0.03f : y + sh * 0.03f);
+            hits.add(new Hit(new Rectangle(graveX, visTop, top ? pw : sh * 0.375f - graveX, visH), () -> openZone((top ? "Opponent Graveyard" : "Graveyard"), grave), () -> zoom(grave, topCard)));
+        } else {
+            g.drawRoundRect(Math.max(1f, ph * 0.015f), new Color(1f, 1f, 1f, 0.18f), graveX, y, pw, ph, pw * 0.08f);
+        }
         //library
         final int lib = p.getZoneSize(ZoneType.Library);
         final FImage sleeve = MatchController.getPlayerSleeve(p);
         for (int k = Math.min(3, lib) - 1; k >= 0; k--) {
-            final float o = k * ph * 0.025f;
+            final float o = k * ph * 0.02f;
             if (sleeve != null) {
-                g.drawImage(sleeve, x + o, y - o, pw, ph);
+                g.drawImage(sleeve, libX + o, y - o, pw, ph);
             } else {
-                g.fillRoundRect(new Color(0.15f, 0.2f, 0.35f, 1f), x + o, y - o, pw, ph, pw * 0.06f);
+                g.fillRoundRect(new Color(0.15f, 0.2f, 0.35f, 1f), libX + o, y - o, pw, ph, pw * 0.06f);
             }
+            g.drawRoundRect(Math.max(1f, ph * 0.008f), new Color(0f, 0f, 0f, 0.6f), libX + o, y - o, pw, ph, pw * 0.06f);
         }
-        count(g, lib, x + pw * 0.5f, y + ph * 0.9f);
-        final String side = top ? "them|" : "me|";
-        pileRects.put(side + ZoneType.Library, new Rectangle(x, y, pw, ph));
-        hits.add(new Hit(new Rectangle(x, y - ph * 0.05f, pw, ph * 1.05f),
-                () -> openPile(top ? "Opponent Library" : "Library", p, ZoneType.Library), null));
-        pileRects.put(side + ZoneType.Graveyard, new Rectangle(x + pw + ph * 0.12f, y, pw, ph));
-        pileRects.put(side + ZoneType.Exile, new Rectangle(x + (pw + ph * 0.12f) * 2f, y, pw, ph));
-        //graveyard
-        final List<CardView> grave = new ArrayList<>(p.getCards(ZoneType.Graveyard));
-        final float gx = x + pw + ph * 0.12f;
-        if (!grave.isEmpty()) {
-            final CardView topCard = grave.get(grave.size() - 1);
-            CardRenderer.drawCard(g, topCard, gx, y, pw, ph, CardRenderer.CardStackPosition.Top);
-            count(g, grave.size(), gx + pw * 0.5f, y + ph * 0.9f);
-            hits.add(new Hit(new Rectangle(gx, y, pw, ph), () -> openZone((top ? "Opponent Graveyard" : "Graveyard"), grave), () -> zoom(grave, topCard)));
-        } else {
-            g.drawRoundRect(Math.max(1f, ph * 0.015f), new Color(1f, 1f, 1f, 0.18f), gx, y, pw, ph, pw * 0.08f);
-        }
-        //exile, when there is any
+        count(g, lib, libX + pw * 0.5f, top ? y + ph - sh * 0.03f : y + sh * 0.03f);
+        pileRects.put(side + ZoneType.Library, new Rectangle(libX, y, pw, ph));
+        hits.add(new Hit(new Rectangle(libX, visTop, pw, visH), () -> openPile(top ? "Opponent Library" : "Library", p, ZoneType.Library), null));
+        //exile and command zone, when there are any, carry on to the right
+        float ex = libX + pw + sh * 0.012f + (top ? pw + sh * 0.012f : 0f);
+        pileRects.put(side + ZoneType.Exile, new Rectangle(ex, y, pw, ph));
         final List<CardView> exile = new ArrayList<>(p.getCards(ZoneType.Exile));
         if (!exile.isEmpty()) {
-            final float ex = gx + pw + ph * 0.12f;
             final CardView topCard = exile.get(exile.size() - 1);
             g.setAlphaComposite(0.75f);
             CardRenderer.drawCard(g, topCard, ex, y, pw, ph, CardRenderer.CardStackPosition.Top);
             g.resetAlphaComposite();
             g.drawRoundRect(Math.max(1f, ph * 0.02f), new Color(0.75f, 0.55f, 1f, 0.9f), ex, y, pw, ph, pw * 0.08f);
-            count(g, exile.size(), ex + pw * 0.5f, y + ph * 0.9f);
-            hits.add(new Hit(new Rectangle(ex, y, pw, ph), () -> openZone((top ? "Opponent Exile" : "Exile"), exile), () -> zoom(exile, topCard)));
+            count(g, exile.size(), ex + pw * 0.5f, top ? y + ph - sh * 0.03f : y + sh * 0.03f);
+            hits.add(new Hit(new Rectangle(ex, visTop, pw, visH), () -> openZone((top ? "Opponent Exile" : "Exile"), exile), () -> zoom(exile, topCard)));
+            ex += pw + sh * 0.012f;
         }
-        //command zone (commanders, emblems...)
         final List<CardView> command = new ArrayList<>(p.getCards(ZoneType.Command));
         if (!command.isEmpty()) {
-            final float cx = top ? x - pw - ph * 0.12f : x;
-            final float cy = top ? y : y - ph - ph * 0.1f;
             final CardView first = command.get(0);
-            CardRenderer.drawCard(g, first, cx, cy, pw, ph, CardRenderer.CardStackPosition.Top);
+            CardRenderer.drawCard(g, first, ex, y, pw, ph, CardRenderer.CardStackPosition.Top);
             if (command.size() > 1) {
-                count(g, command.size(), cx + pw * 0.5f, cy + ph * 0.9f);
+                count(g, command.size(), ex + pw * 0.5f, top ? y + ph - sh * 0.03f : y + sh * 0.03f);
             }
-            hits.add(new Hit(new Rectangle(cx, cy, pw, ph), () -> select(first), () -> zoom(command, first)));
+            hits.add(new Hit(new Rectangle(ex, visTop, pw, visH), () -> select(first), () -> zoom(command, first)));
+            ex += pw + sh * 0.012f;
+        }
+        if (!top) {
+            pilesRight = ex;
         }
     }
 
+    /** Where your piles end, so the mana pool sits after them. */
+    private float pilesRight;
+
     private void count(final Graphics g, final int n, final float cx, final float cy) {
-        final FSkinFont f = EmeraldArenaFx.font(11);
+        final FSkinFont f = FSkinFont.get(11);
         final String s = String.valueOf(n);
-        final float w = Math.max(f.getBounds(s).width + sh * 0.024f, sh * 0.042f), h = sh * 0.038f;
+        final float w = Math.max(f.getBounds(s).width + sh * 0.02f, sh * 0.035f), h = sh * 0.032f;
         pill(g, false, 0f, 0f, 0f, 0.75f, cx - w / 2f, cy - h / 2f, w, h);
         g.drawText(s, f, TEXT, cx - w / 2f, cy - h / 2f, w, h, false, Align.center, true);
     }
@@ -420,33 +440,35 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 others.add(c);
             }
         }
-        final float fth = sh * 0.18f, ftw = fth * 1.18f; //creatures, a size up so they read on a phone
-        final float th = sh * 0.13f, tw = th * 1.18f; //lands and other back-row permanents
-        final float frontY = top ? sh * 0.25f : sh * 0.48f;
-        final float backY = top ? sh * 0.105f : sh * 0.67f;
-        final float left = sw * 0.13f, right = sw * 0.80f;
+        //sizes and rows measured from Arena on a phone; their side is a little smaller (the board is seen at an angle)
+        final float fth = top ? sh * 0.130f : sh * 0.148f, ftw = top ? sh * 0.165f : sh * 0.175f; //creatures
+        final float th = top ? sh * 0.108f : sh * 0.140f, tw = top ? sh * 0.150f : sh * 0.168f; //lands and others
+        final float frontY = top ? sh * 0.268f : sh * 0.49f;
+        final float backY = top ? sh * 0.131f : sh * 0.662f;
+        final float left = top ? sw * 0.10f : sw * 0.12f, right = sw * 0.80f;
         //front row: centred; identical creatures and tokens stack up with a count, like Arena
         stacks.clear();
         final List<CardView> frontShown = stackIdentical(front, attached, combat);
-        drawRow(g, frontShown, attached, (left + right) / 2f, frontY, fth, ftw, right - left, top, combat, tiles, true);
+        drawRow(g, frontShown, attached, sw / 2f, frontY, fth, ftw, sw * 0.60f, top, combat, tiles, true);
         //back row: lands grouped by name on the left, other permanents on the right
         final List<List<CardView>> groups = groupLands(lands);
         float x = left;
         final float maxLandW = (right - left) * (others.isEmpty() ? 1f : 0.62f);
-        float landSlot = tw * 0.92f;
+        float landSlot = tw + sh * 0.012f;
         final float need = groups.size() * landSlot;
         if (need > maxLandW) {
             landSlot = maxLandW / groups.size();
         }
-        final float lth = th * Math.min(1f, landSlot / (tw * 0.92f));
-        final float ltw = lth * 1.18f;
+        final float k = Math.min(1f, landSlot / (tw + sh * 0.012f));
+        final float lth = th * k;
+        final float ltw = tw * k / 0.86f; //drawLandStack draws 0.86 of the width it's given
         for (final List<CardView> grp : groups) {
             drawLandStack(g, grp, x, backY + (th - lth), ltw, lth, top, tiles);
             x += landSlot;
         }
         if (!others.isEmpty()) {
             final float ow = (right - left) * 0.36f;
-            drawRow(g, others, attached, right - ow / 2f, backY, th * 0.92f, tw * 0.92f, ow, top, combat, tiles, false);
+            drawRow(g, others, attached, right - ow / 2f, backY, th, tw, ow, top, combat, tiles, false);
         }
     }
 
@@ -801,8 +823,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (items.isEmpty()) {
             return;
         }
-        final float ch = sh * 0.42f, cw = ch * 0.716f;
-        final float x0 = sw - m - cw - sh * 0.01f, y0 = sh * 0.465f - ch / 2f;
+        final float ch = sh * 0.564f, cw = ch * 0.716f; //Arena: 0.564 of the screen tall, top at 0.106
+        final float x0 = sw - sh * 0.056f - cw, y0 = sh * 0.106f;
         final float dx = -cw * 0.16f, dy = -ch * 0.07f;
         final List<CardView> sources = new ArrayList<>();
         for (final StackItemView it : items) {
@@ -834,8 +856,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 g.fillRoundRect(new Color(0.06f, 0.07f, 0.09f, 0.92f), x + cw * 0.05f, by, cw * 0.9f, bh, cw * 0.04f);
                 g.drawRoundRect(Math.max(1f, ch * 0.005f), new Color(0.85f, 0.72f, 0.45f, 0.9f), x + cw * 0.05f, by, cw * 0.9f, bh, cw * 0.04f);
                 final String label = it.isTrigger() ? "Triggered Ability" : "Ability";
-                g.drawText(label, EmeraldArenaFx.font(10), GOLD, x + cw * 0.09f, by + ch * 0.01f, cw * 0.82f, ch * 0.06f, false, Align.left, false);
-                g.drawText(it.getText(), EmeraldArenaFx.font(10), TEXT, x + cw * 0.09f, by + ch * 0.07f, cw * 0.82f, bh - ch * 0.08f, true, Align.left, false);
+                g.drawText(label, FSkinFont.get(10), GOLD, x + cw * 0.09f, by + ch * 0.01f, cw * 0.82f, ch * 0.06f, false, Align.left, false);
+                g.drawText(it.getText(), FSkinFont.get(10), TEXT, x + cw * 0.09f, by + ch * 0.07f, cw * 0.82f, bh - ch * 0.08f, true, Align.left, false);
             }
             if (i != 0) {
                 g.resetAlphaComposite();
@@ -853,7 +875,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     private void drawPortrait(final Graphics g, final VPlayerPanel panel, final boolean top) {
         final PlayerView p = panel.getPlayer();
         final float ps = portraitSize();
-        final float x = m, y = top ? m : sh - m - ps;
+        final float x = portraitX(), y = portraitY(top);
         final boolean turn = MatchController.instance.getGameView() != null && MatchController.instance.getGameView().getPlayerTurn() == p;
         if (turn) {
             glow(g, x, y, ps, ps, ps * 0.08f, GOLD);
@@ -870,21 +892,31 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             va.screenPos.set(screenPos.x + x, screenPos.y + y, ps, ps);
         }
         //name and poison under/over the picture
-        final FSkinFont f = EmeraldArenaFx.font(12);
-        final float nx = x + ps + m * 0.8f, ny = top ? y + ps * 0.08f : y + ps * 0.08f;
-        g.drawText(p.getName(), f, new Color(0f, 0f, 0f, 0.75f), nx + 1f, ny + 1f, sw * 0.2f, sh * 0.04f, false, Align.left, true);
-        g.drawText(p.getName(), f, TEXT, nx, ny, sw * 0.2f, sh * 0.04f, false, Align.left, true);
+        final FSkinFont f = FSkinFont.get(12);
+        //theirs to the right of their picture; yours just above your picture (your piles sit to its right)
+        final float nx = top ? x + ps + m * 0.8f : x, ny = top ? y + ps * 0.08f : y - sh * 0.042f;
+        final float nw = top ? sh * 0.32f : sh * 0.3f;
+        g.drawText(p.getName(), f, new Color(0f, 0f, 0f, 0.75f), nx + 1f, ny + 1f, nw, sh * 0.04f, false, Align.left, true);
+        g.drawText(p.getName(), f, TEXT, nx, ny, nw, sh * 0.04f, false, Align.left, true);
         final Rectangle r = new Rectangle(x, y, ps, ps);
         hits.add(new Hit(r, () -> { if (va != null) { va.tap(0, 0, 1); } }, () -> { if (va != null) { va.longPress(0, 0); } }));
     }
 
     private float portraitSize() {
-        return sh * 0.155f;
+        return sh * 0.125f; //Arena's portrait height
+    }
+
+    private float portraitX() {
+        return sh * 0.10f;
+    }
+
+    private float portraitY(final boolean top) {
+        return top ? sh * 0.01f : sh - sh * 0.016f - portraitSize();
     }
 
     //life sits big in the middle like Arena: yours at the bottom in front of your hand, theirs at the top
     private float lifeRadius() {
-        return sh * 0.062f;
+        return sh * 0.054f;
     }
 
     private float lifeX() {
@@ -892,7 +924,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     }
 
     private float lifeY(final boolean top) {
-        return top ? m * 0.6f + lifeRadius() * 1.05f : sh - m * 0.6f - lifeRadius() * 1.05f;
+        return top ? sh * 0.047f : sh * 0.924f;
     }
 
     private void drawLife(final Graphics g, final PlayerView p, final boolean top) {
@@ -937,9 +969,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 forge.card.MagicColor.RED, forge.card.MagicColor.GREEN, (byte) forge.card.mana.ManaAtom.COLORLESS};
         final Color[] fills = {new Color(0.95f, 0.92f, 0.75f, 1f), new Color(0.3f, 0.55f, 0.95f, 1f), new Color(0.3f, 0.25f, 0.3f, 1f),
                 new Color(0.9f, 0.3f, 0.25f, 1f), new Color(0.3f, 0.7f, 0.35f, 1f), new Color(0.7f, 0.7f, 0.72f, 1f)};
-        final float rr = sh * 0.034f;
-        float x = m + portraitSize() + m * 0.8f + rr; //beside your picture
-        final float y = sh - m - rr * 1.1f;
+        final float rr = sh * 0.028f;
+        float x = Math.max(pilesRight, sh * 0.52f) + rr; //beside your picture
+        final float y = sh * 0.935f;
         for (int i = 0; i < colors.length; i++) {
             final int n = p.getMana(colors[i]);
             if (n <= 0) {
@@ -969,9 +1001,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final VPlayerPanel panel = turn == null ? null : MatchScreen.getPlayerPanel(turn);
         final VPhaseIndicator ind = panel == null ? null : panel.getPhaseIndicator();
         final PhaseType now = game.getPhase();
-        final float s = sh * 0.06f, gap = sh * 0.014f;
+        final float s = sh * 0.04f, gap = sh * 0.018f;
         final float total = LADDER.length * s + (LADDER.length - 1) * gap;
-        final float x0 = sw - m - total, y = ladderY();
+        final float x0 = buttonX() + (buttonW() - total) / 2f, y = ladderY();
         for (int i = 0; i < LADDER.length; i++) {
             final PhaseType ph = LADDER[i];
             final float x = x0 + i * (s + gap);
@@ -990,16 +1022,26 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     }
 
     /** Button sizes: one place, so the phase icons and Full Control sit above them. */
+    //Arena's main button: 0.40 x 0.086 of the screen height, 0.039 in from the right and 0.04 up from the bottom
     private float buttonW() {
-        return sw * 0.19f;
+        return sh * 0.40f;
     }
 
     private float buttonH() {
-        return sh * 0.09f;
+        return sh * 0.086f;
     }
 
+    private float buttonX() {
+        return sw - sh * 0.039f - buttonW();
+    }
+
+    private float buttonY() {
+        return sh - sh * 0.04f - buttonH();
+    }
+
+    /** Top of the phase icons (0.04 tall, centred at 0.831). */
     private float ladderY() {
-        return sh - m - buttonH() - sh * 0.09f;
+        return sh * 0.811f;
     }
 
     private static boolean isCurrent(final PhaseType now, final PhaseType icon) {
@@ -1059,14 +1101,14 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final Localizer loc = Localizer.getInstance();
         final String endTurn = loc.getMessage("lblEndTurn"), okText = loc.getMessage("lblOK");
         final float bw = buttonW(), bh = buttonH();
-        float bx = sw - m - bw, by = sh - m - bh;
+        float bx = buttonX(), by = buttonY();
         final boolean mulligan = isMulligan();
         if (game != mulliganGame) { //a new game: no mulligans yet
             mulliganGame = game;
             mulligansTaken = 0;
         }
         if (mulligan && okOn && cancelOn) { //Mulligan and Keep side by side under the hand, like Arena
-            final float mw = sw * 0.18f, mh = sh * 0.095f, my = sh * 0.74f;
+            final float mw = sw * 0.16f, mh = sh * 0.08f, my = sh * 0.74f;
             final float mx = sw / 2f - mw - sh * 0.04f, kx = sw / 2f + sh * 0.04f;
             drawBigButton(g, mx, my, mw, mh, cancel.getText(), BLUE_BTN, true);
             hits.add(new Hit(new Rectangle(mx, my, mw, mh), () -> {
@@ -1084,13 +1126,13 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             final int next = mulligansTaken + 1;
             if (next < 7) {
                 final String note = "You will return " + next + (next == 1 ? " card" : " cards") + " to the bottom of your library.";
-                final FSkinFont nf = EmeraldArenaFx.font(10);
+                final FSkinFont nf = FSkinFont.get(10);
                 g.drawText(note, nf, new Color(0f, 0f, 0f, 0.8f), mx + 1f, my + mh + sh * 0.005f + 1f, mw, sh * 0.06f, true, Align.center, false);
                 g.drawText(note, nf, TEXT, mx, my + mh + sh * 0.005f, mw, sh * 0.06f, true, Align.center, false);
             }
             if (mulligansTaken > 0) {
                 final String took = "Mulligan " + mulligansTaken;
-                g.drawText(took, EmeraldArenaFx.font(10), DIM, kx, my + mh + sh * 0.005f, mw, sh * 0.03f, false, Align.center, false);
+                g.drawText(took, FSkinFont.get(10), DIM, kx, my + mh + sh * 0.005f, mw, sh * 0.03f, false, Align.center, false);
             }
             return;
         }
@@ -1103,7 +1145,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 hits.add(new Hit(new Rectangle(bx, by, bw, bh), ok::trigger, null));
             }
             if (cancelOn) {
-                final float sbh = bh * 0.8f, sy = by - sbh - sh * 0.015f;
+                final float sbh = bh * 0.8f, sy = ladderY() - sbh - sh * 0.012f;
                 drawBigButton(g, bx, sy, bw, sbh, cancel.getText(), BLUE_BTN, true);
                 hits.add(new Hit(new Rectangle(bx, sy, bw, sbh), cancel::trigger, null));
             }
@@ -1141,11 +1183,11 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         //the other button: End Turn becomes the fast-forward button, anything else sits above the main button
         if (okOn && cancelOn) {
             if (endTurn.equals(cancel.getText())) {
-                final float fw = bh * 1.3f, fx = bx - fw - sh * 0.015f;
-                drawBigButton(g, fx, by, fw, bh, ">>", ORANGE, true);
+                final float fw = sh * 0.097f, fh = sh * 0.06f, fx = bx - fw - sh * 0.019f, fy = by + (bh - fh) / 2f;
+                drawBigButton(g, fx, fy, fw, fh, ">>", BLUE_BTN, true);
                 hits.add(new Hit(new Rectangle(fx, by, fw, bh), cancel::trigger, null));
             } else {
-                final float sbh = bh * 0.8f, sy = by - sbh - sh * 0.015f;
+                final float sbh = bh * 0.8f, sy = ladderY() - sbh - sh * 0.012f;
                 drawBigButton(g, bx, sy, bw, sbh, attacking && alpha.equals(cancel.getText()) ? "All Attack" : cancel.getText(), BLUE_BTN, true);
                 hits.add(new Hit(new Rectangle(bx, sy, bw, sbh), cancel::trigger, null));
             }
@@ -1279,11 +1321,21 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         if (msg.startsWith("Waiting for") || msg.contains("Phase:") && msg.contains("Stack:")) {
             return; //Forge's status line (priority, turn, phase, stack): the board already shows all of that
         }
-        final FSkinFont f = EmeraldArenaFx.font(12);
+        final FSkinFont f = FSkinFont.get(12);
+        if (!isMulligan()) {
+            //Arena: plain text with a shadow just under their creatures ("Target a creature."), no box
+            final float tw = sw * 0.5f, th = sh * 0.06f, x = sw / 2f - tw / 2f, y = sh * 0.425f - th / 2f;
+            final Color shade = new Color(0f, 0f, 0f, 0.85f);
+            final float o = Math.max(1.5f, sh * 0.0025f);
+            g.drawText(msg, f, shade, x + o, y + o, tw, th, true, Align.center, true);
+            g.drawText(msg, f, shade, x - o * 0.5f, y + o * 0.5f, tw, th, true, Align.center, true);
+            g.drawText(msg, f, TEXT, x, y, tw, th, true, Align.center, true);
+            return;
+        }
         final float maxW = sw * 0.42f;
         final float tw = Math.min(maxW, f.getBounds(msg).width + sh * 0.05f);
-        final float th = sh * 0.064f * (f.getBounds(msg).width + sh * 0.05f > maxW ? 1.7f : 1f);
-        final float x = sw / 2f - tw / 2f, y = (isMulligan() ? sh * 0.21f : sh * 0.448f) - th / 2f;
+        final float th = sh * 0.055f * (f.getBounds(msg).width + sh * 0.05f > maxW ? 1.7f : 1f);
+        final float x = sw / 2f - tw / 2f, y = sh * 0.21f - th / 2f;
         pill(g, false, 0f, 0f, 0f, 0.62f, x - th * 0.25f, y, tw + th * 0.5f, th);
         g.drawText(msg, f, TEXT, x + sh * 0.02f, y, tw - sh * 0.04f, th, true, Align.center, true);
     }
@@ -1338,7 +1390,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     }
 
     private void drawGear(final Graphics g) {
-        final float s = sh * 0.072f, x = sw - m - s, y = m;
+        final float s = sh * 0.061f, x = sw - sh * 0.028f - s, y = sh * 0.028f;
         g.fillCircle(new Color(0f, 0f, 0f, 0.5f), x + s / 2f, y + s / 2f, s / 2f);
         final Color c = new Color(1f, 1f, 1f, 0.85f);
         for (int k = 0; k < 6; k++) {
@@ -1428,8 +1480,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     /** Arena's Full Control: off = the game passes for you when you have nothing to do; on = it stops every time. */
     private void drawFullControl(final Graphics g) {
         final boolean full = !smartPassOn();
-        final float h = sh * 0.054f, w = sw * 0.12f;
-        final float x = sw - m - w, y = ladderY() - h - sh * 0.02f;
+        //left of the phase icons, like Arena's little control toggle
+        final float h = sh * 0.045f, w = sh * 0.17f;
+        final float x = buttonX() - sh * 0.02f - w, y = ladderY() + sh * 0.02f - h / 2f;
         if (full) {
             pill(g, false, 0.75f, 0.2f, 0.2f, 0.9f, x, y, w, h);
         } else {
@@ -1455,7 +1508,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         g.fillRect(new Color(0f, 0f, 0f, 0.45f), 0, sh * 0.3f, sw, sh * 0.4f);
         g.drawText("Choose if You Will Draw First or Play First", FSkinFont.forHeight(sh * 0.055f), TEXT, 0, sh * 0.34f, sw, sh * 0.07f, false, Align.center, true);
-        g.drawText("The player who plays first skips their first draw. It is usually best to play first.", EmeraldArenaFx.font(12), DIM,
+        g.drawText("The player who plays first skips their first draw. It is usually best to play first.", FSkinFont.get(12), DIM,
                 0, sh * 0.41f, sw, sh * 0.05f, false, Align.center, true);
         final float bw = sw * 0.16f, bh = sh * 0.085f, by = sh * 0.50f;
         drawBigButton(g, sw / 2f - bw - sh * 0.03f, by, bw, bh, "Draw First", BLUE_BTN, true);
@@ -1561,8 +1614,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         //timeouts so far, beside your name
         if (timeouts > 0) {
-            final float ps = portraitSize();
-            g.drawText("Timeouts " + timeouts + "/" + TIMEOUTS_TO_LOSE, EmeraldArenaFx.font(11), RED, m + ps + m * 0.8f, sh - m - ps + ps * 0.4f, sw * 0.2f, sh * 0.04f, false, Align.left, true);
+            g.drawText("Timeouts " + timeouts + "/" + TIMEOUTS_TO_LOSE, FSkinFont.get(11), RED, portraitX(), portraitY(false) - sh * 0.08f, sw * 0.2f, sh * 0.04f, false, Align.left, true);
         }
         if (!myDecision) {
             return;
@@ -1655,7 +1707,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         hits.clear(); //the panel takes every tap while it's open
         g.fillRect(new Color(0f, 0f, 0f, 0.78f), 0, 0, sw, sh);
         g.drawText(zoneTitle, FSkinFont.forHeight(sh * 0.06f), TEXT, 0, sh * 0.04f, sw, sh * 0.07f, false, Align.center, true);
-        g.drawText(zoneCards.size() + (zoneCards.size() == 1 ? " Card" : " Cards"), EmeraldArenaFx.font(12), DIM, 0, sh * 0.11f, sw, sh * 0.04f, false, Align.center, true);
+        g.drawText(zoneCards.size() + (zoneCards.size() == 1 ? " Card" : " Cards"), FSkinFont.get(12), DIM, 0, sh * 0.11f, sw, sh * 0.04f, false, Align.center, true);
         final float ch = sh * 0.55f, cw = ch * 0.716f, gap = sh * 0.02f;
         final float total = zoneCards.size() * (cw + gap) - gap;
         final float maxScroll = Math.max(0f, total - sw * 0.9f);
@@ -2606,7 +2658,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         for (final PlayerView p : game.getPlayers()) {
             final boolean top = !MatchController.instance.isLocalPlayer(p);
             final float cx = lifeX(), cy = lifeY(top);
-            final Rectangle portrait = new Rectangle(m, top ? m : sh - m - ps, ps, ps);
+            final Rectangle portrait = new Rectangle(portraitX(), portraitY(top), ps, ps);
             if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < r * r || portrait.contains(x, y)) {
                 return p;
             }

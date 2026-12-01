@@ -16,11 +16,6 @@ import forge.Graphics;
  * lightning for attacks and blocks, and glowing curved arrows from spells to their targets.
  */
 public final class EmeraldArenaFx {
-    /** Battle text, a size up from Forge's own so it reads on a phone held sideways. */
-    public static forge.assets.FSkinFont font(final int size) {
-        return forge.assets.FSkinFont._get(Math.round(forge.util.Utils.scale(size) * 1.25f));
-    }
-
     /** One spark: position, speed, age and colour. */
     private static final class Spark {
         float x, y, vx, vy, age;
