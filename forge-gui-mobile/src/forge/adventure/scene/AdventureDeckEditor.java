@@ -970,7 +970,7 @@ public class AdventureDeckEditor extends FDeckEditor {
         return n;
     }
 
-    private static final String NO_FREE_LANDS = "Basic lands are bought like any other card now: get them from packs, bundles (their land packs), "
+    private static final String NO_FREE_LANDS = "Basic lands are bought like any other card now: get them from packs, bundles with land packs, "
             + "Deck Builder's Toolkits and precon decks in the Store.";
 
     @Override
@@ -995,7 +995,7 @@ public class AdventureDeckEditor extends FDeckEditor {
         CardPool left = new CardPool();
         left.addAll(ownedCatalog.getCardPool());
         CardPool moving = new CardPool();
-        StringBuilder short_ = new StringBuilder();
+        Map<String, Integer> missing = new java.util.LinkedHashMap<>();
         for (Map.Entry<PaperCard, Integer> entry : landsToAdd) {
             PaperCard want = entry.getKey();
             int needed = entry.getValue();
@@ -1016,14 +1016,18 @@ public class AdventureDeckEditor extends FDeckEditor {
                 needed -= take;
             }
             if (needed > 0)
-                short_.append("\n").append(needed).append(" ").append(want.getName());
+                missing.merge(want.getName(), needed, Integer::sum);
         }
         if (!moving.isEmpty()) {
             ownedCatalog.refresh();
             ownedCatalog.moveCards(moving, getMainDeckPage());
         }
-        if (short_.length() > 0)
-            forge.toolbox.FOptionPane.showMessageDialog("You don't own enough lands for that. Missing:" + short_ + "\n\n" + NO_FREE_LANDS, "Basic Lands");
+        if (!missing.isEmpty()) {
+            StringBuilder lines = new StringBuilder();
+            for (Map.Entry<String, Integer> m : missing.entrySet())
+                lines.append("\n").append(m.getValue()).append(" ").append(m.getKey());
+            forge.toolbox.FOptionPane.showMessageDialog("You don't own enough lands for that. Missing:" + lines + "\n\n" + NO_FREE_LANDS, "Basic Lands");
+        }
     }
 
     /** The printing asked for first, then the same set, then anything. */
@@ -1233,9 +1237,8 @@ public class AdventureDeckEditor extends FDeckEditor {
 
         protected AdventureDeckHeader() {
             super();
-            this.lblGold = new FLabel.Builder().text("0").icon(
-                    Forge.getAssets().getTexture(sellIconFile) == null ? FSkinImage.QUEST_COINSTACK : fImageSellIcon
-            ).font(FSkinFont.get(16)).insets(new Vector2(Utils.scale(5), 0)).build();
+            //Emerald's Forge: cash in dollars, no coin icon
+            this.lblGold = new FLabel.Builder().text("$0.00").font(FSkinFont.get(16)).insets(new Vector2(Utils.scale(5), 0)).build();
             this.add(lblGold);
         }
 
@@ -1250,7 +1253,7 @@ public class AdventureDeckEditor extends FDeckEditor {
         }
 
         public void updateGold() {
-            lblGold.setText(String.valueOf(Current.player().getGold()));
+            lblGold.setText(forge.adventure.util.EmeraldPrices.money(Current.player().getGold()));
         }
 
         @Override
