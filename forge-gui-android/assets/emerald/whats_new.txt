@@ -4,6 +4,7 @@
 - No more old pop-up boxes in battle: choosing a mode, an ability, a colour or card type, a player, a number or X (big number with - / + and a slider), and splitting combat damage or dividing damage between targets all have Arena-style screens.
 - Planeswalkers: tap one to get its loyalty abilities as buttons beside the card, loyalty shows on a shield, and drag an attacker onto their planeswalker or battle to attack it.
 - Emotes like Arena: the pinned-emote bar is gone. Tap your name or picture in a battle to pick a phrase or scroll through your emotes.
+- Blocking shows as you set it up: drag your creature onto an attacker, and the block line and skulls appear straight away. Rule notices (like a menace creature needing two blockers) pop up on the board instead of a box to tap away.
 - A skull and red glow on every creature that will die if combat goes the way it's set up.
 - Cards you draw slide from your library into your hand, and the lands auto-pay is about to use light up gold first.
 - Fixed: playing an aura or targeted spell could pick a target you never chose (it took whatever was under your finger when you let go). Now a card only targets what you drop it on when the arrow is showing on it; otherwise you tap the target yourself.
