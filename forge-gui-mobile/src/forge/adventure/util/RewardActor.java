@@ -289,7 +289,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
 
     private void updateAutoSell() {
         reward.setAutoSell(!reward.isAutoSell());
-        autoSell.setText(reward.isAutoSell() ? "[%85][+Sell]" + priceTag.replaceFirst("^\\$", "") : "[%85][GRAY] " + priceTag);
+        autoSell.setText(reward.isAutoSell() ? "[%70][+Sell]" + priceTag.replaceFirst("^\\$", "") : "[%70][GRAY] " + priceTag);
         autoSell.getColor().a = reward.isAutoSell() ? 1f : 0.7f;
 
         calcAutoSellWidth();
@@ -322,7 +322,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 if (!reward.isNoSell) {
                     int sellPrice = AdventurePlayer.current().cardSellPrice(reward.getCard());
                     priceTag = FModel.getPreferences().getPrefBoolean(FPref.ADV_DISPLAY_PRICE_IN_REWARD_SCREEN) && sellPrice > 0 ? forge.adventure.util.EmeraldPrices.money(sellPrice) : "";
-                    autoSell = Controls.newTextButton("[%85][GRAY] " + priceTag);
+                    autoSell = Controls.newTextButton("[%70][GRAY] " + priceTag);
                     autoSell.getColor().a = 0.7f; // semi-transparent by default
                     autoSell.addListener(new InputListener() {
                         @Override
