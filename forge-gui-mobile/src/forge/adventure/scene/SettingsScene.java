@@ -262,6 +262,13 @@ public class SettingsScene extends UIScene {
                 }
             }
         });
+        //Emerald's Forge: Arena-style battles in Adventure fights and duels (on unless switched off here)
+        addSettingField("Arena-style battles", !forge.screens.match.EmeraldArenaBoard.isOff(), new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                forge.screens.match.EmeraldArenaBoard.setOff(!((CheckBox) actor).isChecked());
+            }
+        });
         addSettingField(localizer.getMessage("lblDisableWinLose"), Config.instance().getSettingData().disableWinLose, new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

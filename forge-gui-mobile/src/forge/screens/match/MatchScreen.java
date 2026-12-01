@@ -93,6 +93,7 @@ public class MatchScreen extends FScreen {
     private final VDevMenu devMenu;
     private final FieldScroller scroller;
     private final VPrompt bottomPlayerPrompt, topPlayerPrompt;
+    private EmeraldArenaBoard arenaBoard; //Emerald's Forge: the Arena-style board, or null for Forge's own look
     private VPlayerPanel bottomPlayerPanel, topPlayerPanel;
     private AbilityEffect activeEffect;
     private BGAnimation bgAnimation;
@@ -137,6 +138,10 @@ public class MatchScreen extends FScreen {
                 e -> getGameController().selectButtonCancel()));
 
         bottomPlayerPrompt.setOverMatch(true);
+        //Emerald's Forge: Arena-style battles (Adventure fights and duels) draw over the field; Forge's views stay underneath
+        if (EmeraldArenaBoard.isWanted(playerPanels0.size())) {
+            arenaBoard = add(new EmeraldArenaBoard(this));
+        }
 
         if (humanCount < 2 || MatchController.instance.hotSeatMode() || GuiBase.isNetPlay(MatchController.instance))
             topPlayerPrompt = null;
@@ -421,7 +426,7 @@ public class MatchScreen extends FScreen {
     protected void doLayout(float startY, float width, float height) {
         ((FMenuBar) getHeader()).setGlass(VPlayerPanel::isFrosted);
         if (topPlayerPrompt == null) {
-            final boolean hidden = VPlayerPanel.isMenuHidden();
+            final boolean hidden = VPlayerPanel.isMenuHidden() || arenaBoard != null;
             bottomPlayerPrompt.setMenuButton(hidden, this::toggleMenuBar);
             if (hidden) { //the field takes the height of the bar; the bar floats over it while shown, or waits just above the screen
                 final float barHeight = getHeader().getHeight();
@@ -465,6 +470,12 @@ public class MatchScreen extends FScreen {
         }
         scroller.setBounds(0, startY, scrollerWidth, height - VPrompt.HEIGHT - startY);
         bottomPlayerPrompt.setBounds(0, height - VPrompt.HEIGHT, width, VPrompt.HEIGHT);
+        if (arenaBoard != null) { //Emerald's Forge: the Arena board covers the screen; Forge's field and prompt work unseen
+            arenaBoard.setBounds(0, 0, width, height);
+            scroller.setVisible(false);
+            bottomPlayerPrompt.setVisible(false);
+            unifiedPhase.setVisible(false);
+        }
         coachTop = startY;
         if (tutorialOverlay != null) { tutorialOverlay.setBounds(0, 0, width, height); }
         layoutCoach();
@@ -765,14 +776,41 @@ public class MatchScreen extends FScreen {
             activeEffect.draw(g, 10, 10, 100, 100);
         }
 
-        drawArcs(g);
-        CardFlightOverlay.draw(g, bottomPlayerPanel.getPlayer(), getHeight());
+        if (arenaBoard == null) { //the Arena board draws its own arrows; Forge's effects follow Forge's hidden card views
+            drawArcs(g);
+            CardFlightOverlay.draw(g, bottomPlayerPanel.getPlayer(), getHeight());
+        }
         EmeraldCardFX.update(game); //Emerald's Forge: rare bursts, big-creature slams, damage flashes
-        EmeraldCardFX.draw(g, this);
+        if (arenaBoard == null) {
+            EmeraldCardFX.draw(g, this);
+        }
         EmeraldLook.draw(g, this); //Emerald's Forge: frames and titles on the players' pictures
         EmeraldEmoteMatch.draw(g, this); //Emerald's Forge: emotes over the players' pictures
         EmeraldVictory.draw(g, getWidth(), getHeight()); //Emerald's Forge: VICTORY / DEFEAT banner
-        drawCardPreview(g);
+        if (arenaBoard == null) {
+            drawCardPreview(g);
+        }
+    }
+
+    // ---- Emerald's Forge: what the Arena board needs from the match screen ----
+
+    /** The playmat: the battle background Forge picked for this fight. */
+    forge.assets.FImage arenaBackground() {
+        return currentBG;
+    }
+
+    /** The prompt whose message and buttons the board shows. */
+    VPrompt getActivePromptForArena() {
+        return bottomPlayerPrompt;
+    }
+
+    /** The board's gear button: slides Forge's menu bar (game menu, log, players...) in and out. */
+    void toggleArenaMenu() {
+        toggleMenuBar();
+    }
+
+    public boolean isArena() {
+        return arenaBoard != null;
     }
 
     private static final float PREVIEW_HEIGHT_RATIO = 0.6f; //fraction of screen height
