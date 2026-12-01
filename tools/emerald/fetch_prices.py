@@ -56,8 +56,13 @@ def fetch_cards(out_dir):
     raw = get(url, timeout=900)
     if raw[:2] == b"\x1f\x8b":  # served gzipped
         raw = gzip.decompress(raw)
-    cards = json.loads(raw)
+    text = raw.decode("utf-8")
     del raw
+    stripped = text.lstrip()
+    if stripped.startswith("["):  # one big JSON list
+        cards = json.loads(text)
+    else:  # JSON lines: one card per line
+        cards = (json.loads(line.strip().rstrip(",")) for line in text.splitlines() if line.strip().startswith("{"))
     rows = 0
     path = os.path.join(out_dir, "prices_cards.tsv.gz")
     with gzip.open(path, "wt", encoding="utf-8", compresslevel=9) as f:
