@@ -1,0 +1,10 @@
+name: Emerald data probe (private)
+on: { push: { branches: [emerald-probe] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 p/probe.py
+      - uses: actions/upload-artifact@v4
+        with: { name: probe, path: out }
