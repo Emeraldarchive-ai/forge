@@ -84,6 +84,7 @@ public class GameHUD extends Stage {
     private final Image miniMap, gamehud, mapborder, avatarborder, blank;
     private final InputEvent eventTouchDown, eventTouchUp;
     private final TextraButton deckActor, openMapActor, menuActor, logbookActor, inventoryActor, exitToWorldMapActor, bookmarkActor;
+    private final TextraButton storeActor; //Emerald's Forge: the Store (cash economy)
     public final UIActor ui;
     private final Touchpad touchpad;
     private final Console console;
@@ -133,6 +134,7 @@ public class GameHUD extends Stage {
         referenceX = menuActor.getX();
         logbookActor = ui.findActor("logbook");
         inventoryActor = ui.findActor("inventory");
+        storeActor = ui.findActor("store");
         gamehud = ui.findActor("gamehud");
         exitToWorldMapActor = ui.findActor("exittoworldmap");
         bookmarkActor = ui.findActor("bookmark");
@@ -160,6 +162,8 @@ public class GameHUD extends Stage {
         avatar = ui.findActor("avatar");
         ui.onButtonPress("menu", this::menu);
         ui.onButtonPress("inventory", this::openInventory);
+        if (storeActor != null)
+            ui.onButtonPress("store", this::openStore);
         ui.onButtonPress("logbook", this::logbook);
         ui.onButtonPress("deck", this::openDeck);
         ui.onButtonPress("exittoworldmap", this::exitToWorldMap);
@@ -254,6 +258,8 @@ public class GameHUD extends Stage {
         menuGroup.addActor(menuActor);
         menuGroup.addActor(logbookActor);
         menuGroup.addActor(inventoryActor);
+        if (storeActor != null)
+            menuGroup.addActor(storeActor);
         menuGroup.addActor(exitToWorldMapActor);
         menuGroup.addActor(bookmarkActor);
         ui.addActor(menuGroup);
@@ -354,6 +360,7 @@ public class GameHUD extends Stage {
                     && !(Controls.actorContainsVector(logbookActor, touchDownCoords)) //not inside stats button
                     && !(Controls.actorContainsVector(inventoryActor, touchDownCoords)) //not inside inventory button
                     && !(Controls.actorContainsVector(exitToWorldMapActor, touchDownCoords)) //not inside exit button
+                    && (storeActor == null || !Controls.actorContainsVector(storeActor, touchDownCoords)) //not inside store button
                     && !(Controls.actorContainsVector(bookmarkActor, touchDownCoords)) //not inside bookmark button
                     && !(Controls.actorContainsVector(abilityButtonMap, touchDownCoords)) //not inside abilityButtonMap
                     && (Controls.actorContainsVector(ui, touchDownCoords)) //inside display bounds
@@ -792,6 +799,15 @@ public class GameHUD extends Stage {
         if (Forge.advFreezePlayerControls)
             return;
         Forge.switchScene(DeckSelectScene.instance());
+    }
+
+    private void openStore() {
+        if (console.isVisible())
+            return;
+        if (Forge.advFreezePlayerControls)
+            return;
+        WorldSave.requestPreview();
+        Forge.switchScene(forge.adventure.scene.EmeraldStoreScene.instance().showing(false));
     }
 
     private void openInventory() {

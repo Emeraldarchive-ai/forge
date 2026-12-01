@@ -206,6 +206,20 @@ public final class EmeraldPackOpening extends Group {
         return ImageKeys.BOOSTER_PREFIX + file;
     }
 
+    /** The set's booster picture on disk, if Forge has downloaded one (for the store's Packs screen). */
+    public static File packArtFile(final String code) {
+        final String key = boosterKey(code);
+        if (key == null) {
+            return null;
+        }
+        try {
+            final File f = ImageKeys.getImageFile(key);
+            return f != null && f.exists() ? f : null;
+        } catch (final Exception e) {
+            return null;
+        }
+    }
+
     private static Texture loadPackArt(final String key) {
         if (packArt != null) {
             packArt.dispose();
