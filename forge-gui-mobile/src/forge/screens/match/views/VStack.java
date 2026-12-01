@@ -197,6 +197,11 @@ public class VStack extends FDropDown {
         playersWithValidTargets = null;
     }
 
+    private static boolean arenaBoard() {
+        final MatchScreen view = MatchController.getView();
+        return view != null && view.isArena();
+    }
+
     @Override
     public void update() {
         activeItem = null;
@@ -211,8 +216,8 @@ public class VStack extends FDropDown {
 
             if (stackSize > 0) {
                 if (!isVisible() || compactSlideTarget <= 0f) { //compact layout: also when it is sliding away
-                    if (stackSize > oldStackSize) { //don't re-show stack if user hid it and then resolved an item on the stack
-                        show();
+                    if (stackSize > oldStackSize && !arenaBoard()) { //don't re-show stack if user hid it and then resolved an item on the stack
+                        show(); //the Arena board draws the stack itself; it only opens this to pick stack items
                     }
                     return; //don't call super.update() either way since show handles this
                 }
