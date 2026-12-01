@@ -518,7 +518,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         for (final CardView c : cards) {
             final CardView.CardStateView st = c.getCurrentState();
             final boolean same = (c.getCounters() == null || c.getCounters().isEmpty()) && c.getDamage() == 0
-                    && !attached.containsKey(c.getId()) && (combat == null || (!combat.isAttacking(c) && !combat.isBlocking(c)));
+                    && !attached.containsKey(c.getId()) && (combat == null || (!combat.isAttacking(c) && !blocking(combat, c)));
             final String key = same ? st.getName() + "|" + c.isTapped() + "|" + st.getPower() + "/" + st.getToughness()
                     + "|" + c.isToken() + "|" + c.isSick() : "#" + c.getId();
             groups.computeIfAbsent(key, k -> new ArrayList<>()).add(c);
@@ -594,7 +594,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         for (final CardView c : cards) {
             final float slot = slotWidth(c, tw, th);
             final boolean attacking = combat != null && combat.isAttacking(c);
-            final boolean blocking = combat != null && combat.isBlocking(c);
+            final boolean blocking = combat != null && blocking(combat, c);
             //attackers step toward the other side
             final float push = attacking ? (top ? th * 0.30f : -th * 0.30f) : 0f;
             float tx = x + (slot - tw) / 2f, ty = y + push;
@@ -789,6 +789,28 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
     }
 
+    /** An attacker's blockers: the declared ones, or while you're still choosing, the ones you've picked so far. */
+    private static forge.util.collect.FCollection<CardView> blockersOf(final CombatView combat, final CardView attacker) {
+        final forge.util.collect.FCollection<CardView> b = combat.getBlockers(attacker);
+        if (b != null && !b.isEmpty()) {
+            return b;
+        }
+        return combat.getPlannedBlockers(attacker);
+    }
+
+    private static boolean blocking(final CombatView combat, final CardView c) {
+        if (combat.isBlocking(c)) {
+            return true;
+        }
+        for (final CardView a : combat.getAttackers()) {
+            final forge.util.collect.FCollection<CardView> b = combat.getPlannedBlockers(a);
+            if (b != null && b.contains(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A little skull, Arena's "this dies" mark. */
     private static void drawSkull(final Graphics g, final float cx, final float cy, final float s) {
         final Color bone = new Color(0.96f, 0.94f, 0.90f, 0.95f), hole = new Color(0.12f, 0.02f, 0.02f, 1f);
@@ -822,7 +844,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         try {
             for (final CardView a : combat.getAttackers()) {
-                final forge.util.collect.FCollection<CardView> bl = combat.getBlockers(a);
+                final forge.util.collect.FCollection<CardView> bl = blockersOf(combat, a);
                 if (bl == null || bl.isEmpty()) {
                     continue;
                 }
@@ -949,12 +971,12 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 ty = mine ? lifeY(true) + lifeRadius() : lifeY(false) - lifeRadius();
             }
             final float sx = ar.x + ar.width / 2f, sy = mine ? ar.y : ar.y + ar.height;
-            final boolean blocked = combat.getBlockers(a) != null && !combat.getBlockers(a).isEmpty();
+            final boolean blocked = blockersOf(combat, a) != null && !blockersOf(combat, a).isEmpty();
             if (!blocked) {
                 EmeraldArenaFx.bolt(g, sx, sy, tx, ty, new Color(1f, 0.82f, 0.25f, 0.95f), Math.max(2f, sh * 0.006f), a.getId(), true);
             }
             lungeTo.put(a.getId(), new float[] {tx, ty});
-            final forge.util.collect.FCollection<CardView> blockers = combat.getBlockers(a);
+            final forge.util.collect.FCollection<CardView> blockers = blockersOf(combat, a);
             if (blockers != null) {
                 for (final CardView b : blockers) {
                     final Rectangle br = tiles.get(b.getId());
@@ -1325,7 +1347,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
                 int n = 0;
                 if (game.getCombat() != null) {
                     for (final CardView c : me.getCards(ZoneType.Battlefield)) {
-                        if (game.getCombat().isBlocking(c)) {
+                        if (blocking(game.getCombat(), c)) {
                             n++;
                         }
                     }
