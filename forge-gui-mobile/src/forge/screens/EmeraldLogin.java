@@ -78,7 +78,7 @@ public class EmeraldLogin extends FDisplayObject {
             g.drawText("Wrong code", FSkinFont.forHeight(ph * 0.035f), RED, px, by + bs * 1.25f, pw, ph * 0.06f, false, Align.center, true);
         }
         //1-9, then Clear, 0, Back
-        final String[] labels = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "⌫"};
+        final String[] labels = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "Del"};
         final float kTop = py + ph * 0.36f, kw = pw * 0.26f, kh = ph * 0.11f, kgx = pw * 0.035f, kgy = ph * 0.02f;
         final float kx0 = px + (pw - 3 * kw - 2 * kgx) / 2f;
         for (int i = 0; i < 12; i++) {
