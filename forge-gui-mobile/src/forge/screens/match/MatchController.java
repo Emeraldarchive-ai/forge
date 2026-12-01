@@ -828,7 +828,7 @@ public class MatchController extends NetworkGuiGame {
      * @return the choice, or null to let Forge's own box run
      */
     private static <T> List<T> askArena(final String message, final int min, final int max, final List<T> choices, final FSerializableFunction<T, String> display) {
-        if (!EmeraldArenaAsk.canAsk() || choices == null || choices.size() < 2 || choices.size() > 40 || (min == -1 && max == -1)) {
+        if (!EmeraldArenaAsk.canAsk() || choices == null || choices.size() < 2 || choices.size() > 40 || max == 0 || (min == -1 && max == -1)) {
             return null;
         }
         try {
