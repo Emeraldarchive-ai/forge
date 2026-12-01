@@ -328,6 +328,7 @@ public class InventoryScene extends UIScene {
         RewardScene.instance().loadRewards(data, RewardScene.Type.EventReward, null, data.getTags().contains("noSell"));
         Forge.switchScene(RewardScene.instance());
         Current.player().getBoostersOwned().removeValue(data, true);
+        forge.adventure.util.EmeraldProducts.onOpened(data); //Emerald's Forge: a bought deck also goes into a free deck slot
     }
 
     private void use() {

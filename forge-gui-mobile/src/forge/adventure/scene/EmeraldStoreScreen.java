@@ -49,8 +49,8 @@ public class EmeraldStoreScreen extends FScreen {
     private static final Color ORANGE = new Color(0.96f, 0.46f, 0.13f, 1f), BLUE = new Color(0.25f, 0.45f, 0.95f, 1f);
     private static final Color GREY = new Color(0.30f, 0.32f, 0.36f, 1f), GREEN = new Color(0.35f, 0.85f, 0.5f, 1f);
     private static final Color SHADE = new Color(0f, 0f, 0f, 0.72f);
-    private static final Kind[] TABS = {null, Kind.PACK, Kind.BOX, Kind.COLLECTOR, Kind.BUNDLE};
-    private static final String[] TAB_NAMES = {"All", "Packs", "Boxes", "Collector", "Bundles"};
+    private static final Kind[] TABS = {null, Kind.PACK, Kind.BOX, Kind.COLLECTOR, Kind.BUNDLE, Kind.DECK, Kind.KIT, Kind.SECRET_LAIR};
+    private static final String[] TAB_NAMES = {"All", "Packs", "Boxes", "Collector", "Bundles", "Decks", "Kits", "Secret Lair"};
 
     Mode mode = Mode.STORE;
     private CardEdition set;
@@ -217,10 +217,12 @@ public class EmeraldStoreScreen extends FScreen {
         }
 
         //bottom tabs
-        final float by = sh * 0.88f, bh = u() * 0.07f, bw = Math.min(sw * 0.19f, sh * 0.3f);
-        final float bx0 = sw / 2f - (TABS.length * bw) / 2f;
+        final int perRow = portrait() ? 4 : TABS.length;
+        final float bh = u() * 0.07f, bw = Math.min(sw * 0.94f / perRow, sh * 0.3f);
+        final float by = portrait() ? sh * 0.94f - bh * 2f : sh * 0.88f;
+        final float bx0 = sw / 2f - (perRow * bw) / 2f;
         for (int i = 0; i < TABS.length; i++) {
-            final Rectangle r = new Rectangle(bx0 + i * bw, by, bw, bh);
+            final Rectangle r = new Rectangle(bx0 + (i % perRow) * bw, by + (i / perRow) * bh, bw, bh);
             tabRects.add(r);
             g.drawText(TAB_NAMES[i], FSkinFont.forHeight(bh * 0.42f), i == tab ? TEXT : DIM, r.x, r.y, r.width, r.height, false, Align.center, true);
             if (i == tab) {
@@ -240,7 +242,8 @@ public class EmeraldStoreScreen extends FScreen {
         final float ih = r.height * 0.6f, iw = r.width * 0.86f;
         drawProductPicture(g, p, r.x + (r.width - iw) / 2f, r.y + r.height * 0.04f, iw, ih);
         //what it is
-        final String count = p.packs > 1 ? p.packs + " " + (p.collector ? "Collector " : "") + "Packs" : p.collector ? "1 Collector Pack" : "1 Pack";
+        final String count = p.summary != null && !p.summary.isEmpty() ? p.summary
+                : p.packs > 1 ? p.packs + " " + (p.collector ? "Collector " : "") + "Packs" : p.collector ? "1 Collector Pack" : "1 Pack";
         g.drawText(p.shortName, FSkinFont.forHeight(r.height * 0.042f), TEXT, r.x + r.width * 0.06f, r.y + r.height * 0.65f, r.width * 0.88f, r.height * 0.1f, true, Align.center, true);
         g.drawText(count, FSkinFont.forHeight(r.height * 0.034f), DIM, r.x, r.y + r.height * 0.75f, r.width, r.height * 0.06f, false, Align.center, true);
         //price, Arena's pill button
@@ -345,7 +348,8 @@ public class EmeraldStoreScreen extends FScreen {
         drawProductPicture(g, p, px + ph * 0.06f, py + ph * 0.08f, pw * 0.36f, ph * 0.7f);
         final float tx = px + pw * 0.42f, tw = pw * 0.54f;
         g.drawText(p.name, FSkinFont.forHeight(ph * 0.065f), TEXT, tx, py + ph * 0.08f, tw, ph * 0.2f, true, Align.left, true);
-        final String inside = p.packs + " " + p.packName.substring(Math.min(p.packName.length(), p.edition.getName().length())).trim() + (p.packs > 1 ? "s" : "");
+        final String inside = p.summary != null && !p.summary.isEmpty() ? p.summary
+                : p.packs + " " + p.packName.substring(Math.min(p.packName.length(), p.edition.getName().length())).trim() + (p.packs > 1 ? "s" : "");
         g.drawText("Contains " + inside, FSkinFont.forHeight(ph * 0.045f), DIM, tx, py + ph * 0.3f, tw, ph * 0.08f, true, Align.left, true);
         g.drawText(EmeraldPrices.moneyExact(p.cents), FSkinFont.forHeight(ph * 0.1f), GREEN, tx, py + ph * 0.4f, tw, ph * 0.14f, false, Align.left, true);
         g.drawText((p.realPrice ? "TCGplayer market price" : "Estimated price") + "  ·  You have " + EmeraldPrices.moneyExact(cash()),
@@ -378,7 +382,7 @@ public class EmeraldStoreScreen extends FScreen {
     private void drawPacks(final Graphics g) {
         final Map<String, List<Deck>> groups = packGroups();
         if (groups.isEmpty()) {
-            g.drawText("You have no packs to open.", FSkinFont.forHeight(sh * 0.04f), TEXT, 0, sh * 0.68f, sw, sh * 0.06f, false, Align.center, true);
+            g.drawText("You have nothing to open.", FSkinFont.forHeight(sh * 0.04f), TEXT, 0, sh * 0.68f, sw, sh * 0.06f, false, Align.center, true);
             final float bw = u() * 0.4f, bh = u() * 0.086f;
             getPacksRect = new Rectangle(sw / 2f - bw / 2f, sh * 0.78f, bw, bh);
             priceButton(g, getPacksRect, "Get Packs", ORANGE);
@@ -395,8 +399,19 @@ public class EmeraldStoreScreen extends FScreen {
         final float ph = portrait() ? sh * 0.42f : sh * 0.56f, pw = ph * 0.6f;
         packRect = new Rectangle(sw / 2f - pw / 2f, sh * 0.14f, pw, ph);
         final float bob = (float) Math.sin(System.currentTimeMillis() / 700.0) * sh * 0.006f;
-        final Product pic = packProduct(code, collector);
-        if (pic != null && EmeraldWebImages.get(pic.imageUrl) != null) {
+        final String img = forge.adventure.util.EmeraldProducts.imageOf(packs.get(0));
+        final boolean bigItem = packs.get(0).getAllCardsInASinglePool(true, true).countAll() > 30;
+        final Product pic = bigItem ? null : packProduct(code, collector); //boosters: the set's pack picture; decks: their box
+        if (pic == null && !img.isEmpty() && EmeraldWebImages.get(img) != null) {
+            final Texture t = EmeraldWebImages.get(img);
+            final float ar = (float) t.getWidth() / t.getHeight();
+            float dw = pw * 1.4f, dh = dw / ar;
+            if (dh > ph) {
+                dh = ph;
+                dw = ph * ar;
+            }
+            g.drawImage(t, sw / 2f - dw / 2f, packRect.y + bob + (ph - dh) / 2f, dw, dh);
+        } else if (pic != null && EmeraldWebImages.get(pic.imageUrl) != null) {
             drawProductPicture(g, pic, packRect.x, packRect.y + bob, pw, ph);
         } else {
             drawPackArt(g, code == null ? "?" : code, 1, collector, packRect.x, packRect.y + bob, pw, ph);
@@ -564,7 +579,8 @@ public class EmeraldStoreScreen extends FScreen {
         }
         if (openAllRect != null && openAllRect.contains(x, y) && groups.containsKey(packGroup)) {
             final List<Deck> all = groups.get(packGroup);
-            openPacks(all.subList(0, Math.min(all.size(), 10))); //ten at a time, so the cards stay big enough to read
+            final boolean big = all.get(0).getAllCardsInASinglePool(true, true).countAll() > 30; //decks, land packs: one at a time
+            openPacks(all.subList(0, big ? 1 : Math.min(all.size(), 10))); //ten packs at a time, so the cards stay big enough to read
             return true;
         }
         return true;
@@ -576,7 +592,7 @@ public class EmeraldStoreScreen extends FScreen {
         }
         final List<Deck> packs = EmeraldStoreCatalog.open(p);
         if (packs.isEmpty()) {
-            toast("Couldn't make packs for " + p.edition.getName());
+            toast("Couldn't make " + p.shortName + " (its cards aren't in the game yet)");
             confirming = null;
             return;
         }
@@ -585,8 +601,8 @@ public class EmeraldStoreScreen extends FScreen {
             player().addBooster(d);
         }
         confirming = null;
-        packGroup = p.packName;
-        toast("Bought " + p.shortName + "  —  " + packs.size() + (packs.size() == 1 ? " pack" : " packs") + " added to Packs");
+        packGroup = p.contents != null ? packs.get(0).getName() : p.packName;
+        toast("Bought " + p.shortName + "  —  " + packs.size() + (packs.size() == 1 ? " item" : " items") + " added to Packs");
     }
 
     /** Opens packs: one pack gets the full opening animation, several show all their cards together. */
@@ -609,8 +625,16 @@ public class EmeraldStoreScreen extends FScreen {
             }
             EmeraldPackOpening.request(open); //the same opening, with Reveal All
         }
+        int saved = -1;
         for (final Deck d : list) {
             player().getBoostersOwned().removeValue(d, true);
+            final int slot = forge.adventure.util.EmeraldProducts.onOpened(d);
+            if (slot >= 0) {
+                saved = slot;
+            }
+        }
+        if (saved >= 0) {
+            toast("Deck saved in slot " + (saved + 1));
         }
         forge.adventure.util.EmeraldDaily.onPackOpened();
         RewardScene.instance().loadRewards(open, RewardScene.Type.EventReward, null, false);
