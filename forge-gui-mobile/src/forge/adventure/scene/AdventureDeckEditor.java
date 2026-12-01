@@ -343,7 +343,7 @@ public class AdventureDeckEditor extends FDeckEditor {
         @Override
         protected void buildMenu(final FDropDownMenu menu, final PaperCard card) {
             Localizer localizer = Forge.getLocalizer();
-            String label = localizer.getMessage("lblSellFor") + " " + Current.player().cardSellPrice(card);
+            String label = localizer.getMessage("lblSellFor") + " " + forge.adventure.util.EmeraldPrices.money(Current.player().cardSellPrice(card));
             int sellable = cardManager.getItemCount(card);
             if (sellable <= 0)
                 return;
@@ -398,7 +398,7 @@ public class AdventureDeckEditor extends FDeckEditor {
             if (toSell.isEmpty())
                 return;
 
-            FOptionPane.showConfirmDialog(Forge.getLocalizer().getMessage("lblSellAllConfirm", toSell.countAll(), value), Forge.getLocalizer().getMessage("lblSellCurrentFilters"), Forge.getLocalizer().getMessage("lblSell"), Forge.getLocalizer().getMessage("lblCancel"), false, result -> {
+            FOptionPane.showConfirmDialog(Forge.getLocalizer().getMessage("lblSellAllConfirm", toSell.countAll(), forge.adventure.util.EmeraldPrices.money(value)), Forge.getLocalizer().getMessage("lblSellCurrentFilters"), Forge.getLocalizer().getMessage("lblSell"), Forge.getLocalizer().getMessage("lblCancel"), false, result -> {
                 if (result) {
                     Current.player().doBulkSell(toSell);
                     refresh();
@@ -618,7 +618,7 @@ public class AdventureDeckEditor extends FDeckEditor {
             Localizer localizer = Forge.getLocalizer();
             AdventurePlayer player = Current.player();
             if (isShop()) {
-                String label = localizer.getMessage("lblSellFor") + " " + player.cardSellPrice(card);
+                String label = localizer.getMessage("lblSellFor") + " " + forge.adventure.util.EmeraldPrices.money(player.cardSellPrice(card));
                 int sellable = cardManager.getItemCount(card);
                 if (sellable <= 0)
                     return;
@@ -1063,7 +1063,7 @@ public class AdventureDeckEditor extends FDeckEditor {
     private static final Function<Map.Entry<InventoryItem, Integer>, Comparable<?>> fnDeckCompare = from -> decksUsingMyCards.count(from.getKey());
     private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnDeckGet = from -> Integer.valueOf(decksUsingMyCards.count(from.getKey())).toString();
     private static final Function<Map.Entry<InventoryItem, Integer>, Comparable<?>> fnPriceCompare = from -> Current.player().cardSellPrice((PaperCard) from.getKey());
-    private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnPriceGet = from -> Current.player().cardSellPrice((PaperCard) from.getKey());
+    private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnPriceGet = from -> forge.adventure.util.EmeraldPrices.money(Current.player().cardSellPrice((PaperCard) from.getKey()));
     private static final Function<Map.Entry<InventoryItem, Integer>, Comparable<?>> fnFavoriteCompare = from -> Current.player().favoriteCards.contains((PaperCard) from.getKey());
     private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnFavoriteGet = from -> Current.player().favoriteCards.contains((PaperCard) from.getKey()) ? 1 : 0;
 
@@ -1198,7 +1198,7 @@ public class AdventureDeckEditor extends FDeckEditor {
 
                         String priceStr = priceStringsMap.get(priceRawVal);
                         if (priceStr == null) {
-                            priceStr = String.valueOf(priceRawVal);
+                            priceStr = forge.adventure.util.EmeraldPrices.money(priceRawVal);
                             priceStringsMap.put(priceRawVal, priceStr);
                         }
 
@@ -1206,8 +1206,7 @@ public class AdventureDeckEditor extends FDeckEditor {
                         float drawY = y + totalHeight - priceHeight - FList.PADDING;
 
                         g.fillRect(backColor, x - FList.PADDING, drawY, cardArtWidth, priceHeight);
-                        g.drawImage(FSkinImage.QUEST_COINSTACK, x, drawY, priceHeight, priceHeight);
-                        float offset = priceHeight * 1.1f;
+                        float offset = 0f; //Emerald's Forge: dollars, no gold coins
 
                         g.drawText(priceStr, font, foreColor, x + offset, drawY, cardArtWidth - offset - 2 * FList.PADDING, priceHeight, false, Align.left, true);
                     }
