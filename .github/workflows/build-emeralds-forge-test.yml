@@ -94,7 +94,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: emerald-prices
-          key: emerald-prices-v2-${{ steps.priceday.outputs.day }}
+          key: emerald-prices-v3-${{ steps.priceday.outputs.day }}
 
       - name: Real prices (TCGplayer, via Scryfall and tcgcsv)
         if: steps.pricecache.outputs.cache-hit != 'true'
