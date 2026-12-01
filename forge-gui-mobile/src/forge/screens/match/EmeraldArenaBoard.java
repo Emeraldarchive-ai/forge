@@ -1580,7 +1580,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     private static TextureRegion[] pillParts, ringParts;
 
     /** A smooth pill (or its outline) from one texture: the stitched round rects left hairlines at the joins. */
-    static void pill(final Graphics g, final boolean ring, final float r, final float gr, final float b, final float a,
+    public static void pill(final Graphics g, final boolean ring, final float r, final float gr, final float b, final float a,
                              final float x, final float y, final float w, final float h) {
         if (pillParts == null) {
             pillParts = pillTexture(false);

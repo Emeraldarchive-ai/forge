@@ -113,9 +113,18 @@
     },
     {
       "type": "TextButton",
+      "name": "store",
+      "text": "[%120][+Gold]",
+      "width": 45,
+      "height": 25,
+      "x": 333,
+      "y": 0
+    },
+    {
+      "type": "TextButton",
       "name": "logbook",
       "text": "[%120][+Logbook]",
-	  "binding": "Status",
+      "binding": "Status",
       "width": 45,
       "height": 25,
       "x": 288,
@@ -141,11 +150,11 @@
       "x": 0,
       "y": 80
     },
-	{
+    {
       "type": "TextButton",
-      "name": "exittoworldmap", 
+      "name": "exittoworldmap",
       "text": "[%120][+ExitToWorldMap]",
-	  "binding": "ExitToWorldMap",
+      "binding": "ExitToWorldMap",
       "width": 45,
       "height": 25,
       "x": 333,

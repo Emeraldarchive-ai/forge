@@ -422,6 +422,8 @@ public final class CardEdition implements Comparable<CardEdition> {
     public DraftType getDraftType() { return draftType; }
 
     public List<EditionEntry> getCards() { return cardMap.get(EditionSectionWithCollectorNumbers.CARDS.getName()); }
+    /** Emerald's Forge: the cards listed under one section of the edition file ("borderless", "showcase", ...). */
+    public List<EditionEntry> getCardsInSection(String section) { return cardMap.get(section); }
     public List<EditionEntry> getRebalancedCards() { return cardMap.get(EditionSectionWithCollectorNumbers.REBALANCED.getName()); }
     public List<EditionEntry> getObtainableCards() { 
         List<EditionEntry> allCards = new ArrayList<>(getAllCardsInSet());
