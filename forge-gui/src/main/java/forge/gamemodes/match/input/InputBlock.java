@@ -165,6 +165,7 @@ public class InputBlock extends InputSyncronizedBase {
         }
 
         if (isCorrectAction) {
+            card.getGame().updateCombatForView(); //Emerald's Forge: show blocks as you make them (arrows, lethal skulls)
             card.getGame().fireEvent(new GameEventCombatChanged());
         }
 
