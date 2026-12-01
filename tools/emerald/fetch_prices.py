@@ -46,11 +46,16 @@ def cents(v):
 
 def fetch_cards(out_dir):
     meta = json.loads(get("https://api.scryfall.com/bulk-data/default_cards"))
-    if "download_uri" not in meta:
-        raise RuntimeError(f"Scryfall bulk-data answer: {str(meta)[:300]}")
-    url = meta["download_uri"]
+    url = meta.get("download_uri") or meta.get("download_url")
+    if not url:  # the field was renamed: take whatever link points at the data file
+        url = next((v for v in meta.values() if isinstance(v, str) and v.startswith("http")
+                    and (".json" in v or "data.scryfall" in v)), None)
+    if not url:
+        raise RuntimeError(f"no download link in Scryfall's answer; keys: {sorted(meta.keys())}")
     print(f"Scryfall bulk: {url} ({meta.get('size', 0) // 1_000_000} MB, updated {meta.get('updated_at')})")
     raw = get(url, timeout=900)
+    if raw[:2] == b"\x1f\x8b":  # served gzipped
+        raw = gzip.decompress(raw)
     cards = json.loads(raw)
     del raw
     rows = 0
