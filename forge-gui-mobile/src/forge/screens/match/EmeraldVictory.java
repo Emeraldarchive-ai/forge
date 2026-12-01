@@ -161,7 +161,7 @@ public final class EmeraldVictory {
         final float out = hold ? 1f : t > length - 0.6f ? MathUtils.clamp((length - t) / 0.6f, 0f, 1f) : 1f;
         final float a = in * out;
         final Color main = result == Result.VICTORY ? GOLD : result == Result.DEFEAT ? RED : SILVER;
-        final float cx = w / 2f, cy = h / 2f;
+        final float cx = w / 2f, cy = hold && rewards ? h * 0.38f : h / 2f; //room below for rewards and Continue
         final float old = g.getfloatAlphaComposite();
 
         //shade the board: dark for defeat, lighter for victory
@@ -223,7 +223,7 @@ public final class EmeraldVictory {
         if (hold && winLose != null && t > ready) {
             final float bin = MathUtils.clamp((t - ready) / 0.3f, 0f, 1f);
             final float bw = h * 0.40f, bh = h * 0.086f;
-            continueRect = new com.badlogic.gdx.math.Rectangle(w / 2f - bw / 2f, h * 0.84f - bh / 2f, bw, bh);
+            continueRect = new com.badlogic.gdx.math.Rectangle(w / 2f - bw / 2f, h * 0.87f - bh / 2f, bw, bh);
             g.setAlphaComposite(old * bin);
             EmeraldArenaBoard.pill(g, false, 0f, 0f, 0f, 0.5f, continueRect.x, continueRect.y + bh * 0.06f, bw, bh);
             EmeraldArenaBoard.pill(g, false, 0.95f, 0.45f, 0.12f, 1f, continueRect.x, continueRect.y, bw, bh);
@@ -232,7 +232,7 @@ public final class EmeraldVictory {
             g.drawText(winLose.getBtnContinue().isVisible() && winLose.getBtnContinue().isEnabled() ? "Next Game" : "Continue",
                     FSkinFont.forHeight(bh * 0.42f), Color.WHITE, continueRect.x, continueRect.y, bw, bh, false, Align.center, true);
             final float lw = h * 0.2f, lh = h * 0.05f;
-            logRect = new com.badlogic.gdx.math.Rectangle(w - h * 0.04f - lw, h - h * 0.04f - lh, lw, lh);
+            logRect = new com.badlogic.gdx.math.Rectangle(w - h * 0.04f - lw, h * 0.14f, lw, lh); //under the gear, clear of the board's buttons
             EmeraldArenaBoard.pill(g, false, 0f, 0f, 0f, 0.55f, logRect.x, logRect.y, lw, lh);
             EmeraldArenaBoard.pill(g, true, 1f, 1f, 1f, 0.3f, logRect.x, logRect.y, lw, lh);
             g.drawText("Game Log", FSkinFont.forHeight(lh * 0.5f), new Color(0.85f, 0.88f, 0.9f, 1f), logRect.x, logRect.y, lw, lh, false, Align.center, true);

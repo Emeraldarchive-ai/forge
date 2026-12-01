@@ -858,7 +858,8 @@ public class MatchController extends NetworkGuiGame {
                     hi = Math.max(hi, n);
                 }
                 if (hi - lo + 1 == nums.size()) { //a plain run of numbers
-                    final Integer v = EmeraldArenaAsk.askNumber(message, null, lo, hi, nums.get(0), min == 0);
+                    final boolean isX = message != null && message.startsWith("Choose X"); //Arena fills X in at the most you can pay
+                    final Integer v = EmeraldArenaAsk.askNumber(message, null, lo, hi, isX ? hi : nums.get(0), min == 0);
                     final List<T> res = new java.util.ArrayList<>();
                     if (v != null) {
                         for (final T t : choices) {
@@ -899,6 +900,17 @@ public class MatchController extends NetworkGuiGame {
             return asked;
         }
         return GuiBase.getInterface().getChoices(message, min, max, choices, selected, display);
+    }
+
+    @Override
+    public Integer getInteger(final String message, final int min, final int max, final int cutoff) {
+        //Arena battles: one number screen instead of Forge's 0-9 list with "Other..."
+        if (EmeraldArenaAsk.canAsk() && max > min && cutoff >= min && cutoff < max) {
+            final int hi = max == Integer.MAX_VALUE ? Math.max(cutoff, min + 99) : max;
+            final boolean isX = message != null && message.startsWith("Choose X");
+            return EmeraldArenaAsk.askNumber(message, null, min, hi, isX ? hi : min, true);
+        }
+        return super.getInteger(message, min, max, cutoff);
     }
 
     @Override

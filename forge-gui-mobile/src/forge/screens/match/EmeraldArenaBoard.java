@@ -1401,6 +1401,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     }
 
     private void drawButtons(final Graphics g, final GameView game, final PlayerView me) {
+        if (EmeraldVictory.holding()) {
+            return; //the end screen has its own Continue
+        }
         final VPrompt prompt = screen.getActivePromptForArena();
         if (prompt == null) {
             return;
@@ -1681,6 +1684,14 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         if (low.contains("declare attackers") || low.startsWith("select creatures to attack") || low.contains("attack with")) {
             return "Declare attackers";
+        }
+        //"Blaze - Blaze deals X damage to any target. Select any target": Arena shows only the instruction
+        final int sel = msg.lastIndexOf("Select ");
+        if (sel > 0 && msg.indexOf(" - ") > 0 && msg.indexOf(" - ") < sel) {
+            msg = msg.substring(sel);
+        }
+        if (msg.equalsIgnoreCase("Select any target") || msg.equalsIgnoreCase("Select any target.")) {
+            return "Choose any target";
         }
         return msg;
     }

@@ -387,6 +387,22 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             if (costX != null && !player.getController().isFullControl(FullControlFlag.AllowPaymentStartWithMissingResources)) {
                 max = Math.min(max, costX);
             }
+            //Emerald's Forge: like Arena, X goes no higher than the mana you can actually make
+            if (max == Integer.MAX_VALUE && cost.hasManaCost()
+                    && !player.getController().isFullControl(FullControlFlag.AllowPaymentStartWithMissingResources)) {
+                try {
+                    final forge.card.mana.ManaCost mc = cost.getTotalMana();
+                    final int xs = mc.countX();
+                    final int avail = forge.ai.ComputerUtilMana.getAvailableManaEstimate(player, false)
+                            + player.getManaPool().totalMana();
+                    final int cap = xs > 0 ? (avail - mc.getCMC()) / xs : -1;
+                    if (xs > 0 && cap >= min) {
+                        max = cap;
+                    }
+                } catch (final RuntimeException ignored) {
+                    //keep Forge's open-ended choice
+                }
+            }
         }
 
         if (min > max) {
