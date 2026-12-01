@@ -45,7 +45,9 @@ def cents(v):
 
 
 def fetch_cards(out_dir):
-    meta = json.loads(get("https://api.scryfall.com/bulk-data/default-cards"))
+    meta = json.loads(get("https://api.scryfall.com/bulk-data/default_cards"))
+    if "download_uri" not in meta:
+        raise RuntimeError(f"Scryfall bulk-data answer: {str(meta)[:300]}")
     url = meta["download_uri"]
     print(f"Scryfall bulk: {url} ({meta.get('size', 0) // 1_000_000} MB, updated {meta.get('updated_at')})")
     raw = get(url, timeout=900)
@@ -122,11 +124,27 @@ def fetch_sealed(out_dir):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     flags = set(sys.argv[2:])
-    os.makedirs(out, exist_ok=True)
-    if not flags or "--cards" in flags:
-        fetch_cards(out)
-    if not flags or "--sealed" in flags:
-        fetch_sealed(out)
+    # work in a side folder; the output folder only appears once there is data in it (so a failed
+    # run is never cached as today's prices)
+    work = out.rstrip("/") + ".partial"
+    os.makedirs(work, exist_ok=True)
+    failed = False
+    for want, fn in (("--cards", fetch_cards), ("--sealed", fetch_sealed)):
+        if flags and want not in flags:
+            continue
+        try:
+            fn(work)
+        except Exception as e:
+            failed = True
+            print(f"::warning::{fn.__name__} failed: {e}")
+    files = os.listdir(work)
+    if files:
+        os.makedirs(out, exist_ok=True)
+        for f in files:
+            os.replace(os.path.join(work, f), os.path.join(out, f))
+    os.rmdir(work)
+    if failed and not files:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
