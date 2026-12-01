@@ -99,12 +99,13 @@ public final class EmeraldArenaInspect {
         final float ch = sh * 0.80f, cw = ch * 0.716f;
         float x = sw * 0.06f;
         final float y = sh * 0.07f;
-        final boolean twoFaces = c.hasAlternateState() && (c.isDoubleFacedCard() || c.isTransformed() || c.isFlipped());
+        final boolean backUp = c.getCurrentState() != null && c.getCurrentState().getState() == forge.card.CardStateName.Backside;
+        final boolean twoFaces = c.hasAlternateState() && (c.isDoubleFacedCard() || backUp || c.isFlipped());
         drawFace(g, c, false, x, y, cw, ch);
         if (twoFaces) {
             final float x2 = x + cw + m * 0.6f;
             final float ch2 = ch * 0.86f, cw2 = ch2 * 0.716f;
-            g.drawText(c.isTransformed() ? "Transformed From" : "Other Face", FSkinFont.forHeight(sh * 0.04f), GOLD,
+            g.drawText(backUp ? "Transformed From" : "Other Face", FSkinFont.forHeight(sh * 0.04f), GOLD,
                     x2, y - sh * 0.005f, cw2, sh * 0.05f, false, Align.center, true);
             drawFace(g, c, true, x2, y + ch - ch2, cw2, ch2);
             x = x2 + cw2;
