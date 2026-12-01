@@ -1,5 +1,11 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
 ## V.15
+- Battles feel like MTG Arena: the card you play grows big in the middle and glides onto the field, spells stand big on the right with glowing arcs to their targets, attackers lunge and strike with sparks, creatures that die shatter, cards fly to the graveyard, and a Saga unrolls as a scroll.
+- Life totals sit big in the middle, Keep 7 with the London mulligan note, mana pays itself (Full Control lets you tap lands yourself), lightning lines in combat, and Arena's blue rope timer.
+- Arena choice screens: surveil and scry by dragging cards between your library and graveyard, searches fanned out big with Decline, targeting with Submit, and a Revealed Cards box.
+- Hold any card to inspect it: every keyword explained, both faces of double-faced cards, and View Printed Card. Tap your library, graveyard, exile or their hand to see the pile.
+- Drag a removal spell onto its target, drag a blocker onto an attacker, identical creatures and tokens stack up, cards you can play glow, and the last plays line up on the left.
+- Options menu with Concede, quick phrases (Hello!, Nice!, Good game.) next to your emotes, new battle sounds, and your gems and XP filling up on the Victory screen.
 - New battle playmats: every fight plays on a scene that matches where you are, a different one each time: caves (13), forests (15), mountains (14), plains (20), swamps (7), the wastes (9) and islands (11).
 - New launch screen: the first picture when the game opens is now the Emerald's Forge logo over a green nebula, made for the sideways screen (the old one was stretched and blurry).
 ## V.14

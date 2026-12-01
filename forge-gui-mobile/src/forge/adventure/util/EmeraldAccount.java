@@ -38,6 +38,8 @@ import java.util.zip.InflaterInputStream;
 public final class EmeraldAccount {
     public static final int WIN_GEMS = 10, LOSS_GEMS = 2, BOSS_GEMS = 25;
     public static final int WIN_XP = 100, LOSS_XP = 25, BOSS_XP = 300, QUEST_XP = 50;
+    /** Whether the Adventure fight going on now is against a boss (for the rewards on the victory screen). */
+    public static volatile boolean pendingBoss;
     public static final int LEVEL_GEMS = 20, GOLD_PER_GEM = 100;
     public static final int NAME_MAX = 16;
 

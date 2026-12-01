@@ -982,6 +982,8 @@ public class DuelScene extends ForgeScene {
     public void initDuels(PlayerSprite playerSprite, EnemySprite enemySprite, boolean isArena, AdventureEventData eventData) {
         this.player = playerSprite;
         this.enemy = enemySprite;
+        //Emerald's Forge: the victory screen shows boss rewards
+        forge.adventure.util.EmeraldAccount.pendingBoss = enemySprite != null && enemySprite.getData() != null && enemySprite.getData().boss;
         //Discard the previous opponent's cached portrait before the next duel.
         enemyAvatar.clear();
         this.isArena = isArena;
