@@ -84,6 +84,21 @@ jobs:
           mvn -U -B -P android-dev-build verify -e -T 1C -Dandroid.sdk.path=$ANDROID_SDK_ROOT -Dandroid.buildToolsVersion=35.0.0 -Dmaven.test.skip=true
           ls -la forge-gui-android/target/*.apk
 
+      - name: Price day
+        id: priceday
+        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Reuse today's prices
+        id: pricecache
+        uses: actions/cache@v4
+        with:
+          path: emerald-prices
+          key: emerald-prices-${{ steps.priceday.outputs.day }}
+
+      - name: Real prices (TCGplayer, via Scryfall and tcgcsv)
+        if: steps.pricecache.outputs.cache-hit != 'true'
+        run: python3 tools/emerald/fetch_prices.py emerald-prices || echo "::warning::price fetch failed; the game uses its estimated prices"
+
       - name: Package APK and card pack
         run: |
           set -euo pipefail
@@ -101,6 +116,9 @@ jobs:
           # Card pack laid out like the official assets.zip: res/ with cards zipped inside
           rsync -a --exclude '/cardsfolder' --exclude '*.xcf' forge-gui/res/ "$STAGE/res/"
           cp "$BUILD_TXT" "$STAGE/res/build.txt"
+          # real TCGplayer prices for the Adventure cash economy
+          mkdir -p "$STAGE/res/emerald"
+          cp emerald-prices/* "$STAGE/res/emerald/" 2>/dev/null || echo "no price files this build"
           (cd forge-gui/res/cardsfolder && zip -q -1 -r "$STAGE/res/cardsfolder/cardsfolder.zip" .)
           cp forge-gui/LICENSE.txt "$STAGE/" 2>/dev/null || true
           (cd "$STAGE" && zip -q -1 -r "$OUT/assets.zip" .)
