@@ -13,6 +13,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 
 import forge.localinstance.properties.ForgeConstants;
@@ -56,7 +58,7 @@ public final class EmeraldWebImages {
         if (t != null) {
             return t;
         }
-        final File f = new File(dir(), Integer.toHexString(url.hashCode()) + ".jpg");
+        final File f = new File(dir(), Integer.toHexString(url.hashCode()) + ".png");
         if (f.isFile() && f.length() > 0) {
             try {
                 final Texture tex = new Texture(Gdx.files.absolute(f.getPath()));
@@ -69,7 +71,10 @@ public final class EmeraldWebImages {
         }
         if (pending.add(url)) {
             POOL.execute(() -> {
-                boolean ok = download(bigger(url), f) || download(url, f);
+                final File jpg = new File(f.getPath() + ".jpg");
+                boolean ok = download(bigger(url), jpg) || download(url, jpg);
+                ok = ok && cutOut(jpg, f);
+                jpg.delete();
                 Gdx.app.postRunnable(() -> {
                     pending.remove(url);
                     if (!ok) {
@@ -80,6 +85,74 @@ public final class EmeraldWebImages {
             });
         }
         return null;
+    }
+
+    /**
+     * TCGplayer photographs products on white: make the white around the product see-through (a flood fill
+     * from the edges, so white inside the product stays), and save it as a PNG.
+     */
+    private static boolean cutOut(final File jpg, final File png) {
+        Pixmap src = null;
+        Pixmap out = null;
+        try {
+            final byte[] bytes = java.nio.file.Files.readAllBytes(jpg.toPath());
+            src = new Pixmap(bytes, 0, bytes.length);
+            //at most 600 pixels tall: plenty for the store, small in memory
+            final float k = Math.min(1f, 600f / src.getHeight());
+            final int w = Math.max(1, Math.round(src.getWidth() * k)), h = Math.max(1, Math.round(src.getHeight() * k));
+            out = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+            out.setBlending(Pixmap.Blending.None);
+            out.setFilter(Pixmap.Filter.BiLinear);
+            out.drawPixmap(src, 0, 0, src.getWidth(), src.getHeight(), 0, 0, w, h);
+            final boolean[] queued = new boolean[w * h];
+            final int[] stack = new int[w * h];
+            int top = 0;
+            for (int x = 0; x < w; x++) {
+                for (final int i : new int[] {x, (h - 1) * w + x}) {
+                    if (!queued[i]) {
+                        queued[i] = true;
+                        stack[top++] = i;
+                    }
+                }
+            }
+            for (int y = 0; y < h; y++) {
+                for (final int i : new int[] {y * w, y * w + w - 1}) {
+                    if (!queued[i]) {
+                        queued[i] = true;
+                        stack[top++] = i;
+                    }
+                }
+            }
+            while (top > 0) {
+                final int i = stack[--top];
+                final int x = i % w, y = i / w;
+                final int c = out.getPixel(x, y);
+                final int r = (c >>> 24) & 0xff, g = (c >>> 16) & 0xff, b = (c >>> 8) & 0xff;
+                if (r < 232 || g < 232 || b < 232) {
+                    continue; //the product's edge
+                }
+                out.drawPixel(x, y, 0);
+                final int[] next = {x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1};
+                for (final int n : next) {
+                    if (n >= 0 && !queued[n]) {
+                        queued[n] = true;
+                        stack[top++] = n;
+                    }
+                }
+            }
+            PixmapIO.writePNG(new com.badlogic.gdx.files.FileHandle(png), out);
+            return png.length() > 0;
+        } catch (final Throwable e) {
+            //keep the photo as it is
+            return jpg.renameTo(png);
+        } finally {
+            if (src != null) {
+                src.dispose();
+            }
+            if (out != null) {
+                out.dispose();
+            }
+        }
     }
 
     private static boolean download(final String url, final File to) {
