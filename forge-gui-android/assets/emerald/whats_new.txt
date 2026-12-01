@@ -1,4 +1,11 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.18
+- Adventure runs on real money now: dollars and cents instead of gold. Winnings come as cash with change (bills and coins), a few dollars from weak enemies, $10-$50 from tough ones, $100s from bosses. Old gold carries over at 100 gold = $1.
+- Every card has its real TCGplayer market price (foils too), refreshed with each update. Shops sell at market price and buy at a game store's buylist (about 50-65%).
+- The Store (coin button on the bottom bar): every set's real packs, boxes, collector boosters and bundles with their real TCGplayer prices and product photos, a set picker, and Packs / Boxes / Collector / Bundles tabs.
+- Packs: your unopened packs big in the middle with how many you have; tap to open with the pack-opening animation, or Open All.
+- The inn, events, spell smith, shard trader and other fees are in dollars too.
+
 ## V.17
 - Arena's end screen: the big VICTORY / DEFEAT banner stays up with your gems and XP, and one Continue button takes you back (or to the next game). The game log is a small button in the corner.
 - The skull now reads the cards' real effects (triggers like -1/-1 when blocked, first strike, pump effects, protection), using Forge's own combat predictor.
