@@ -268,7 +268,7 @@ public class MatchScreen extends FScreen {
         if (stackSuspended && !menuOpen) {
             stackSuspended = false;
             final GameView game = MatchController.instance.getGameView();
-            if (!stack.isVisible() && game != null && !game.getStack().isEmpty()) {
+            if (!stack.isVisible() && game != null && !game.getStack().isEmpty() && !isArena()) {
                 stack.show();
             }
         }

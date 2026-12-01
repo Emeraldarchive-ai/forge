@@ -62,6 +62,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     private static final Color TEXT = new Color(0.95f, 0.96f, 0.98f, 1f);
     private static final Color DIM = new Color(0.70f, 0.74f, 0.78f, 1f);
     private static final Color GLOW = new Color(0.30f, 0.85f, 1f, 1f);
+    private static final Color PLAYABLE = new Color(0.35f, 0.75f, 1f, 1f);
     private static final Color ORANGE = new Color(1f, 0.47f, 0.18f, 1f);
     private static final Color ORANGE_LIGHT = new Color(1f, 0.66f, 0.30f, 1f);
     private static final Color BLUE_BTN = new Color(0.30f, 0.42f, 0.95f, 1f);
@@ -271,10 +272,14 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             final float dx = x - (w - cw) / 2f;
             g.startRotateTransform(dx + w / 2f, y + h, angle);
             final boolean sel = selecting && MatchController.instance.isSelectable(c);
-            if (sel) {
-                glow(g, dx, y, w, h, w * 0.06f, GLOW);
+            final boolean playable = !sel && !mulligan && isActionable(c);
+            if (sel || playable) {
+                glow(g, dx, y, w, h, w * 0.06f, sel ? GLOW : PLAYABLE);
             }
             CardRenderer.drawCard(g, c, dx, y, w, h, CardRenderer.CardStackPosition.Top);
+            if (sel || playable) {
+                g.drawRoundRect(Math.max(3f, h * 0.012f), sel ? GLOW : new Color(PLAYABLE.r, PLAYABLE.g, PLAYABLE.b, 0.8f), dx, y, w, h, w * 0.05f);
+            }
             g.endTransform();
             final Rectangle r = new Rectangle(dx, Math.max(y, 0), i == n - 1 ? w : Math.max(step, 1f), mulligan ? h : sh - Math.max(y, 0));
             hits.add(new Hit(r, () -> tapHandCard(c), () -> zoom(cards, c)));
@@ -540,12 +545,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         }
         final float r = h * 0.07f;
         final boolean selectable = MatchController.instance.isSelecting() && MatchController.instance.isSelectable(c);
-        if (selectable) {
-            glow(g, x, y, w, h, r, GLOW);
-        } else if (attacking) {
-            glow(g, x, y, w, h, r, ORANGE);
-        } else if (blocking) {
-            glow(g, x, y, w, h, r, new Color(0.45f, 0.65f, 1f, 1f));
+        final Color ring = selectable ? GLOW : attacking ? ORANGE : blocking ? new Color(0.45f, 0.65f, 1f, 1f)
+                : isActionable(c) ? PLAYABLE : null;
+        if (ring != null) {
+            glow(g, x, y, w, h, r, ring);
         }
         //shadow, frame, rim in the card's colours
         g.fillRoundRect(new Color(0f, 0f, 0f, 0.45f), x + h * 0.025f, y + h * 0.04f, w, h, r);
@@ -576,6 +579,10 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final FSkinFont nameFont = FSkinFont.forHeight(nameH * 0.62f);
         g.drawText(c.isFaceDown() ? "Face-down" : c.getCurrentState().getName(), nameFont, INK, x + pad * 2f, y + pad, w - pad * 4f, nameH, false, Align.left, true);
         g.drawRoundRect(Math.max(1f, h * 0.025f), rimFor(c), x, y, w, h, r);
+        if (ring != null) { //over the rim, so it reads at a glance
+            final float pulse = 0.6f + 0.4f * (float) Math.sin(now() * 4f);
+            g.drawRoundRect(Math.max(3f, h * 0.045f), new Color(ring.r, ring.g, ring.b, ring == PLAYABLE ? 0.7f : 0.7f + 0.3f * pulse), x, y, w, h, r);
+        }
         //power / toughness, or loyalty / defense
         final CardView.CardStateView s = c.getCurrentState();
         String badge = null;
@@ -631,10 +638,19 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         g.endClip();
     }
 
+    /** Cards worth acting on right now (castable from hand, usable lands while paying), like Arena's blue outline. */
+    private static boolean isActionable(final CardView c) {
+        try {
+            return MatchController.instance.getSelection().actionable().contains(c);
+        } catch (final RuntimeException e) {
+            return false;
+        }
+    }
+
     private static void glow(final Graphics g, final float x, final float y, final float w, final float h, final float r, final Color c) {
         final float pulse = 0.55f + 0.45f * (float) Math.sin(now() * 4f);
         for (int i = 3; i >= 1; i--) {
-            final float o = i * h * 0.018f;
+            final float o = i * h * 0.028f;
             g.fillRoundRect(new Color(c.r, c.g, c.b, 0.16f * pulse), x - o, y - o, w + o * 2f, h + o * 2f, r + o);
         }
         g.drawRoundRect(Math.max(2f, h * 0.022f), new Color(c.r, c.g, c.b, 0.75f + 0.25f * pulse), x - h * 0.01f, y - h * 0.01f,
@@ -754,9 +770,23 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         hits.add(new Hit(r, () -> { if (va != null) { va.tap(0, 0, 1); } }, () -> { if (va != null) { va.longPress(0, 0); } }));
     }
 
+    //life sits on the player's side, beside the picture and under the name, like Arena (not over the hand)
+    private float lifeRadius() {
+        return sh * 0.042f;
+    }
+
+    private float lifeX() {
+        return m + sh * 0.13f + m * 0.8f + lifeRadius() * 1.1f;
+    }
+
+    private float lifeY(final boolean top) {
+        final float ps = sh * 0.13f, y = top ? m : sh - m - ps;
+        return y + ps * 0.66f;
+    }
+
     private void drawLife(final Graphics g, final PlayerView p, final boolean top) {
-        final float rad = sh * 0.06f;
-        final float cx = sw / 2f, cy = top ? m + rad * 0.95f : sh - m - rad * 0.95f;
+        final float rad = lifeRadius();
+        final float cx = lifeX(), cy = lifeY(top);
         final boolean turn = MatchController.instance.getGameView() != null && MatchController.instance.getGameView().getPlayerTurn() == p;
         //wings and rim
         g.fillCircle(new Color(0f, 0f, 0f, 0.55f), cx, cy + rad * 0.06f, rad * 1.12f);
@@ -782,7 +812,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         final Color[] fills = {new Color(0.95f, 0.92f, 0.75f, 1f), new Color(0.3f, 0.55f, 0.95f, 1f), new Color(0.3f, 0.25f, 0.3f, 1f),
                 new Color(0.9f, 0.3f, 0.25f, 1f), new Color(0.3f, 0.7f, 0.35f, 1f), new Color(0.7f, 0.7f, 0.72f, 1f)};
         final float rr = sh * 0.028f;
-        float x = m + sh * 0.13f + sh * 0.04f;
+        float x = lifeX() + lifeRadius() * 1.5f + rr; //right of the life total
         final float y = sh - m - sh * 0.03f;
         for (int i = 0; i < colors.length; i++) {
             final int n = p.getMana(colors[i]);
@@ -1024,7 +1054,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             return;
         }
         msg = msg.replace('\n', ' ').trim();
-        if (msg.contains("Phase:") && msg.contains("Stack:")) {
+        if (msg.startsWith("Waiting for") || msg.contains("Phase:") && msg.contains("Stack:")) {
             return; //Forge's status line (priority, turn, phase, stack): the board already shows all of that
         }
         final FSkinFont f = FSkinFont.get(12);
@@ -1242,7 +1272,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         //timeouts so far, beside your name
         if (timeouts > 0) {
             final float ps = sh * 0.13f;
-            g.drawText("Timeouts " + timeouts + "/" + TIMEOUTS_TO_LOSE, FSkinFont.get(11), RED, m + ps + m * 0.8f, sh - m - ps * 0.55f, sw * 0.2f, sh * 0.04f, false, Align.left, true);
+            g.drawText("Timeouts " + timeouts + "/" + TIMEOUTS_TO_LOSE, FSkinFont.get(11), RED, lifeX() + lifeRadius() * 1.6f, lifeY(false) - sh * 0.02f, sw * 0.2f, sh * 0.04f, false, Align.left, true);
         }
         if (!myDecision) {
             return;
@@ -1369,9 +1399,8 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             final Integer before = lastLife.put(p, p.getLife());
             if (before != null && before != p.getLife()) {
                 final int d = p.getLife() - before;
-                final float rad = sh * 0.06f;
-                final float y = p == them ? m + rad * 2.4f : sh - m - rad * 2.6f;
-                floaters.add(new Floater((d > 0 ? "+" : "") + d, d > 0 ? new Color(0.4f, 1f, 0.5f, 1f) : RED, sw / 2f, y));
+                final float y = p == them ? lifeY(true) + lifeRadius() * 2.2f : lifeY(false) - lifeRadius() * 2.2f;
+                floaters.add(new Floater((d > 0 ? "+" : "") + d, d > 0 ? new Color(0.4f, 1f, 0.5f, 1f) : RED, lifeX() + lifeRadius() * 2.5f, y));
             }
         }
         for (final Map.Entry<Integer, Rectangle> e : tiles.entrySet()) {
