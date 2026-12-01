@@ -14,7 +14,6 @@ import java.util.concurrent.Executors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 
 import forge.localinstance.properties.ForgeConstants;
@@ -58,25 +57,32 @@ public final class EmeraldWebImages {
         if (t != null) {
             return t;
         }
-        final File f = new File(dir(), Integer.toHexString(url.hashCode()) + ".png");
-        if (f.isFile() && f.length() > 0) {
-            try {
-                final Texture tex = new Texture(Gdx.files.absolute(f.getPath()));
-                tex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-                textures.put(url, tex);
-                return tex;
-            } catch (final Exception e) {
-                f.delete();
-            }
-        }
         if (pending.add(url)) {
+            final File jpg = new File(dir(), Integer.toHexString(url.hashCode()) + ".jpg");
             POOL.execute(() -> {
-                final File jpg = new File(f.getPath() + ".jpg");
-                final boolean ok = (download(bigger(url), jpg) || download(url, jpg)) && cutOut(jpg, f);
-                jpg.delete();
+                final boolean have = (jpg.isFile() && jpg.length() > 0) || download(bigger(url), jpg) || download(url, jpg);
+                final Pixmap cut = have ? cutOut(jpg) : null;
                 Gdx.app.postRunnable(() -> {
                     pending.remove(url);
-                    if (!ok) {
+                    Texture tex = null;
+                    try {
+                        if (cut != null) {
+                            tex = new Texture(cut);
+                        } else if (have) {
+                            tex = new Texture(Gdx.files.absolute(jpg.getPath())); //the photo as it is
+                        }
+                    } catch (final Exception e) {
+                        System.err.println("Emerald store image " + url + ": " + e);
+                        jpg.delete();
+                    } finally {
+                        if (cut != null) {
+                            cut.dispose();
+                        }
+                    }
+                    if (tex != null) {
+                        tex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+                        textures.put(url, tex);
+                    } else {
                         failed.add(url);
                     }
                     Gdx.graphics.requestRendering();
@@ -88,18 +94,17 @@ public final class EmeraldWebImages {
 
     /**
      * TCGplayer photographs products on white: make the white around the product see-through (a flood fill
-     * from the edges, so white inside the product stays), and save it as a PNG.
+     * from the edges, so white inside the product stays). Null if the photo can't be read this way.
      */
-    private static boolean cutOut(final File jpg, final File png) {
+    private static Pixmap cutOut(final File jpg) {
         Pixmap src = null;
-        Pixmap out = null;
         try {
             final byte[] bytes = java.nio.file.Files.readAllBytes(jpg.toPath());
             src = new Pixmap(bytes, 0, bytes.length);
             //at most 600 pixels tall: plenty for the store, small in memory
             final float k = Math.min(1f, 600f / src.getHeight());
             final int w = Math.max(1, Math.round(src.getWidth() * k)), h = Math.max(1, Math.round(src.getHeight() * k));
-            out = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+            final Pixmap out = new Pixmap(w, h, Pixmap.Format.RGBA8888);
             out.setBlending(Pixmap.Blending.None);
             out.setFilter(Pixmap.Filter.BiLinear);
             out.drawPixmap(src, 0, 0, src.getWidth(), src.getHeight(), 0, 0, w, h);
@@ -139,17 +144,13 @@ public final class EmeraldWebImages {
                     }
                 }
             }
-            PixmapIO.writePNG(new com.badlogic.gdx.files.FileHandle(png), out);
-            return png.length() > 0;
+            return out;
         } catch (final Throwable e) {
-            //keep the photo as it is
-            return jpg.renameTo(png);
+            System.err.println("Emerald store image cut-out: " + e);
+            return null;
         } finally {
             if (src != null) {
                 src.dispose();
-            }
-            if (out != null) {
-                out.dispose();
             }
         }
     }
