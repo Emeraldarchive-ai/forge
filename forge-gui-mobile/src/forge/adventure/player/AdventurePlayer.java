@@ -1086,7 +1086,12 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         String symbol = itemCount == null || itemCount < 0 ? "" : " +";
         String icon = iconName == null ? "" : "[+" + iconName + "]";
         String count = itemCount == null ? "" : String.valueOf(itemCount);
-        TextraLabel actor = Controls.newTextraLabel("[%95]" + icon + "[WHITE]" + symbol + count + " " + message);
+        if ("Gold".equals(iconName) && itemCount != null) { //Emerald's Forge: cash
+            icon = "";
+            count = forge.adventure.util.EmeraldPrices.money(Math.abs(itemCount));
+            message = "";
+        }
+        TextraLabel actor = Controls.newTextraLabel("[%95]" + icon + "[WHITE]" + symbol + count + (message.isEmpty() ? "" : " " + message));
         actor.setPosition(x, y);
         actor.addAction(Actions.sequence(
                 Actions.parallel(Actions.moveBy(0f, 5f, 3f), Actions.fadeIn(2f)),
