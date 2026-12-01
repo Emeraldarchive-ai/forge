@@ -22,7 +22,9 @@ import java.util.Map;
 public class DeckPreferences {
     private static String selectedDeckType = "", currentDeck = "", draftDeck = "", sealedDeck = "", commanderDeck = "",
             oathbreakerDeck = "", tinyLeadersDeck = "", brawlDeck = "", planarDeck = "", schemeDeck = "";
-    private static Map<String, DeckPreferences> allPrefs = new HashMap<>();
+    // Emerald's Forge: a ConcurrentHashMap. The lobby loads its decks on a background thread while the deck list sorts
+    // on the main thread; both called getPrefs at once and a plain HashMap threw ConcurrentModificationException.
+    private static Map<String, DeckPreferences> allPrefs = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static DeckType getSelectedDeckType() {
         return selectedDeckType.isEmpty() ? DeckType.CONSTRUCTED_DECK : DeckType.valueOf(selectedDeckType);
