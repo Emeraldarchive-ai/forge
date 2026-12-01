@@ -270,7 +270,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         //Arena: a tight fan at rest (cards 0.286 of the screen tall, tops at 0.80); touch it and it spreads out and rises
         final boolean open = !mulligan && liftedCard != -1;
         final float ch = mulligan ? sh * 0.42f : sh * 0.286f, cw = ch * 0.716f;
-        final float maxW = mulligan ? sw * 0.80f : open ? sw * 0.62f : sw * 0.30f;
+        final float maxW = mulligan ? sw * 0.80f : open ? sw * 0.58f : sw * 0.30f;
         final float step = n == 1 ? 0f : Math.min(cw * (mulligan ? 1.06f : open ? 0.95f : 0.36f), (maxW - cw) / (n - 1));
         final float total = step * (n - 1) + cw;
         final float x0 = sw / 2f - total / 2f;
@@ -1057,6 +1057,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         g.drawText(p.getName(), f, TEXT, nx, ny, nw, sh * 0.04f, false, Align.left, true);
         final Rectangle r = new Rectangle(x, y, ps, ps);
         hits.add(new Hit(r, () -> { if (va != null) { va.tap(0, 0, 1); } }, () -> { if (va != null) { va.longPress(0, 0); } }));
+        //like Arena: tapping your name opens your emotes too
+        hits.add(new Hit(new Rectangle(nx, ny, Math.min(nw, f.getBounds(p.getName()).width + sh * 0.03f), sh * 0.04f),
+                () -> { if (va != null) { va.tap(0, 0, 1); } }, () -> { if (va != null) { va.longPress(0, 0); } }));
     }
 
     private float portraitSize() {
