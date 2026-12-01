@@ -85,7 +85,7 @@ public final class EmeraldProducts {
         int size() {
             int n = 0;
             for (final String[] c : cards) {
-                n += parse(c[2]);
+                n += parse(c[1]);
             }
             return n;
         }
@@ -285,14 +285,16 @@ public final class EmeraldProducts {
             final int k = s.getInt(0) * times;
             final Prod t = byUuid.get(s.getString(1));
             if (t == null) {
-                n.packs += k;
+                if (unknownIsPack(s)) {
+                    n.packs += k;
+                }
             } else {
                 count(t, n, depth + 1, k);
             }
         }
         for (JsonValue d = child(c, "deck"); d != null; d = d.next) {
             final DeckList dl = decks.get(deckKey(d.getString(0), d.getString(1)));
-            if (dl == null) {
+            if (dl == null || !makeable(dl)) {
                 continue;
             }
             final String t = dl.type.toLowerCase(Locale.ROOT);
@@ -426,7 +428,7 @@ public final class EmeraldProducts {
             for (int i = 0; i < k; i++) {
                 if (t != null) {
                     expand(t, u, depth + 1);
-                } else {
+                } else if (unknownIsPack(s)) {
                     final String name = s.size > 2 ? s.getString(2) : "";
                     addPack(u, s.size > 3 ? s.getString(3) : u.productSet, packName(name), name.toLowerCase(Locale.ROOT).contains("collector"));
                 }
@@ -474,6 +476,16 @@ public final class EmeraldProducts {
         }
     }
 
+    /** A product inside another that we have no entry for: a booster we can make, or something to leave out (a deck we have no list for). */
+    private static boolean unknownIsPack(final JsonValue ref) {
+        final String name = ref.size > 2 ? ref.getString(2).toLowerCase(Locale.ROOT) : "";
+        if (!name.contains("booster") || name.contains("box") || name.contains("case") || name.contains("display")) {
+            return false;
+        }
+        final CardEdition ed = ref.size > 3 ? edition(ref.getString(3)) : null;
+        return ed != null && ed.getCards() != null && !ed.getCards().isEmpty();
+    }
+
     /** "Duskmourn: House of Horror Play Booster Pack" → "Duskmourn: House of Horror Play Booster". */
     private static String packName(final String productName) {
         String n = productName == null ? "Booster" : productName.trim();
@@ -511,6 +523,28 @@ public final class EmeraldProducts {
         if (c != null) {
             u.loose.add(c);
         }
+    }
+
+    private static final Map<DeckList, Boolean> MAKEABLE = new HashMap<>();
+
+    /** True when the game has the cards of a decklist (at least most of them). */
+    private static synchronized boolean makeable(final DeckList dl) {
+        Boolean ok = MAKEABLE.get(dl);
+        if (ok == null) {
+            int found = 0, total = 0;
+            for (final String[] c : dl.cards) {
+                if (total >= 12) {
+                    break; //a dozen cards tell
+                }
+                total++;
+                if (card(c[2], c[3], c[5], false) != null) {
+                    found++;
+                }
+            }
+            ok = total > 0 && found * 10 >= total * 8;
+            MAKEABLE.put(dl, ok);
+        }
+        return ok;
     }
 
     /** A decklist as a deck: commander, main and sideboard, each card the printing the product holds. */
