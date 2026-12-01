@@ -34,6 +34,15 @@ public final class EmeraldVictory {
     private static final Color SILVER = new Color(0.82f, 0.88f, 0.92f, 1f);
 
     private static Result result;
+    //Arena-style rewards under the banner (Adventure fights and online duels): gems and the XP bar filling
+    private static boolean rewards;
+    private static int gemsGain, xpGain, level0, into0;
+    private static Texture gem;
+
+    /** How long the results box waits: longer when the rewards are showing. */
+    public static float delay() {
+        return rewards ? DELAY + 1.8f : DELAY;
+    }
     private static float start;
     private static Texture rays, soft;
     private static final List<float[]> bits = new ArrayList<>(); //x, y, vx, vy, life
@@ -58,6 +67,19 @@ public final class EmeraldVictory {
             }
             result = r;
             start = EmeraldEmotes.time();
+            rewards = false;
+            final MatchScreen view = MatchController.getView();
+            if (view != null && view.isArena() && forge.adventure.util.EmeraldAccount.exists()) {
+                final boolean won = r == Result.VICTORY;
+                final boolean boss = won && !forge.gui.GuiBase.isNetPlay(MatchController.instance) && forge.adventure.util.EmeraldAccount.pendingBoss;
+                gemsGain = won ? (boss ? forge.adventure.util.EmeraldAccount.BOSS_GEMS : forge.adventure.util.EmeraldAccount.WIN_GEMS)
+                        : forge.adventure.util.EmeraldAccount.LOSS_GEMS;
+                xpGain = won ? (boss ? forge.adventure.util.EmeraldAccount.BOSS_XP : forge.adventure.util.EmeraldAccount.WIN_XP)
+                        : forge.adventure.util.EmeraldAccount.LOSS_XP;
+                level0 = forge.adventure.util.EmeraldAccount.level();
+                into0 = forge.adventure.util.EmeraldAccount.xpIntoLevel();
+                rewards = true;
+            }
             bits.clear();
             if (r == Result.VICTORY) {
                 EmeraldEmoteMatch.sendCelebration();
@@ -79,12 +101,13 @@ public final class EmeraldVictory {
             return;
         }
         final float t = EmeraldEmotes.time() - start;
-        if (t > LENGTH) {
+        final float length = rewards ? LENGTH + 1.8f : LENGTH;
+        if (t > length) {
             result = null;
             return;
         }
         final float in = MathUtils.clamp(t / 0.35f, 0f, 1f);
-        final float out = t > LENGTH - 0.6f ? MathUtils.clamp((LENGTH - t) / 0.6f, 0f, 1f) : 1f;
+        final float out = t > length - 0.6f ? MathUtils.clamp((length - t) / 0.6f, 0f, 1f) : 1f;
         final float a = in * out;
         final Color main = result == Result.VICTORY ? GOLD : result == Result.DEFEAT ? RED : SILVER;
         final float cx = w / 2f, cy = h / 2f;
@@ -141,7 +164,55 @@ public final class EmeraldVictory {
         final String sub = result == Result.VICTORY ? "Well played!" : result == Result.DEFEAT ? "Better luck next time" : "Nobody wins this one";
         g.drawOutlinedText(sub, small, Color.WHITE, Color.BLACK, 0, cy + boxH / 2f + drift, w, small.getLineHeight() * 1.3f, false, Align.center, true);
         g.setAlphaComposite(old);
+        if (rewards && t > 0.9f) {
+            drawRewards(g, w, h, cy + boxH / 2f + small.getLineHeight() * 1.6f, t - 0.9f, a);
+        }
         Gdx.graphics.requestRendering();
+    }
+
+    /** Gems earned and the XP bar filling up, Arena's end-of-match rewards. */
+    private static void drawRewards(final Graphics g, final float w, final float h, final float top, final float t, final float a) {
+        final float old = g.getfloatAlphaComposite();
+        final float pw = Math.min(w * 0.42f, h * 0.95f), ph = h * 0.17f;
+        final float px = w / 2f - pw / 2f, py = top;
+        final float in = MathUtils.clamp(t / 0.3f, 0f, 1f);
+        g.setAlphaComposite(old * a * in);
+        EmeraldArenaBoard.pill(g, false, 0.03f, 0.05f, 0.06f, 0.85f, px, py, pw, ph);
+        EmeraldArenaBoard.pill(g, true, 1f, 0.84f, 0.3f, 0.6f, px, py, pw, ph);
+        //gems
+        final float gs = ph * 0.42f, gx = px + ph * 0.45f, gy = py + ph * 0.10f;
+        if (gem == null) {
+            try {
+                gem = new Texture(Gdx.files.internal("emerald/gem.png"));
+                gem.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            } catch (final Exception e) {
+                gem = null;
+            }
+        }
+        if (gem != null) {
+            g.drawImage(gem, gx, gy, gs, gs);
+        }
+        final int shownGems = Math.round(gemsGain * MathUtils.clamp(t / 0.8f, 0f, 1f));
+        g.drawOutlinedText("+" + shownGems + " gems", FSkinFont.get(16), GOLD, Color.BLACK, gx + gs * 1.2f, gy, pw * 0.4f, gs, false, Align.left, true);
+        g.drawOutlinedText("+" + xpGain + " XP", FSkinFont.get(16), Color.WHITE, Color.BLACK, px + pw * 0.55f, gy, pw * 0.4f, gs, false, Align.right, true);
+        //the XP bar: fills from where you were, rolls over on a level up
+        final float bx = px + ph * 0.45f, by = py + ph * 0.62f, bw = pw - ph * 0.9f, bh = ph * 0.18f;
+        final float fill = MathUtils.clamp((t - 0.3f) / 1.3f, 0f, 1f);
+        final int need = forge.adventure.util.EmeraldAccount.xpToNext(level0);
+        final float now = into0 + xpGain * fill;
+        final boolean up = now >= need;
+        final float frac = up ? MathUtils.clamp((now - need) / Math.max(1, forge.adventure.util.EmeraldAccount.xpToNext(level0 + 1)), 0f, 1f) : now / need;
+        final int lvl = up ? level0 + 1 : level0;
+        EmeraldArenaBoard.pill(g, false, 0.12f, 0.13f, 0.15f, 1f, bx, by, bw, bh);
+        if (frac > 0.01f) {
+            EmeraldArenaBoard.pill(g, false, 0.35f, 0.85f, 0.55f, 1f, bx, by, Math.max(bh, bw * frac), bh);
+        }
+        g.drawOutlinedText("Level " + lvl, FSkinFont.get(12), Color.WHITE, Color.BLACK, bx, by - bh * 1.5f, bw * 0.5f, bh * 1.4f, false, Align.left, true);
+        if (up) {
+            final float pulse = 0.6f + 0.4f * (float) Math.sin(t * 10f);
+            g.drawOutlinedText("LEVEL UP!", FSkinFont.get(14), new Color(GOLD.r, GOLD.g, GOLD.b, pulse), Color.BLACK, bx + bw * 0.5f, by - bh * 1.5f, bw * 0.5f, bh * 1.4f, false, Align.right, true);
+        }
+        g.setAlphaComposite(old);
     }
 
     // ---- textures (white, tinted by drawing them over the coloured scene) ----

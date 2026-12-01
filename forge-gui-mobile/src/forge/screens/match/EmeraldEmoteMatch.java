@@ -57,6 +57,10 @@ import java.util.UUID;
 public final class EmeraldEmoteMatch {
     /** Start of an emote's chat message: tag|nonce|emoteId|soundId. */
     private static final String TAG = "§emerald-emote";
+    /** A quick phrase's chat message: tag|nonce|phrase. */
+    private static final String PHRASE_TAG = "§emerald-phrase";
+    /** Arena's quick phrases. */
+    public static final String[] PHRASES = {"Hello!", "Nice!", "Your go.", "Thinking...", "Oops.", "Good game."};
     private static final float MIN_SHOW = 3.2f, MAX_SHOW = 5f, POP = 0.25f, FADE = 0.45f;
     private static final Color PANEL = new Color(0.02f, 0.09f, 0.08f, 0.88f);
     private static final Color EDGE = new Color(0.35f, 1f, 0.75f, 0.85f);
@@ -72,13 +76,45 @@ public final class EmeraldEmoteMatch {
     /** An emote on screen. */
     private static final class Shown {
         final EmeraldEmotes.Emote emote;
+        final String phrase;
         final float start = EmeraldEmotes.time();
         final float duration;
 
         Shown(final EmeraldEmotes.Emote emote) {
             this.emote = emote;
+            this.phrase = null;
             duration = Math.max(MIN_SHOW, Math.min(MAX_SHOW, emote.loopSeconds()));
         }
+
+        Shown(final String phrase) {
+            this.emote = null;
+            this.phrase = phrase;
+            duration = 3f;
+        }
+    }
+
+    /** Says a quick phrase in a speech bubble (sent to your opponent online), on the same cooldown as emotes. */
+    public static boolean trySendPhrase(final String phrase) {
+        if (phrase == null || cooldownLeft() > 0f) {
+            return false;
+        }
+        lastSent = EmeraldEmotes.time();
+        mine = new Shown(phrase);
+        Gdx.graphics.requestRendering();
+        try {
+            if (GuiBase.isNetPlay(MatchController.instance)) {
+                final IRemote client = ((OnlineChatScreen) OnlineMenu.OnlineScreen.Chat.getScreen()).getGameClient();
+                if (client != null) {
+                    final String nonce = UUID.randomUUID().toString().substring(0, 8);
+                    sentNonces.add(nonce);
+                    final String source = FModel.getPreferences().getPref(ForgePreferences.FPref.PLAYER_NAME);
+                    client.send(new MessageEvent(source, PHRASE_TAG + "|" + nonce + "|" + phrase));
+                }
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+        return true;
     }
 
     private EmeraldEmoteMatch() { }
@@ -165,6 +201,17 @@ public final class EmeraldEmoteMatch {
     /** Called for every online chat message. @return whether it was an emote (keep it out of the chat) */
     public static boolean handleIncoming(final ChatMessage message) {
         final String text = message == null ? null : message.getMessage();
+        if (text != null && text.startsWith(PHRASE_TAG + "|")) {
+            final String[] p = text.split("\\|", 3);
+            if (p.length == 3 && !sentNonces.remove(p[1]) && Gdx.app != null) {
+                final String said = p[2];
+                Gdx.app.postRunnable(() -> {
+                    theirs = new Shown(said);
+                    Gdx.graphics.requestRendering();
+                });
+            }
+            return true;
+        }
         if (text == null || !text.startsWith(TAG + "|")) {
             return false;
         }
@@ -257,6 +304,16 @@ public final class EmeraldEmoteMatch {
 
         final float oldAlpha = g.getfloatAlphaComposite();
         g.setAlphaComposite(oldAlpha * alpha);
+        if (s.phrase != null) { //a speech bubble beside the picture
+            final FSkinFont pf = FSkinFont.get(16);
+            final float tw = pf.getBounds(s.phrase).width + Utils.scale(28) * scale, th = pf.getLineHeight() + Utils.scale(18) * scale;
+            final float px = a.x + a.width + pad, py = below ? a.y + a.height * 0.15f : a.y + a.height * 0.35f;
+            g.fillRoundRect(new Color(0.97f, 0.96f, 0.92f, 0.96f), px, py, tw, th, th * 0.4f);
+            g.fillTriangle(new Color(0.97f, 0.96f, 0.92f, 0.96f), px, py + th * 0.35f, px, py + th * 0.75f, px - Utils.scale(10), py + th * 0.55f);
+            g.drawText(s.phrase, pf, new Color(0.08f, 0.09f, 0.1f, 1f), px, py, tw, th, false, Align.center, true);
+            g.setAlphaComposite(oldAlpha);
+            return s;
+        }
         final float r = w * 0.12f;
         g.fillRoundRect(PANEL, bx, by, w, h, r);
         g.drawRoundRect(Utils.scale(2), EDGE, bx, by, w, h, r);
@@ -384,6 +441,7 @@ public final class EmeraldEmoteMatch {
         private final List<EmeraldEmotes.Emote> owned;
         private final FSkinFont titleFont = FSkinFont.get(16);
         private final FSkinFont font = FSkinFont.get(12);
+        private final List<Rectangle> phraseRects = new java.util.ArrayList<>();
 
         Picker(final PlayerView player, final boolean offerTargetSelf) {
             super(null); //no dimming: the board stays visible
@@ -407,7 +465,14 @@ public final class EmeraldEmoteMatch {
             final float head = headerHeight();
             final float bw = offerTargetSelf ? Utils.scale(120) : 0;
             targetButton.set(panel.x + panel.width - bw - Utils.scale(8), panel.y + Utils.scale(5), bw, head - Utils.scale(10));
-            grid.setBounds(panel.x + Utils.scale(6), panel.y + head, panel.width - Utils.scale(12), panel.height - head - Utils.scale(6));
+            //Arena's quick phrases down the left, your emotes on the right
+            final float colW = Math.min(Utils.scale(130), panel.width * 0.34f);
+            phraseRects.clear();
+            final float rowH = (panel.height - head - Utils.scale(10)) / PHRASES.length;
+            for (int i = 0; i < PHRASES.length; i++) {
+                phraseRects.add(new Rectangle(panel.x + Utils.scale(8), panel.y + head + i * rowH + Utils.scale(2), colW, rowH - Utils.scale(6)));
+            }
+            grid.setBounds(panel.x + colW + Utils.scale(14), panel.y + head, panel.width - colW - Utils.scale(20), panel.height - head - Utils.scale(6));
         }
 
         @Override
@@ -420,6 +485,12 @@ public final class EmeraldEmoteMatch {
             if (offerTargetSelf) {
                 g.fillRoundRect(new Color(0.1f, 0.35f, 0.28f, 0.9f), targetButton.x, targetButton.y, targetButton.width, targetButton.height, Utils.scale(6));
                 g.drawText("Target myself", font, TEXT, targetButton.x, targetButton.y, targetButton.width, targetButton.height, false, Align.center, true);
+            }
+            for (int i = 0; i < phraseRects.size() && i < PHRASES.length; i++) {
+                final Rectangle pr = phraseRects.get(i);
+                g.fillRoundRect(new Color(0.05f, 0.06f, 0.07f, 0.95f), pr.x, pr.y, pr.width, pr.height, pr.height / 2f);
+                g.drawRoundRect(Utils.scale(1.5f), new Color(1f, 1f, 1f, 0.35f), pr.x, pr.y, pr.width, pr.height, pr.height / 2f);
+                g.drawText(PHRASES[i], font, TEXT, pr.x, pr.y, pr.width, pr.height, false, Align.center, true);
             }
             if (owned.isEmpty()) {
                 final String msg = EmeraldEmotes.hasPlayer()
@@ -435,6 +506,13 @@ public final class EmeraldEmoteMatch {
                 hide();
                 ThreadUtil.invokeInGameThread(() -> MatchController.instance.getGameController().selectPlayer(player, null));
                 return true;
+            }
+            for (int i = 0; i < phraseRects.size() && i < PHRASES.length; i++) {
+                if (phraseRects.get(i).contains(x, y)) {
+                    hide();
+                    trySendPhrase(PHRASES[i]);
+                    return true;
+                }
             }
             if (!panel.contains(x, y)) {
                 hide();

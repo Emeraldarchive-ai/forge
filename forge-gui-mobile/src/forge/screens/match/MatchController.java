@@ -468,7 +468,7 @@ public class MatchController extends NetworkGuiGame {
                     view.setViewWinLose(new ViewWinLose(endedGame));
                     view.getViewWinLose().setVisible(true);
                 }
-            }, isReplay() ? 0f : EmeraldVictory.DELAY);
+            }, isReplay() ? 0f : EmeraldVictory.delay());
         }
     }
 
@@ -788,11 +788,21 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public <T> List<T> getChoices(final String message, final int min, final int max, final List<T> choices, final List<T> selected, final FSerializableFunction<T, String> display) {
+        final List<T> arena = EmeraldArenaChooser.tryChoices(message, min, max, choices); //Arena battles: the big card fan
+        if (arena != null) {
+            return arena;
+        }
         return GuiBase.getInterface().getChoices(message, min, max, choices, selected, display);
     }
 
     @Override
     public <T> OrderResult<T> order(final String title, final String top, final int remainingObjectsMin, final int remainingObjectsMax, final List<T> sourceChoices, final List<T> destChoices, final CardView referenceCard, final boolean sideboardingMode, final boolean showRememberCheckbox) {
+        if (!sideboardingMode) { //Arena battles: surveil/scry and card picks done the Arena way
+            final OrderResult<T> arena = EmeraldArenaChooser.tryOrder(title, remainingObjectsMin, remainingObjectsMax, sourceChoices, destChoices);
+            if (arena != null) {
+                return arena;
+            }
+        }
         return ((GuiMobile) GuiBase.getInterface()).order(title, top, remainingObjectsMin, remainingObjectsMax, sourceChoices, destChoices, showRememberCheckbox);
     }
 
@@ -809,6 +819,10 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public GameEntityView chooseSingleEntityForEffect(final String title, final List<? extends GameEntityView> optionList, final DelayedReveal delayedReveal, final boolean isOptional) {
+        final List<CardView> arena = EmeraldArenaChooser.tryEntities(title, optionList, isOptional ? 0 : 1, 1); //Arena battles: search fan
+        if (arena != null) {
+            return arena.isEmpty() ? null : arena.get(0);
+        }
         if (delayedReveal == null || delayedReveal.getCards().isEmpty()) {
             if (isOptional) {
                 return SGuiChoose.oneOrNone(title, optionList);
@@ -828,6 +842,10 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public List<GameEntityView> chooseEntitiesForEffect(String title, List<? extends GameEntityView> optionList, int min, int max, DelayedReveal delayedReveal) {
+        final List<CardView> arena = EmeraldArenaChooser.tryEntities(title, optionList, Math.max(0, min), max < 0 ? optionList.size() : max);
+        if (arena != null) {
+            return new java.util.ArrayList<>(arena);
+        }
         if (delayedReveal != null) {
             reveal(delayedReveal.getMessagePrefix(), delayedReveal.getCards());
         }
