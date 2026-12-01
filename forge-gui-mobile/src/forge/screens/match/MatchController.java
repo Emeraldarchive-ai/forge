@@ -783,6 +783,11 @@ public class MatchController extends NetworkGuiGame {
 
     @Override
     public boolean confirm(final CardView c, final String question, final boolean defaultIsYes, final List<String> options) {
+        final Integer arena = EmeraldArenaChooser.tryConfirm(c, question, options == null || options.isEmpty()
+                ? java.util.Arrays.asList(Forge.getLocalizer().getMessage("lblYes"), Forge.getLocalizer().getMessage("lblNo")) : options);
+        if (arena != null) {
+            return arena == 0;
+        }
         return FOptionPane.showCardOptionDialog(c, question, "", SOptionPane.INFORMATION_ICON, options, defaultIsYes ? 0 : 1) == 0;
     }
 

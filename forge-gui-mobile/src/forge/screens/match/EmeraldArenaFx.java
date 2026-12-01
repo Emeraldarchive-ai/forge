@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Random;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
 
 import forge.Graphics;
@@ -87,7 +89,7 @@ public final class EmeraldArenaFx {
             s.x += s.vx * dt;
             s.y += s.vy * dt;
             final float a = 1f - s.age / s.life;
-            g.drawLine(Math.max(1.5f, scale * 0.004f), new Color(s.color.r, s.color.g, s.color.b, a), px, py, s.x, s.y);
+            line(g, Math.max(1.5f, scale * 0.004f), new Color(s.color.r, s.color.g, s.color.b, a), px, py, s.x, s.y);
         }
     }
 
@@ -120,20 +122,20 @@ public final class EmeraldArenaFx {
         final Color mid = new Color(color.r, color.g, color.b, 0.6f * color.a);
         final Color core = new Color(Math.min(1f, color.r + 0.35f), Math.min(1f, color.g + 0.35f), Math.min(1f, color.b + 0.35f), color.a);
         for (int i = 0; i < segs; i++) {
-            g.drawLine(thick * 3.2f, glow, px[i], py[i], px[i + 1], py[i + 1]);
+            line(g, thick * 3.2f, glow, px[i], py[i], px[i + 1], py[i + 1]);
         }
         for (int i = 0; i < segs; i++) {
-            g.drawLine(thick * 1.6f, mid, px[i], py[i], px[i + 1], py[i + 1]);
+            line(g, thick * 1.6f, mid, px[i], py[i], px[i + 1], py[i + 1]);
         }
         for (int i = 0; i < segs; i++) {
-            g.drawLine(Math.max(1f, thick * 0.6f), core, px[i], py[i], px[i + 1], py[i + 1]);
+            line(g, Math.max(1f, thick * 0.6f), core, px[i], py[i], px[i + 1], py[i + 1]);
         }
         //a little fork now and then
         if (r.nextFloat() < 0.5f) {
             final int k = 1 + r.nextInt(Math.max(1, segs - 2));
             final float fx = px[k] + nx * thick * 6f * (r.nextBoolean() ? 1f : -1f) + dx / segs * 0.8f;
             final float fy = py[k] + ny * thick * 6f * (r.nextBoolean() ? 1f : -1f) + dy / segs * 0.8f;
-            g.drawLine(thick, mid, px[k], py[k], fx, fy);
+            line(g, thick, mid, px[k], py[k], fx, fy);
         }
         if (head) {
             final float hs = thick * 4.2f;
@@ -167,12 +169,12 @@ public final class EmeraldArenaFx {
         final Color core = new Color(Math.min(1f, color.r + 0.4f), Math.min(1f, color.g + 0.4f), Math.min(1f, color.b + 0.4f), 0.95f);
         for (int i = 0; i < n; i++) {
             final float taper = 0.55f + 0.45f * i / n; //thin at the source, thick at the target
-            g.drawLine(thick * 3.4f * taper, glow, px[i], py[i], px[i + 1], py[i + 1]);
+            line(g, thick * 3.4f * taper, glow, px[i], py[i], px[i + 1], py[i + 1]);
         }
         for (int i = 0; i < n; i++) {
             final float taper = 0.55f + 0.45f * i / n;
-            g.drawLine(thick * 1.5f * taper, mid, px[i], py[i], px[i + 1], py[i + 1]);
-            g.drawLine(Math.max(1f, thick * 0.55f * taper), core, px[i], py[i], px[i + 1], py[i + 1]);
+            line(g, thick * 1.5f * taper, mid, px[i], py[i], px[i + 1], py[i + 1]);
+            line(g, Math.max(1f, thick * 0.55f * taper), core, px[i], py[i], px[i + 1], py[i + 1]);
         }
         //the pulse
         final float t = (System.currentTimeMillis() % 900L) / 900f;
@@ -189,6 +191,44 @@ public final class EmeraldArenaFx {
         }
         //a ring where it lands
         g.drawCircle(Math.max(2f, thick * 0.6f), mid, x2, y2, thick * 4f);
+    }
+
+    // ---- thick lines: GL line widths are stuck at 1px on phones, so lines are soft quads ----
+    private static Texture lineTex;
+
+    private static Texture lineTex() {
+        if (lineTex == null) {
+            final int w = 4, h = 32;
+            final Pixmap p = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+            p.setBlending(Pixmap.Blending.None);
+            for (int y = 0; y < h; y++) {
+                final float d = Math.abs((y + 0.5f) / h * 2f - 1f); //0 in the middle, 1 at the edge
+                final float a = d < 0.55f ? 1f : Math.max(0f, 1f - (d - 0.55f) / 0.45f);
+                for (int x = 0; x < w; x++) {
+                    p.drawPixel(x, y, Color.rgba8888(1f, 1f, 1f, a));
+                }
+            }
+            lineTex = new Texture(p);
+            lineTex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            p.dispose();
+        }
+        return lineTex;
+    }
+
+    /** A line of any thickness, with soft edges. */
+    public static void line(final Graphics g, final float thick, final Color c, final float x1, final float y1, final float x2, final float y2) {
+        final float dx = x2 - x1, dy = y2 - y1;
+        final float len = (float) Math.sqrt(dx * dx + dy * dy);
+        if (len < 0.5f || c.a <= 0f) {
+            return;
+        }
+        final float t = Math.max(1.5f, thick * 1.35f); //the soft edge eats a little
+        final float deg = (float) Math.toDegrees(Math.atan2(dy, dx));
+        final float old = g.getfloatAlphaComposite();
+        g.setColorRGBA(c.r, c.g, c.b, c.a * old);
+        g.drawRotatedImage(lineTex(), x1, y1 - t / 2f, len + t * 0.3f, t, x1, y1, -deg);
+        g.resetColorRGBA(old);
+        g.setAlphaComposite(old);
     }
 
     /** The middle of a rectangle, for aiming. */

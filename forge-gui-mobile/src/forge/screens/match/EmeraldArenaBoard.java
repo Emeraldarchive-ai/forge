@@ -759,15 +759,14 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             if (dr != null) {
                 tx = dr.x + dr.width / 2f;
                 ty = mine ? dr.y + dr.height : dr.y;
-            } else { //the player: their portrait
-                final float ps = sh * 0.13f;
-                tx = m + ps / 2f;
-                ty = mine ? m + ps : sh - m - ps;
+            } else { //the player: their life total
+                tx = lifeX();
+                ty = mine ? lifeY(true) + lifeRadius() : lifeY(false) - lifeRadius();
             }
             final float sx = ar.x + ar.width / 2f, sy = mine ? ar.y : ar.y + ar.height;
             final boolean blocked = combat.getBlockers(a) != null && !combat.getBlockers(a).isEmpty();
             if (!blocked) {
-                EmeraldArenaFx.bolt(g, sx, sy, tx, ty, new Color(1f, 0.82f, 0.25f, 0.95f), Math.max(1.5f, sh * 0.0045f), a.getId(), true);
+                EmeraldArenaFx.bolt(g, sx, sy, tx, ty, new Color(1f, 0.82f, 0.25f, 0.95f), Math.max(2f, sh * 0.006f), a.getId(), true);
             }
             lungeTo.put(a.getId(), new float[] {tx, ty});
             final forge.util.collect.FCollection<CardView> blockers = combat.getBlockers(a);
@@ -1272,18 +1271,26 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             return null;
         }
         final String low = msg.toLowerCase();
-        if (!low.contains("target") || low.contains("phase:")) {
+        if (low.contains("phase:") && low.contains("stack:")) {
+            return null; //Forge's status line
+        }
+        int i = low.indexOf("select target");
+        if (i < 0) {
+            i = low.indexOf("choose target");
+        }
+        if (i < 0) {
             return null;
         }
-        String line = msg.split("\n")[0];
-        final int dash = line.lastIndexOf(" - ");
-        if (dash >= 0) {
-            line = line.substring(dash + 3);
+        String line = msg.substring(i + 7); //after "select " / "choose "
+        final int nl = line.indexOf('\n');
+        if (nl >= 0) {
+            line = line.substring(0, nl);
         }
-        line = line.trim();
-        if (line.toLowerCase().startsWith("select ")) {
-            line = line.substring(7);
+        final int targeted = line.indexOf("Targeted:");
+        if (targeted >= 0) {
+            line = line.substring(0, targeted);
         }
+        line = line.replaceAll("\\[[^\\]]*\\]", "").replaceAll("\\(.*more can be targeted\\)", "").trim();
         if (line.isEmpty()) {
             return null;
         }
