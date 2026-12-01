@@ -409,7 +409,7 @@ public class MatchController extends NetworkGuiGame {
     }
 
     public void showWinlose() {
-        if (view.getViewWinLose() != null)
+        if (view.getViewWinLose() != null && !EmeraldVictory.holding())
             view.getViewWinLose().setVisible(true);
     }
 
@@ -466,9 +466,11 @@ public class MatchController extends NetworkGuiGame {
                         return; //a new game already started
                     }
                     view.setViewWinLose(new ViewWinLose(endedGame));
-                    view.getViewWinLose().setVisible(true);
+                    if (!EmeraldVictory.attach(view.getViewWinLose())) { //Arena battles: the banner's Continue takes over
+                        view.getViewWinLose().setVisible(true);
+                    }
                 }
-            }, isReplay() ? 0f : EmeraldVictory.delay());
+            }, isReplay() || EmeraldVictory.holding() ? 0f : EmeraldVictory.delay());
         }
     }
 

@@ -49,6 +49,51 @@ public final class EmeraldVictory {
 
     private EmeraldVictory() { }
 
+    //Arena battles: the banner stays up with Continue (and a small Game Log link) instead of Forge's results box
+    private static forge.screens.match.winlose.ViewWinLose winLose;
+    private static boolean hold;
+    private static com.badlogic.gdx.math.Rectangle continueRect, logRect;
+
+    /** In Arena battles, takes over from Forge's results box. @return true when the banner will handle it */
+    public static boolean attach(final forge.screens.match.winlose.ViewWinLose v) {
+        if (!hold || result == null) {
+            return false;
+        }
+        winLose = v;
+        Gdx.graphics.requestRendering();
+        return true;
+    }
+
+    /** Whether the Arena end screen is up and waiting for Continue. */
+    public static boolean holding() {
+        return hold && result != null;
+    }
+
+    /** Taps on the end screen. */
+    public static boolean tap(final float x, final float y) {
+        if (!holding()) {
+            return false;
+        }
+        if (continueRect != null && continueRect.contains(x, y) && winLose != null) {
+            final forge.screens.match.winlose.ViewWinLose v = winLose;
+            reset();
+            //next game of a match, or back to Adventure / the menu
+            if (v.getBtnContinue().isVisible() && v.getBtnContinue().isEnabled()) {
+                v.getBtnContinue().trigger();
+            } else {
+                v.getBtnQuit().trigger();
+            }
+            return true;
+        }
+        if (logRect != null && logRect.contains(x, y) && winLose != null) {
+            final forge.screens.match.winlose.ViewWinLose v = winLose;
+            reset();
+            v.setVisible(true); //Forge's results box, with the game log
+            return true;
+        }
+        return true; //the end screen takes every tap
+    }
+
     /** Works out whether the local player won this game and starts the banner. */
     public static void show(final GameView game, final Collection<PlayerView> localPlayers) {
         try {
@@ -68,7 +113,10 @@ public final class EmeraldVictory {
             result = r;
             start = EmeraldEmotes.time();
             rewards = false;
+            winLose = null;
+            continueRect = logRect = null;
             final MatchScreen view = MatchController.getView();
+            hold = view != null && view.isArena();
             if (view != null && view.isArena() && forge.adventure.util.EmeraldAccount.exists()) {
                 final boolean won = r == Result.VICTORY;
                 final boolean boss = won && !forge.gui.GuiBase.isNetPlay(MatchController.instance) && forge.adventure.util.EmeraldAccount.pendingBoss;
@@ -93,6 +141,9 @@ public final class EmeraldVictory {
 
     public static void reset() {
         result = null;
+        hold = false;
+        winLose = null;
+        continueRect = logRect = null;
         bits.clear();
     }
 
@@ -102,12 +153,12 @@ public final class EmeraldVictory {
         }
         final float t = EmeraldEmotes.time() - start;
         final float length = rewards ? LENGTH + 1.8f : LENGTH;
-        if (t > length) {
+        if (t > length && !hold) {
             result = null;
             return;
         }
         final float in = MathUtils.clamp(t / 0.35f, 0f, 1f);
-        final float out = t > length - 0.6f ? MathUtils.clamp((length - t) / 0.6f, 0f, 1f) : 1f;
+        final float out = hold ? 1f : t > length - 0.6f ? MathUtils.clamp((length - t) / 0.6f, 0f, 1f) : 1f;
         final float a = in * out;
         final Color main = result == Result.VICTORY ? GOLD : result == Result.DEFEAT ? RED : SILVER;
         final float cx = w / 2f, cy = h / 2f;
@@ -166,6 +217,26 @@ public final class EmeraldVictory {
         g.setAlphaComposite(old);
         if (rewards && t > 0.9f) {
             drawRewards(g, w, h, cy + boxH / 2f + small.getLineHeight() * 1.6f, t - 0.9f, a);
+        }
+        //Arena: a big Continue once the banner has played, and a small link to the game log
+        final float ready = rewards ? 2.4f : 1.2f;
+        if (hold && winLose != null && t > ready) {
+            final float bin = MathUtils.clamp((t - ready) / 0.3f, 0f, 1f);
+            final float bw = h * 0.40f, bh = h * 0.086f;
+            continueRect = new com.badlogic.gdx.math.Rectangle(w / 2f - bw / 2f, h * 0.84f - bh / 2f, bw, bh);
+            g.setAlphaComposite(old * bin);
+            EmeraldArenaBoard.pill(g, false, 0f, 0f, 0f, 0.5f, continueRect.x, continueRect.y + bh * 0.06f, bw, bh);
+            EmeraldArenaBoard.pill(g, false, 0.95f, 0.45f, 0.12f, 1f, continueRect.x, continueRect.y, bw, bh);
+            EmeraldArenaBoard.pill(g, false, 1f, 1f, 1f, 0.18f, continueRect.x + bh * 0.1f, continueRect.y + bh * 0.06f, bw - bh * 0.2f, bh * 0.4f);
+            EmeraldArenaBoard.pill(g, true, 1f, 1f, 1f, 0.3f, continueRect.x, continueRect.y, bw, bh);
+            g.drawText(winLose.getBtnContinue().isVisible() && winLose.getBtnContinue().isEnabled() ? "Next Game" : "Continue",
+                    FSkinFont.forHeight(bh * 0.42f), Color.WHITE, continueRect.x, continueRect.y, bw, bh, false, Align.center, true);
+            final float lw = h * 0.2f, lh = h * 0.05f;
+            logRect = new com.badlogic.gdx.math.Rectangle(w - h * 0.04f - lw, h - h * 0.04f - lh, lw, lh);
+            EmeraldArenaBoard.pill(g, false, 0f, 0f, 0f, 0.55f, logRect.x, logRect.y, lw, lh);
+            EmeraldArenaBoard.pill(g, true, 1f, 1f, 1f, 0.3f, logRect.x, logRect.y, lw, lh);
+            g.drawText("Game Log", FSkinFont.forHeight(lh * 0.5f), new Color(0.85f, 0.88f, 0.9f, 1f), logRect.x, logRect.y, lw, lh, false, Align.center, true);
+            g.setAlphaComposite(old);
         }
         Gdx.graphics.requestRendering();
     }

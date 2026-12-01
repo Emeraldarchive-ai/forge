@@ -303,7 +303,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         //Arena: a tight fan at rest (cards 0.286 of the screen tall, tops at 0.80); touch it and it spreads out and rises
         final boolean open = !mulligan && liftedCard != -1;
         final float ch = mulligan ? sh * 0.42f : sh * 0.286f, cw = ch * 0.716f;
-        final float maxW = mulligan ? sw * 0.80f : open ? sw * 0.58f : sw * 0.30f;
+        final float maxW = mulligan ? sw * 0.80f : open ? Math.min(sw * 0.58f, 2f * (buttonX() - sh * 0.02f - sw / 2f)) : sw * 0.30f;
         final float step = n == 1 ? 0f : Math.min(cw * (mulligan ? 1.06f : open ? 0.95f : 0.36f), (maxW - cw) / (n - 1));
         final float total = step * (n - 1) + cw;
         final float x0 = sw / 2f - total / 2f;
@@ -870,9 +870,75 @@ public final class EmeraldArenaBoard extends FDisplayObject {
     /** The creatures that die if combat goes the way it's set up now, for the skull. */
     private final java.util.Set<Integer> doomed = new java.util.HashSet<>();
 
+    //Forge's own combat predictor (the AI's), run on the game side: reads every card's real effects
+    private volatile java.util.Set<Integer> doomedReal;
+    private volatile String doomedKey, doomedRealKey;
+    private volatile boolean doomedBusy;
+
+    private void predictDeathsReal(final GameView gv, final CombatView combat, final String key) {
+        final forge.game.Game game = gv == null ? null : gv.getGame();
+        if (game == null || key.equals(doomedKey) || doomedBusy) {
+            return; //online (no game here), already worked out, or still working
+        }
+        doomedBusy = true;
+        doomedKey = key;
+        ThreadUtil.invokeInGameThread(() -> {
+            final java.util.Set<Integer> out = new java.util.HashSet<>();
+            try {
+                final forge.game.combat.Combat c = game.getCombat();
+                if (c != null) {
+                    for (final forge.game.card.Card a : new java.util.ArrayList<>(c.getAttackers())) {
+                        final java.util.List<forge.game.card.Card> bl = c.getBlockers(a);
+                        if (bl == null || bl.isEmpty()) {
+                            continue;
+                        }
+                        if (forge.ai.ComputerUtilCombat.attackerWouldBeDestroyed(a.getController(), a, c)) {
+                            out.add(a.getId());
+                        }
+                        for (final forge.game.card.Card b : new java.util.ArrayList<>(bl)) {
+                            if (forge.ai.ComputerUtilCombat.blockerWouldBeDestroyed(b.getController(), b, c)) {
+                                out.add(b.getId());
+                            }
+                        }
+                    }
+                }
+                doomedReal = out;
+                doomedRealKey = key;
+            } catch (final RuntimeException e) {
+                doomedReal = null;
+                doomedRealKey = null;
+            } finally {
+                doomedBusy = false;
+                Gdx.graphics.requestRendering();
+            }
+        });
+    }
+
     private void predictDeaths(final CombatView combat) {
         doomed.clear();
         if (combat == null) {
+            return;
+        }
+        //what's blocking what right now: Forge's predictor works on this, and our own guess is the fallback
+        final StringBuilder sig = new StringBuilder();
+        try {
+            for (final CardView a : combat.getAttackers()) {
+                sig.append(a.getId()).append(':');
+                final forge.util.collect.FCollection<CardView> b = blockersOf(combat, a);
+                if (b != null) {
+                    for (final CardView x : b) {
+                        sig.append(x.getId()).append('=').append(x.getCurrentState().getPower()).append('/').append(x.getCurrentState().getToughness()).append(',');
+                    }
+                }
+                sig.append(a.getCurrentState().getPower()).append('/').append(a.getCurrentState().getToughness()).append(';');
+            }
+        } catch (final RuntimeException e) {
+            //view changing under us: next frame
+        }
+        final String key = sig.toString();
+        predictDeathsReal(MatchController.instance.getGameView(), combat, key);
+        if (key.equals(doomedRealKey) && doomedReal != null) {
+            doomed.addAll(doomedReal);
             return;
         }
         try {
@@ -2853,7 +2919,7 @@ public final class EmeraldArenaBoard extends FDisplayObject {
         lastDropId = -1;
         dragCard = null;
         dragging = false;
-        if (EmeraldArenaInspect.tap(x, y) || EmeraldArenaMenu.tap(x, y) || EmeraldArenaAsk.tap(x, y) || EmeraldArenaChooser.tap(x, y)) {
+        if (EmeraldVictory.tap(x, y) || EmeraldArenaInspect.tap(x, y) || EmeraldArenaMenu.tap(x, y) || EmeraldArenaAsk.tap(x, y) || EmeraldArenaChooser.tap(x, y)) {
             Gdx.graphics.requestRendering();
             return true;
         }
