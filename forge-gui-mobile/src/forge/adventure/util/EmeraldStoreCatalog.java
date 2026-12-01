@@ -74,6 +74,9 @@ public final class EmeraldStoreCatalog {
                     s = s.substring(1).trim();
                 }
             }
+            if (s.startsWith("Deck ") && s.length() > 5) {
+                s = s.substring(5); //"Star Trek Commander Deck Klingon Fury" → "Klingon Fury"
+            }
             this.shortName = s.isEmpty() ? name : s;
         }
     }
@@ -102,7 +105,7 @@ public final class EmeraldStoreCatalog {
     private static boolean hasRealProducts(final CardEdition e) {
         for (final EmeraldPrices.Sealed s : EmeraldPrices.sealedFor(e)) {
             if (EmeraldProducts.forTcg(s.productId) != null && !foreign(s.name.toLowerCase(Locale.ROOT))) {
-                return true;
+                return !products(e).isEmpty(); //only if something in it can really be made
             }
         }
         return false;
@@ -206,10 +209,14 @@ public final class EmeraldStoreCatalog {
         } else {
             kind = Kind.KIT; //prerelease kits, Deck Builder's Toolkits, gift boxes, starter and beginner boxes, box sets
         }
+        final String summary = EmeraldProducts.summary(real);
+        if (summary.isEmpty()) {
+            return null; //nothing inside we can make yet (decks whose lists or cards aren't out)
+        }
         final int packs = EmeraldProducts.packCount(real);
         final Product p = new Product(ed, kind, s.name, s.name, Math.max(packs, 1), collector, s.cents, true, s.imageUrl, s.productId);
         p.contents = real;
-        p.summary = EmeraldProducts.summary(real);
+        p.summary = summary;
         return p;
     }
 
