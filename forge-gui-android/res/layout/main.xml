@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Emerald's Forge launch screen: emerald background behind the logo and download progress -->
+<!-- Emerald's Forge launch screen: one landscape picture with the logo in it, and download progress (the logo view only keeps the layout) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
              android:id="@+id/mainview"
              android:layout_width="match_parent"
@@ -26,6 +26,7 @@
                 android:adjustViewBounds="true"
                 android:layout_centerHorizontal="true"
                 android:contentDescription="Emerald’s Forge"
+                android:visibility="invisible"
                 android:src="@drawable/logo"/>
 
         <ProgressBar
