@@ -1549,6 +1549,9 @@ public final class EmeraldArenaBoard extends FDisplayObject {
             return;
         }
         final float left = 1f - (idle - IDLE_SECONDS) / ROPE_SECONDS;
+        if (left <= 0f && !online) {
+            return; //Adventure: nobody is waiting on you, so the rope is only a reminder and never plays for you
+        }
         if (left <= 0f) {
             if (online) {
                 timeouts++;
