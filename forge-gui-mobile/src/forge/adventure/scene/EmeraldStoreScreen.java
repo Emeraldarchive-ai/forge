@@ -136,14 +136,23 @@ public class EmeraldStoreScreen extends FScreen {
         Gdx.graphics.requestRendering();
     }
 
+    /** The shorter side of the screen: sizes go by it, so portrait phones get sensible widths. */
+    private float u() {
+        return Math.min(sw, sh);
+    }
+
+    private boolean portrait() {
+        return sh > sw;
+    }
+
     private void drawTopBar(final Graphics g) {
-        final float bh = sh * 0.085f;
+        final float bh = u() * 0.085f;
         g.fillRect(new Color(0f, 0f, 0f, 0.45f), 0, 0, sw, bh);
-        final float m = sh * 0.015f;
-        backRect = new Rectangle(m, m, sh * 0.16f, bh - m * 2f);
+        final float m = u() * 0.015f;
+        backRect = new Rectangle(m, m, u() * 0.16f, bh - m * 2f);
         pill(g, backRect, new Color(0.12f, 0.14f, 0.2f, 1f), "‹ Back", TEXT);
         //Arena's top tabs: Store and Packs
-        final float tw = sh * 0.22f;
+        final float tw = u() * 0.22f;
         storeTabRect = new Rectangle(sw / 2f - tw - m, m, tw, bh - m * 2f);
         packsTabRect = new Rectangle(sw / 2f + m, m, tw, bh - m * 2f);
         final int owned = player() == null ? 0 : player().getBoostersOwned().size;
@@ -174,8 +183,8 @@ public class EmeraldStoreScreen extends FScreen {
             return;
         }
         //the set picker, like Arena's logo dropdown
-        final float pw = Math.min(sw * 0.5f, sh * 0.9f), ph = sh * 0.09f;
-        setRect = new Rectangle(sw / 2f - pw / 2f, sh * 0.105f, pw, ph);
+        final float pw = portrait() ? sw * 0.9f : Math.min(sw * 0.5f, sh * 0.9f), ph = u() * 0.09f;
+        setRect = new Rectangle(sw / 2f - pw / 2f, u() * 0.105f, pw, ph);
         EmeraldArenaBoard.pill(g, false, 0.08f, 0.09f, 0.13f, 0.95f, setRect.x, setRect.y, pw, ph);
         EmeraldArenaBoard.pill(g, true, GOLD.r, GOLD.g, GOLD.b, 0.7f, setRect.x, setRect.y, pw, ph);
         final String year = new SimpleDateFormat("yyyy", Locale.ROOT).format(set.getDate());
@@ -189,7 +198,8 @@ public class EmeraldStoreScreen extends FScreen {
                 shown.add(p);
             }
         }
-        final float top = sh * 0.23f, th = sh * 0.58f, tw = Math.min(sh * 0.36f, sw * 0.16f), gap = sh * 0.025f;
+        final float tw = portrait() ? sw * 0.44f : Math.min(sh * 0.36f, sw * 0.16f), th = portrait() ? Math.min(sh * 0.55f, tw * 1.65f) : sh * 0.58f;
+        final float top = portrait() ? sh * 0.2f : sh * 0.23f, gap = u() * 0.025f;
         final float total = shown.size() * tw + Math.max(0, shown.size() - 1) * gap;
         final float maxScroll = Math.max(0f, total - sw * 0.94f);
         rowScroll = Math.max(0f, Math.min(rowScroll, maxScroll));
@@ -207,7 +217,7 @@ public class EmeraldStoreScreen extends FScreen {
         }
 
         //bottom tabs
-        final float by = sh * 0.88f, bh = sh * 0.07f, bw = Math.min(sw * 0.15f, sh * 0.3f);
+        final float by = sh * 0.88f, bh = u() * 0.07f, bw = Math.min(sw * 0.19f, sh * 0.3f);
         final float bx0 = sw / 2f - (TABS.length * bw) / 2f;
         for (int i = 0; i < TABS.length; i++) {
             final Rectangle r = new Rectangle(bx0 + i * bw, by, bw, bh);
@@ -219,7 +229,7 @@ public class EmeraldStoreScreen extends FScreen {
         }
         final String date = EmeraldPrices.pricesDate();
         g.drawText("Prices: TCGplayer market" + (date.isEmpty() ? " (estimated)" : ", " + date), FSkinFont.forHeight(sh * 0.022f), DIM,
-                sw * 0.02f, sh * 0.955f, sw * 0.96f, sh * 0.04f, false, Align.right, true);
+                sw * 0.02f, sh * 0.955f, sw * 0.96f, u() * 0.04f, false, Align.right, true);
     }
 
     private void drawTile(final Graphics g, final Product p, final Rectangle r) {
@@ -294,7 +304,7 @@ public class EmeraldStoreScreen extends FScreen {
 
     private void drawSetList(final Graphics g) {
         g.fillRect(SHADE, 0, 0, sw, sh);
-        final float lw = Math.min(sw * 0.5f, sh * 0.9f), rowH = sh * 0.075f, top = sh * 0.1f, bottom = sh * 0.95f;
+        final float lw = portrait() ? sw * 0.92f : Math.min(sw * 0.5f, sh * 0.9f), rowH = u() * 0.075f, top = sh * 0.1f, bottom = sh * 0.95f;
         final float x = sw / 2f - lw / 2f;
         g.fillRoundRect(new Color(0.06f, 0.07f, 0.1f, 0.98f), x, top, lw, bottom - top, sh * 0.02f);
         g.drawRoundRect(2f, new Color(GOLD.r, GOLD.g, GOLD.b, 0.6f), x, top, lw, bottom - top, sh * 0.02f);
@@ -328,7 +338,7 @@ public class EmeraldStoreScreen extends FScreen {
     private void drawConfirm(final Graphics g) {
         final Product p = confirming;
         g.fillRect(SHADE, 0, 0, sw, sh);
-        final float pw = Math.min(sw * 0.62f, sh * 1.25f), ph = sh * 0.66f;
+        final float pw = portrait() ? sw * 0.94f : Math.min(sw * 0.62f, sh * 1.25f), ph = portrait() ? pw * 0.75f : sh * 0.66f;
         final float px = sw / 2f - pw / 2f, py = sh / 2f - ph / 2f;
         g.fillRoundRect(new Color(0.07f, 0.08f, 0.12f, 0.98f), px, py, pw, ph, sh * 0.025f);
         g.drawRoundRect(2f, new Color(GOLD.r, GOLD.g, GOLD.b, 0.7f), px, py, pw, ph, sh * 0.025f);
@@ -369,7 +379,7 @@ public class EmeraldStoreScreen extends FScreen {
         final Map<String, List<Deck>> groups = packGroups();
         if (groups.isEmpty()) {
             g.drawText("You have no packs to open.", FSkinFont.forHeight(sh * 0.04f), TEXT, 0, sh * 0.68f, sw, sh * 0.06f, false, Align.center, true);
-            final float bw = sh * 0.4f, bh = sh * 0.086f;
+            final float bw = u() * 0.4f, bh = u() * 0.086f;
             getPacksRect = new Rectangle(sw / 2f - bw / 2f, sh * 0.78f, bw, bh);
             priceButton(g, getPacksRect, "Get Packs", ORANGE);
             return;
@@ -382,7 +392,7 @@ public class EmeraldStoreScreen extends FScreen {
         final String code = packs.get(0).getComment();
         final boolean collector = packGroup.toLowerCase(Locale.ROOT).contains("collector");
         //the pack, big in the middle
-        final float ph = sh * 0.56f, pw = ph * 0.6f;
+        final float ph = portrait() ? sh * 0.42f : sh * 0.56f, pw = ph * 0.6f;
         packRect = new Rectangle(sw / 2f - pw / 2f, sh * 0.14f, pw, ph);
         final float bob = (float) Math.sin(System.currentTimeMillis() / 700.0) * sh * 0.006f;
         final Product pic = packProduct(code, collector);
@@ -391,21 +401,21 @@ public class EmeraldStoreScreen extends FScreen {
         } else {
             drawPackArt(g, code == null ? "?" : code, 1, collector, packRect.x, packRect.y + bob, pw, ph);
         }
-        g.drawText(packGroup, FSkinFont.forHeight(sh * 0.032f), TEXT, 0, sh * 0.705f, sw, sh * 0.05f, false, Align.center, true);
-        g.drawText(String.valueOf(packs.size()), FSkinFont.forHeight(sh * 0.032f), DIM, 0, sh * 0.75f, sw, sh * 0.045f, false, Align.center, true);
-        final float bw = sh * 0.24f, bh = sh * 0.065f;
+        g.drawText(packGroup, FSkinFont.forHeight(u() * 0.032f), TEXT, 0, sh * 0.705f, sw, sh * 0.05f, false, Align.center, true);
+        g.drawText(String.valueOf(packs.size()), FSkinFont.forHeight(u() * 0.032f), DIM, 0, sh * 0.75f, sw, sh * 0.045f, false, Align.center, true);
+        final float bw = u() * 0.24f, bh = u() * 0.065f;
         openAllRect = new Rectangle(sw / 2f - bw / 2f, sh * 0.81f, bw, bh);
         EmeraldArenaBoard.pill(g, false, 0f, 0f, 0f, 0.55f, openAllRect.x, openAllRect.y, bw, bh);
         EmeraldArenaBoard.pill(g, true, 1f, 1f, 1f, 0.55f, openAllRect.x, openAllRect.y, bw, bh);
         g.drawText(packs.size() > 1 ? "Open All" : "Open", FSkinFont.forHeight(bh * 0.45f), TEXT, openAllRect.x, openAllRect.y, bw, bh, false, Align.center, true);
         //other kinds of packs: arrows either side
         if (names.size() > 1) {
-            final float as = sh * 0.09f;
+            final float as = u() * 0.09f;
             prevRect = new Rectangle(sw * 0.2f - as / 2f, sh * 0.42f - as / 2f, as, as);
             nextRect = new Rectangle(sw * 0.8f - as / 2f, sh * 0.42f - as / 2f, as, as);
             arrow(g, prevRect, "‹");
             arrow(g, nextRect, "›");
-            g.drawText((names.indexOf(packGroup) + 1) + " / " + names.size(), FSkinFont.forHeight(sh * 0.026f), DIM, 0, sh * 0.9f, sw, sh * 0.04f, false, Align.center, true);
+            g.drawText((names.indexOf(packGroup) + 1) + " / " + names.size(), FSkinFont.forHeight(u() * 0.026f), DIM, 0, sh * 0.9f, sw, sh * 0.04f, false, Align.center, true);
         }
     }
 
@@ -463,8 +473,8 @@ public class EmeraldStoreScreen extends FScreen {
             return;
         }
         final float a = age > 3500 ? (4000 - age) / 500f : 1f;
-        final FSkinFont f = FSkinFont.forHeight(sh * 0.035f);
-        final float tw = Math.min(sw * 0.8f, f.getBounds(toast).width + sh * 0.1f), th = sh * 0.08f;
+        final FSkinFont f = FSkinFont.forHeight(u() * 0.035f);
+        final float tw = Math.min(sw * 0.8f, f.getBounds(toast).width + u() * 0.1f), th = u() * 0.08f;
         final float x = sw / 2f - tw / 2f, y = sh * 0.11f;
         EmeraldArenaBoard.pill(g, false, 0.05f, 0.15f, 0.08f, 0.95f * a, x, y, tw, th);
         EmeraldArenaBoard.pill(g, true, GREEN.r, GREEN.g, GREEN.b, 0.8f * a, x, y, tw, th);
@@ -516,7 +526,7 @@ public class EmeraldStoreScreen extends FScreen {
         if (mode == Mode.STORE) {
             if (setRect != null && setRect.contains(x, y)) {
                 pickingSet = true;
-                listScroll = Math.max(0f, EmeraldStoreCatalog.sets().indexOf(set) * sh * 0.075f - sh * 0.3f);
+                listScroll = Math.max(0f, EmeraldStoreCatalog.sets().indexOf(set) * u() * 0.075f - sh * 0.3f);
                 return true;
             }
             for (int i = 0; i < tabRects.size(); i++) {

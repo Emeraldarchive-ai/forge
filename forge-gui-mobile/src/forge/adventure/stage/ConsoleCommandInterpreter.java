@@ -197,7 +197,7 @@ public class ConsoleCommandInterpreter {
                 return "Can not convert " + s[0] + " to number";
             }
             Current.player().giveGold(amount);
-            return "Added " + amount + " gold";
+            return "Added " + forge.adventure.util.EmeraldPrices.money(amount);
         });
         registerCommand(new String[]{"give", "quest"}, s -> {
             if (s.length < 1) return "Command needs 1 parameter: QuestID";
