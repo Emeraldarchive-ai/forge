@@ -111,7 +111,7 @@ public class InnScene extends UIScene {
                 tempHealthCost <= Current.player().getGold();
 
         tempHitPointCost.setDisabled(!purchaseable);
-        tempHitPointCost.setText("[+GoldCoin] " + tempHealthCost);
+        tempHitPointCost.setText(forge.adventure.util.EmeraldPrices.money(tempHealthCost));
 
         localEvent = findExistingLocalEvent();
         if (localEvent == null && !AdventureEventController.instance().isEventOnCooldown(localPointOfInterestId)) {

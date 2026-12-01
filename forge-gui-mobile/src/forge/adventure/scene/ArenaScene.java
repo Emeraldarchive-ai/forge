@@ -153,7 +153,7 @@ public class ArenaScene extends UIScene implements IAfterMatch {
         doneButton.setText("[%80][+Exit]");
         doneButton.layout();
         Forge.setCursor(null, Forge.magnifyToggle ? "1" : "2");
-        Current.player().takeGold(arenaData.entryFee);
+        Current.player().takeGold(forge.adventure.util.EmeraldPrices.scaled(arenaData.entryFee));
         startRound();
     }
 
@@ -313,11 +313,11 @@ public class ArenaScene extends UIScene implements IAfterMatch {
         fighters.add(new ArenaRecord(new Image(Current.player().avatar()), Current.player().getName()));
         player = fighters.get(fighters.size - 1).actor;
 
-        goldLabel.setText("[+GoldCoin] " + data.entryFee);
+        goldLabel.setText(forge.adventure.util.EmeraldPrices.money(forge.adventure.util.EmeraldPrices.scaled(data.entryFee)));
         goldLabel.layout();
         goldLabel.setVisible(true);
 
-        startButton.setDisabled(data.entryFee > Current.player().getGold());
+        startButton.setDisabled(forge.adventure.util.EmeraldPrices.scaled(data.entryFee) > Current.player().getGold());
         int currentSpots = numberOfEnemies + 1;
         int gridWidth = currentSpots * 2;
         int gridHeight = data.rounds + 1;

@@ -78,7 +78,7 @@ public class EventScene extends MenuScene implements IAfterMatch {
         DialogData enterWithShards = new DialogData();
         enterWithShards.name = String.format("Spend %d [+shards]", Math.round(currentEvent.eventRules.shardsToEnter * townPriceModifier));
         DialogData enterWithGold = new DialogData();
-        enterWithGold.name = String.format("Spend %d [+gold]", Math.round(currentEvent.eventRules.goldToEnter * townPriceModifier));
+        enterWithGold.name = "Spend " + forge.adventure.util.EmeraldPrices.money(forge.adventure.util.EmeraldPrices.SCALE * Math.round(currentEvent.eventRules.goldToEnter * townPriceModifier));
 
         DialogData.ConditionData hasGold = new DialogData.ConditionData();
         hasGold.hasGold = Math.round(currentEvent.eventRules.goldToEnter * townPriceModifier);
@@ -456,7 +456,7 @@ public class EventScene extends MenuScene implements IAfterMatch {
         scrollContainer.clear();
 
         if (money != null) {
-            WorldSave.getCurrentSave().getPlayer().onGoldChange(() -> money.setText("[+Gold] [BLACK]" + AdventurePlayer.current().getGold()));
+            WorldSave.getCurrentSave().getPlayer().onGoldChange(() -> money.setText("[BLACK]" + forge.adventure.util.EmeraldPrices.money(AdventurePlayer.current().getGold())));
         }
         if (shards != null) {
             WorldSave.getCurrentSave().getPlayer().onShardsChange(() -> shards.setText("[+Shards] [BLACK]" + AdventurePlayer.current().getShards()));

@@ -402,8 +402,8 @@ public class RewardData implements Serializable {
                             ret.add(new Reward(card, isNoSell));
                     }
                     break;
-                case "gold":
-                    ret.add(new Reward(count + addedCount));
+                case "gold": //Emerald's Forge: cash, in cents, with change
+                    ret.add(new Reward(forge.adventure.util.EmeraldPrices.winnings(count + addedCount)));
                     break;
                 case "life":
                     ret.add(new Reward(Reward.Type.Life, count + addedCount));

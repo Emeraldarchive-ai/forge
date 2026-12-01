@@ -390,6 +390,10 @@ public class CardUtil {
     public static int getCardPrice(PaperCard card) {
         if (card == null)
             return 0;
+        //Emerald's Forge: the real TCGplayer market price, in cents (money is cents: 100 gold = $1)
+        final int real = EmeraldPrices.cardCents(card);
+        if (real > 0)
+            return real;
         CardRarity effectiveRarity = card.getRarity();
 
         if (card.getRarity() == CardRarity.BasicLand
@@ -408,13 +412,14 @@ public class CardUtil {
                 return price;
             }
         }    
+        //no real price known: typical market prices by rarity, in cents
         return switch (effectiveRarity) {
             case BasicLand -> 5;
-            case Common -> 50;
-            case Uncommon -> 150;
-            case Rare -> 300;
-            case MythicRare -> 500;
-            default -> 600;
+            case Common -> 10;
+            case Uncommon -> 25;
+            case Rare -> 75;
+            case MythicRare -> 200;
+            default -> 100;
         };
     }
     public static int getBoosterPrice(Deck booster) {
@@ -427,6 +432,10 @@ public class CardUtil {
             return price;
         }
     	String editionCode = booster.getComment();
+        //Emerald's Forge: the pack's real TCGplayer market price
+        final int realPack = EmeraldPrices.boosterPackCents(editionCode);
+        if (realPack > 0)
+            return realPack;
         AdventureReadPriceList.PriceData data = getPriceData();
         boolean useCustomPrices = data.mode == AdventureReadPriceList.PriceMode.FORCED
                 || Config.instance().getConfigData().usePriceListPrices;
@@ -437,7 +446,7 @@ public class CardUtil {
                 return price;
             }
         }
-        return 1000;
+        return 500; //about what a booster pack costs
      }
     
     public static int getRewardPrice(Reward reward) {
@@ -447,11 +456,11 @@ public class CardUtil {
         if (card != null)
             return getCardPrice(card);
         if (reward.getItem() != null)
-            return reward.getItem().cost;
+            return EmeraldPrices.scaled(reward.getItem().cost);
         if (reward.getType() == Reward.Type.Life)
-            return reward.getCount() * 500;
+            return EmeraldPrices.scaled(reward.getCount() * 500);
         if (reward.getType() == Reward.Type.Shards)
-            return reward.getCount() * 500;
+            return EmeraldPrices.scaled(reward.getCount() * 500);
         if (reward.getType() == Reward.Type.Gold)
             return reward.getCount();
 		if(reward.getType() == Reward.Type.CardPack)                // TODO: Heitor - Price by card count and type of boosterPack.
