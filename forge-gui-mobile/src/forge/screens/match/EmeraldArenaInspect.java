@@ -132,7 +132,7 @@ public final class EmeraldArenaInspect {
         nextRect = null;
         if (list.size() > 1) {
             final float bs = sh * 0.09f;
-            g.drawText((index + 1) + " / " + list.size(), FSkinFont.get(12), DIM, sw - m - sw * 0.2f, sh - m - sh * 0.05f, sw * 0.2f, sh * 0.05f, false, Align.right, true);
+            g.drawText((index + 1) + " / " + list.size(), EmeraldArenaFx.font(12), DIM, sw - m - sw * 0.2f, sh - m - sh * 0.05f, sw * 0.2f, sh * 0.05f, false, Align.right, true);
             prevRect = new Rectangle(sw - m - bs * 2.3f, sh - m - bs - sh * 0.06f, bs, bs);
             nextRect = new Rectangle(sw - m - bs, sh - m - bs - sh * 0.06f, bs, bs);
             arrow(g, prevRect, true);
@@ -182,7 +182,7 @@ public final class EmeraldArenaInspect {
         if (entries.isEmpty()) {
             return;
         }
-        final FSkinFont tf = FSkinFont.get(14), bf = FSkinFont.get(12);
+        final FSkinFont tf = EmeraldArenaFx.font(14), bf = EmeraldArenaFx.font(12);
         final float pad = sh * 0.015f;
         float y = y0;
         for (final String[] e : entries) {

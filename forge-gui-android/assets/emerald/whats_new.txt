@@ -1,4 +1,7 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.16
+- Battles are bigger and easier to read on a phone: larger creatures, hand cards, buttons, phase icons, portraits, life totals and text.
+- Fixed: playing an aura or targeted spell could pick a target you never chose (it took whatever was under your finger when you let go). Now a card only targets what you drop it on when the arrow is showing on it; otherwise you tap the target yourself.
 ## V.15
 - Battles feel like MTG Arena: the card you play grows big in the middle and glides onto the field, spells stand big on the right with glowing arcs to their targets, attackers lunge and strike with sparks, creatures that die shatter, cards fly to the graveyard, and a Saga unrolls as a scroll.
 - Life totals sit big in the middle, Keep 7 with the London mulligan note, mana pays itself (Full Control lets you tap lands yourself), lightning lines in combat, and Arena's blue rope timer (in Adventure it's only a reminder; online it passes for you, and 3 timeouts lose).
