@@ -207,18 +207,15 @@ public final class EmeraldProducts {
             names.add(name.substring(0, name.indexOf(" // ")));
         }
         for (final String n : names) {
-            try {
-                if (ed != null) {
-                    c = db.getCard(n, ed.getCode(), number);
-                    if (c == null) {
-                        c = db.getCard(n, ed.getCode());
-                    }
-                }
+            //each way of looking it up on its own, so one that fails doesn't skip the others
+            if (ed != null) {
+                c = lookup(() -> db.getCard(n, ed.getCode(), number));
                 if (c == null) {
-                    c = db.getCard(n);
+                    c = lookup(() -> db.getCard(n, ed.getCode()));
                 }
-            } catch (final RuntimeException ignored) {
-                c = null;
+            }
+            if (c == null) {
+                c = lookup(() -> db.getCard(n));
             }
             if (c != null) {
                 break;
@@ -228,6 +225,14 @@ public final class EmeraldProducts {
             return null;
         }
         return foil ? c.getFoiled() : c;
+    }
+
+    private static PaperCard lookup(final java.util.function.Supplier<PaperCard> how) {
+        try {
+            return how.get();
+        } catch (final RuntimeException e) {
+            return null;
+        }
     }
 
     // ---- what a product holds, in words ----
@@ -294,7 +299,7 @@ public final class EmeraldProducts {
         }
         for (JsonValue d = child(c, "deck"); d != null; d = d.next) {
             final DeckList dl = decks.get(deckKey(d.getString(0), d.getString(1)));
-            if (dl == null || !makeable(dl)) {
+            if (dl == null) {
                 continue;
             }
             final String t = dl.type.toLowerCase(Locale.ROOT);
@@ -523,28 +528,6 @@ public final class EmeraldProducts {
         if (c != null) {
             u.loose.add(c);
         }
-    }
-
-    private static final Map<DeckList, Boolean> MAKEABLE = new HashMap<>();
-
-    /** True when the game has the cards of a decklist (at least most of them). */
-    private static synchronized boolean makeable(final DeckList dl) {
-        Boolean ok = MAKEABLE.get(dl);
-        if (ok == null) {
-            int found = 0, total = 0;
-            for (final String[] c : dl.cards) {
-                if (total >= 12) {
-                    break; //a dozen cards tell
-                }
-                total++;
-                if (card(c[2], c[3], c[5], false) != null) {
-                    found++;
-                }
-            }
-            ok = total > 0 && found * 10 >= total * 8;
-            MAKEABLE.put(dl, ok);
-        }
-        return ok;
     }
 
     /** A decklist as a deck: commander, main and sideboard, each card the printing the product holds. */
