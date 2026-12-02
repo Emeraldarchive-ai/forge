@@ -264,6 +264,28 @@ public final class EmeraldProducts {
         return parts.isEmpty() ? "" : String.join(" + ", parts);
     }
 
+    /** One line on how a product was read, for the log. */
+    public static String debug(final Prod p) {
+        final StringBuilder b = new StringBuilder();
+        b.append(p.category).append('/').append(p.subtype).append(" json=").append(p.json.length() > 120 ? p.json.substring(0, 120) : p.json);
+        b.append(" decks=").append(decks.size()).append(" uuids=").append(byUuid.size());
+        final JsonValue c = p.contents();
+        b.append(" keys=");
+        for (JsonValue k = c.child; k != null; k = k.next) {
+            b.append(k.name).append(',');
+        }
+        final JsonValue d = child(c, "deck");
+        if (d != null) {
+            final DeckList dl = decks.get(deckKey(d.getString(0), d.getString(1)));
+            b.append(" deck=").append(d.getString(0)).append('|').append(d.getString(1)).append(" found=").append(dl != null);
+            if (dl != null) {
+                b.append(" size=").append(dl.size()).append(" type=").append(dl.type).append(" playable=").append(dl.playable());
+            }
+        }
+        b.append(" summary='").append(summary(p)).append('\'');
+        return b.toString();
+    }
+
     /** How many boosters are inside (for the tile's stack of packs). */
     public static int packCount(final Prod p) {
         final Count n = new Count();
