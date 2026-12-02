@@ -588,9 +588,11 @@ public final class EmeraldProducts {
         if (item == null || !item.getTags().contains(TAG_DECK) || forge.adventure.player.AdventurePlayer.current() == null) {
             return -1;
         }
+        //Adventure decks are a main deck and a sideboard: the commander goes in with the other 99
         final Deck copy = new Deck(item.getName());
         for (final java.util.Map.Entry<DeckSection, forge.deck.CardPool> e : item) {
-            copy.getOrCreate(e.getKey()).addAll(e.getValue());
+            final DeckSection sec = e.getKey() == DeckSection.Sideboard ? DeckSection.Sideboard : DeckSection.Main;
+            copy.getOrCreate(sec).addAll(e.getValue());
         }
         return forge.adventure.player.AdventurePlayer.current().addDeckToEmptySlot(copy);
     }

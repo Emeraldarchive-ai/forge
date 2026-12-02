@@ -107,6 +107,10 @@ public class EmeraldStoreScreen extends FScreen {
 
     @Override
     protected void drawBackground(final Graphics g) {
+        //on screen means taps belong here: a reward screen that closed itself can leave input pointing at it
+        if (com.badlogic.gdx.Gdx.input.getInputProcessor() != Forge.getInputProcessor()) {
+            com.badlogic.gdx.Gdx.input.setInputProcessor(Forge.getInputProcessor());
+        }
         sw = getWidth();
         sh = getHeight();
         g.fillGradientRect(BG_TOP, BG_BOTTOM, true, 0, 0, sw, sh);
@@ -401,7 +405,7 @@ public class EmeraldStoreScreen extends FScreen {
         final float bob = (float) Math.sin(System.currentTimeMillis() / 700.0) * sh * 0.006f;
         final String img = forge.adventure.util.EmeraldProducts.imageOf(packs.get(0));
         final boolean bigItem = packs.get(0).getAllCardsInASinglePool(true, true).countAll() > 30;
-        final Product pic = bigItem ? null : packProduct(code, collector); //boosters: the set's pack picture; decks: their box
+        final Product pic = bigItem || !img.isEmpty() ? null : packProduct(code, collector); //boosters: the set's pack; decks and cards: their box
         if (pic == null && !img.isEmpty() && EmeraldWebImages.get(img) != null) {
             final Texture t = EmeraldWebImages.get(img);
             final float ar = (float) t.getWidth() / t.getHeight();
