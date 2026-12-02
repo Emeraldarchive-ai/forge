@@ -68,8 +68,9 @@ public final class EmeraldStoreCatalog {
             this.imageUrl = imageUrl;
             this.productId = productId;
             String s = name;
-            if (s.toLowerCase(Locale.ROOT).startsWith(edition.getName().toLowerCase(Locale.ROOT))) {
-                s = s.substring(edition.getName().length()).trim();
+            final int prefix = setPrefix(name, edition.getName());
+            if (prefix > 0) {
+                s = s.substring(prefix).trim();
                 if (s.startsWith("-") || s.startsWith(":")) {
                     s = s.substring(1).trim();
                 }
@@ -83,6 +84,28 @@ public final class EmeraldStoreCatalog {
 
     private static List<CardEdition> sets;
     private static final Map<String, List<Product>> productsBySet = new HashMap<>();
+
+    /** How much of a product name is the set's name, punctuation aside ("Nauctis The Sunken Realm ..." for
+     *  "Nauctis: The Sunken Realm"), or 0. */
+    static int setPrefix(final String name, final String set) {
+        int i = 0, j = 0;
+        while (j < set.length()) {
+            final char cs = Character.toLowerCase(set.charAt(j));
+            if (!Character.isLetterOrDigit(cs)) {
+                j++;
+                continue;
+            }
+            while (i < name.length() && !Character.isLetterOrDigit(name.charAt(i))) {
+                i++;
+            }
+            if (i >= name.length() || Character.toLowerCase(name.charAt(i)) != cs) {
+                return 0;
+            }
+            i++;
+            j++;
+        }
+        return i < name.length() && Character.isLetterOrDigit(name.charAt(i)) ? 0 : i; //whole words only
+    }
 
     /** Sets the store sells, newest first: every set Forge can make boosters for. */
     public static synchronized List<CardEdition> sets() {
@@ -199,7 +222,7 @@ public final class EmeraldStoreCatalog {
         final String cat = real.category, sub = real.subtype, n = s.name.toLowerCase(Locale.ROOT);
         final boolean collector = sub.contains("collector") || n.contains("collector booster");
         final Kind kind;
-        if (sub.startsWith("secret_lair")) {
+        if (sub.startsWith("secret_lair") || n.contains("secret lair")) {
             kind = Kind.SECRET_LAIR;
         } else if (cat.equals("booster_pack")) {
             kind = collector ? Kind.COLLECTOR : Kind.PACK;
