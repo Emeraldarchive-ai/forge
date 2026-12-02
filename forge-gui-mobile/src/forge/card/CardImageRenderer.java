@@ -467,6 +467,15 @@ public class CardImageRenderer {
         FrameCache.clear();
     }
 
+    /** Whether the frame shows the card's art (it differs by frame setting), for the frame cache key. */
+    private static String cardArtMode(CardView card) {
+        try {
+            return card.useCardArt() ? "A" : "";
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     public static void drawCardImage(Graphics g, CardView card, boolean altState, float x, float y, float w, float h, CardStackPosition pos, boolean useCardBGTexture, boolean noText, boolean isChoiceList, boolean showArtist, boolean showArtBox, boolean useEditionLabel) {
         if (MODERN_FRAME && splitHalf == null && pos == CardStackPosition.Top && !altState && !isChoiceList && card.isSplitCard() && !card.isFaceDown()
                 && card.getAlternateState() != null && card.getZone() != ZoneType.Stack && card.getZone() != ZoneType.Battlefield //on the stack and the battlefield it is the one half that was cast
@@ -490,7 +499,7 @@ public class CardImageRenderer {
                 + "|" + useCardBGTexture + Forge.allowCardBG + noText + showArtist + showArtBox + useEditionLabel + "|" + cw + "x" + ch
                 + "|" + state.getName() + "|" + state.getManaCost() + "|" + state.getType() + "|" + state.getColors() + "|" + state.getOracleText()
                 + "|" + state.getPower() + "/" + state.getToughness() + "/" + state.getLoyalty() + "/" + state.getDefense() + "|" + state.getImageKey()
-                + "|" + System.identityHashCode(art);
+                + "|" + System.identityHashCode(art) + "|" + Forge.enableUIMask + cardArtMode(card);
         FBufferedImage image = frameCache.get(key);
         if (image == null) {
             image = new FBufferedImage(cw, ch) {
