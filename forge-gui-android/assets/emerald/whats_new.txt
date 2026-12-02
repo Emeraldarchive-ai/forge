@@ -2,6 +2,7 @@
 ## V.19
 - The Store sells everything now, not just boosters: Commander and precon decks, starter and beginner boxes, bundles, prerelease kits, Deck Builder's Toolkits, gift boxes and Secret Lair drops, each with what is really inside it and its TCGplayer price. New Decks, Kits and Secret Lair tabs.
 - What you buy goes to Packs to open: every booster, every deck and land pack, and the promo cards. A deck you open is also saved in a free deck slot, ready to play.
+- Holding a card in a battle shows its art again, and the View Printed Card switch is no longer hidden behind your portrait.
 - Basic lands aren't free any more: Add Basic Lands only adds lands you own, in the art you own. Get lands from packs, bundles, toolkits and precon decks. Events still hand out lands.
 
 ## V.18

@@ -119,7 +119,7 @@ public final class EmeraldArenaInspect {
         }
         //the printed card switch
         final float tw = cw * 0.9f, th = sh * 0.06f;
-        toggleRect = new Rectangle(sw * 0.06f, y + ch + sh * 0.02f, tw, th);
+        toggleRect = new Rectangle(sw * 0.14f, y + ch + sh * 0.02f, tw, th); //clear of the player's portrait in the corner
         final float box = th * 0.6f;
         g.drawRect(Math.max(1.5f, sh * 0.003f), TEXT, toggleRect.x, toggleRect.y + (th - box) / 2f, box, box);
         if (printed) {
