@@ -145,7 +145,15 @@ public final class EmeraldArenaInspect {
         if (printed) {
             CardRenderer.drawCard(g, c, x, y, w, h, CardRenderer.CardStackPosition.Top, alt, false, true);
         } else {
-            CardImageRenderer.drawCardImage(g, c, alt, x, y, w, h, CardRenderer.CardStackPosition.Top, true, false);
+            //Forge's clean frame only draws the card's art in "Art" frame mode (it's otherwise its no-picture
+            //fallback); here it is the view itself, so it always gets the art
+            final String mask = forge.Forge.enableUIMask;
+            forge.Forge.enableUIMask = "Art";
+            try {
+                CardImageRenderer.drawCardImage(g, c, alt, x, y, w, h, CardRenderer.CardStackPosition.Top, true, false);
+            } finally {
+                forge.Forge.enableUIMask = mask;
+            }
         }
     }
 
