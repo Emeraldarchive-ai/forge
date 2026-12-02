@@ -104,8 +104,13 @@ public final class EmeraldStoreCatalog {
     /** True when TCGplayer sells something for this set whose contents we know (Commander decks, Secret Lairs...). */
     private static boolean hasRealProducts(final CardEdition e) {
         for (final EmeraldPrices.Sealed s : EmeraldPrices.sealedFor(e)) {
-            if (EmeraldProducts.forTcg(s.productId) != null && !foreign(s.name.toLowerCase(Locale.ROOT))) {
-                return !products(e).isEmpty(); //only if something in it can really be made
+            final EmeraldProducts.Prod real = EmeraldProducts.forTcg(s.productId);
+            if (real != null && !foreign(s.name.toLowerCase(Locale.ROOT))) {
+                final boolean any = !products(e).isEmpty(); //only if something in it can really be made
+                if (!any) {
+                    System.err.println("EmeraldStore: no products for " + e.getCode() + ": first " + s.name + " -> " + EmeraldProducts.debug(real));
+                }
+                return any;
             }
         }
         return false;
