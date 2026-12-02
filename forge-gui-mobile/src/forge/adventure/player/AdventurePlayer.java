@@ -1086,7 +1086,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         String symbol = itemCount == null || itemCount < 0 ? "" : " +";
         String icon = iconName == null ? "" : "[+" + iconName + "]";
         String count = itemCount == null ? "" : String.valueOf(itemCount);
-        if ("Gold".equals(iconName) && itemCount != null) { //Emerald's Forge: cash
+        if ("Gold".equals(iconName) && itemCount != null && forge.adventure.util.EmeraldPrices.cash()) { //Emerald's Forge: cash in the Modern world
             icon = "";
             count = forge.adventure.util.EmeraldPrices.money(Math.abs(itemCount));
             message = "";
@@ -1426,7 +1426,7 @@ public class AdventurePlayer implements Serializable, SaveFileContent {
         }
 
         //Emerald's Forge: a game store's buylist on the card's real TCGplayer price
-        final int market = forge.adventure.util.EmeraldPrices.cardCents(card);
+        final int market = forge.adventure.util.EmeraldPrices.cash() ? forge.adventure.util.EmeraldPrices.cardCents(card) : 0;
         if (market > 0) {
             return Math.min(forge.adventure.util.EmeraldPrices.buylistCents(market), getGoldRoom());
         }

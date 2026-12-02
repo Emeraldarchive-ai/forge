@@ -1,4 +1,9 @@
 # Emerald's Forge: What's New. Newest version first. "## V.n" starts a version, "- " starts an item.
+## V.20
+- Adventure is back to gold: prices, rewards, shops, fees and free basic lands work the way they did before V.18. Your balance carries over (a $47.83 balance is 4,783 gold).
+- The cash economy, the Store and Packs screens, real TCGplayer prices and buying your lands now belong to Modern Adventure, the new modern-day world in the works. Packs you already bought stay in your inventory to open.
+- No more Log In code: the game opens straight to the menu.
+
 ## V.19
 - The Store sells everything now, not just boosters: Commander and precon decks, starter and beginner boxes, bundles, prerelease kits, Deck Builder's Toolkits, gift boxes and Secret Lair drops, each with what is really inside it and its TCGplayer price. New Decks, Kits and Secret Lair tabs.
 - What you buy goes to Packs to open: every booster, every deck and land pack, and the promo cards. A deck you open is also saved in a free deck slot, ready to play.

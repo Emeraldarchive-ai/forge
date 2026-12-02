@@ -391,7 +391,8 @@ public class CardUtil {
         if (card == null)
             return 0;
         //Emerald's Forge: the real TCGplayer market price, in cents (money is cents: 100 gold = $1)
-        final int real = EmeraldPrices.cardCents(card);
+        final boolean cash = EmeraldPrices.cash();
+        final int real = cash ? EmeraldPrices.cardCents(card) : 0;
         if (real > 0)
             return real;
         CardRarity effectiveRarity = card.getRarity();
@@ -412,14 +413,23 @@ public class CardUtil {
                 return price;
             }
         }    
-        //no real price known: typical market prices by rarity, in cents
-        return switch (effectiveRarity) {
+        if (cash) { //the Modern world, no real price known: typical market prices by rarity, in cents
+            return switch (effectiveRarity) {
+                case BasicLand -> 5;
+                case Common -> 10;
+                case Uncommon -> 25;
+                case Rare -> 75;
+                case MythicRare -> 200;
+                default -> 100;
+            };
+        }
+        return switch (effectiveRarity) { //the fantasy Adventure's gold prices
             case BasicLand -> 5;
-            case Common -> 10;
-            case Uncommon -> 25;
-            case Rare -> 75;
-            case MythicRare -> 200;
-            default -> 100;
+            case Common -> 50;
+            case Uncommon -> 150;
+            case Rare -> 300;
+            case MythicRare -> 500;
+            default -> 600;
         };
     }
     public static int getBoosterPrice(Deck booster) {
@@ -433,7 +443,7 @@ public class CardUtil {
         }
     	String editionCode = booster.getComment();
         //Emerald's Forge: the pack's real TCGplayer market price
-        final int realPack = EmeraldPrices.boosterPackCents(editionCode);
+        final int realPack = EmeraldPrices.cash() ? EmeraldPrices.boosterPackCents(editionCode) : 0;
         if (realPack > 0)
             return realPack;
         AdventureReadPriceList.PriceData data = getPriceData();
@@ -446,7 +456,7 @@ public class CardUtil {
                 return price;
             }
         }
-        return 500; //about what a booster pack costs
+        return EmeraldPrices.cash() ? 500 : 1000; //about what a booster pack costs; 1000 gold in the fantasy Adventure
      }
     
     public static int getRewardPrice(Reward reward) {

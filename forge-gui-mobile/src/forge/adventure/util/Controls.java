@@ -731,7 +731,7 @@ public class Controls {
                 });
             } else {
                 currencyAmount = Current.player().getGold();
-                currencyIcon = ""; //fix space since gold sprite is wider than a single glyph
+                currencyIcon = forge.adventure.util.EmeraldPrices.cash() ? "" : "[+Gold] "; //fix space since gold sprite is wider than a single glyph
                 Current.player().onGoldChange(() -> {
                 if (!isInitializing) { // Avoid unwanted call to update() during scene initialization, triggering animation
                     update(AdventurePlayer.current().getGold(), true);
@@ -813,7 +813,7 @@ public class Controls {
 
         /** Shards as a count, money as dollars and cents. */
         private String fmt(int amount) {
-            return isShards ? String.valueOf(amount) : forge.adventure.util.EmeraldPrices.money(amount);
+            return isShards ? String.valueOf(amount) : forge.adventure.util.EmeraldPrices.moneyNumber(amount);
         }
 
         private String getLabelText(int amount) {

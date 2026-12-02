@@ -45,7 +45,7 @@
     {
       "type": "Label",
       "name": "playerGold",
-      "text": "$",
+      "text": "[+Gold]",
       "width": 128,
       "height": 32,
       "x": 16,

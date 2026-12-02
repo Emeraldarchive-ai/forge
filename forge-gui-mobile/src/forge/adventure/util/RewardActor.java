@@ -289,7 +289,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
 
     private void updateAutoSell() {
         reward.setAutoSell(!reward.isAutoSell());
-        autoSell.setText(reward.isAutoSell() ? "[%70][+Sell]" + priceTag.replaceFirst("^\\$", "") : "[%70][GRAY] " + priceTag);
+        autoSell.setText(reward.isAutoSell() ? tagSize() + "[+Sell]" + priceTag.replaceFirst("^\\$", "") : tagSize() + "[GRAY] " + priceTag);
         autoSell.getColor().a = reward.isAutoSell() ? 1f : 0.7f;
 
         calcAutoSellWidth();
@@ -321,8 +321,8 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 foilIndex = reward.getCard().isFoil() ? MyRandom.getRandom().nextInt(50) + 1 : 0;
                 if (!reward.isNoSell) {
                     int sellPrice = AdventurePlayer.current().cardSellPrice(reward.getCard());
-                    priceTag = FModel.getPreferences().getPrefBoolean(FPref.ADV_DISPLAY_PRICE_IN_REWARD_SCREEN) && sellPrice > 0 ? forge.adventure.util.EmeraldPrices.money(sellPrice) : "";
-                    autoSell = Controls.newTextButton("[%70][GRAY] " + priceTag);
+                    priceTag = FModel.getPreferences().getPrefBoolean(FPref.ADV_DISPLAY_PRICE_IN_REWARD_SCREEN) && sellPrice > 0 ? forge.adventure.util.EmeraldPrices.moneyNumber(sellPrice) : "";
+                    autoSell = Controls.newTextButton(tagSize() + "[GRAY] " + priceTag);
                     autoSell.getColor().a = 0.7f; // semi-transparent by default
                     autoSell.addListener(new InputListener() {
                         @Override
@@ -556,7 +556,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 Sprite item = Config.instance().getItemSprite(reward.type.toString());
                 setItemTooltips(item, backSprite, false);
                 processSprite(backSprite, item, isRewardShop ? null :
-                        Controls.newTextraLabel(reward.type == Reward.Type.Gold ? cashLabel(reward.getCount()) //Emerald's Forge: cash in bills and coins
+                        Controls.newTextraLabel(reward.type == Reward.Type.Gold && forge.adventure.util.EmeraldPrices.cash() ? cashLabel(reward.getCount()) //Emerald's Forge: cash in bills and coins
                                 : "[%200]" + reward.getCount() + " " + reward.type), 0, isRewardShop ? 0 : -10, false);
                 needsToBeDisposed = true;
                 break;
@@ -1311,7 +1311,7 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                 labelStyle = "dialog";
                 break;
             case Gold:
-                display = "Cash";
+                display = forge.adventure.util.EmeraldPrices.cash() ? "Cash" : reward.type.toString();
                 break;
             case Life:
             case Shards:
@@ -1744,6 +1744,11 @@ public class RewardActor extends Actor implements Disposable, ImageFetcher.Callb
                     Actions.removeActor() // Remove tooltip without animation
             ));
         }
+    }
+
+    /** The sell tag's size: smaller for dollars and cents, as before for gold. */
+    private static String tagSize() {
+        return forge.adventure.util.EmeraldPrices.cash() ? "[%70]" : "[%85]";
     }
 
     /** Emerald's Forge: "$12.37" with the bills and coins it came in. */

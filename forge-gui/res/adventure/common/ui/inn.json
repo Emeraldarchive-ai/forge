@@ -99,7 +99,7 @@
       "type": "Label",
       "name": "playerGold",
 	  "style":"background",
-      "text": "$",
+      "text": "[+Gold]",
       "width": 48,
       "height": 30,
       "x": 420,

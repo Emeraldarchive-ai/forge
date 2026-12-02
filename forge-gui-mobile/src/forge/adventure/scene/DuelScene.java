@@ -367,7 +367,7 @@ public class DuelScene extends ForgeScene {
         if (won && eventData == null) {
             int sellPrice = Current.player().cardSellPrice(card);
             buttons = sellPrice > 0
-                    ? ImmutableList.of(localizer.getMessage("lblOK"), "Auto-Sell (" + forge.adventure.util.EmeraldPrices.money(sellPrice) + ")")
+                    ? ImmutableList.of(localizer.getMessage("lblOK"), "Auto-Sell (" + forge.adventure.util.EmeraldPrices.moneyPlain(sellPrice) + ")")
                     : ImmutableList.of(localizer.getMessage("lblOK"));
         } else {
             buttons = ImmutableList.of(localizer.getMessage("lblOK"));

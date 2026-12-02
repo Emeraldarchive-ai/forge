@@ -1234,13 +1234,14 @@ public final class EmeraldEmoteShop {
         final Table panel = new Table();
         panel.setBackground(Controls.getSkin().newDrawable("white-pixel", new Color(0.02f, 0.08f, 0.09f, 0.92f)));
         panel.pad(portrait ? 12 : 8);
-        panel.add(label("[%120][#7CFFCB]Trade cash for gems")).colspan(4).padBottom(4).row();
+        panel.add(label(EmeraldPrices.cash() ? "[%120][#7CFFCB]Trade cash for gems" : "[%120][#7CFFCB]Trade gold for gems")).colspan(4).padBottom(4).row();
         final TypingLabel info = label("");
         panel.add(info).colspan(4).padBottom(8).row();
         final Runnable update = () -> {
             final int gold = Current.player() == null ? 0 : Current.player().getGold();
-            info.setText("[#A9C9BE]" + EmeraldPrices.money(EmeraldAccount.GOLD_PER_GEM) + " = 1 gem.  You have [#FFD966]" + EmeraldPrices.money(gold)
-                    + "[#A9C9BE] and [#7CFFCB]" + EmeraldAccount.gems() + " gems");
+            info.setText(EmeraldPrices.cash()
+                    ? "[#A9C9BE]" + EmeraldPrices.money(EmeraldAccount.goldPerGem()) + " = 1 gem.  You have [#FFD966]" + EmeraldPrices.money(gold) + "[#A9C9BE] and [#7CFFCB]" + EmeraldAccount.gems() + " gems"
+                    : "[#A9C9BE]" + EmeraldAccount.goldPerGem() + " gold = 1 gem.  You have [#FFD966]" + gold + " gold[#A9C9BE] and [#7CFFCB]" + EmeraldAccount.gems() + " gems");
             info.skipToTheEnd();
             refresh();
         };
