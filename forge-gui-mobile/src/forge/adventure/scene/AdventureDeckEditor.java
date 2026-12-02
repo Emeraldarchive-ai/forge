@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.Align;
 import forge.Forge;
 import forge.Graphics;
 import forge.adventure.data.AdventureEventData;
+import forge.adventure.data.ItemData;
 import forge.adventure.player.AdventurePlayer;
 import forge.adventure.util.AdventureEventController;
 import forge.adventure.util.CardUtil;
@@ -105,8 +106,10 @@ public class AdventureDeckEditor extends FDeckEditor {
 
         @Override
         public List<CardEdition> getBasicLandSets(Deck currentDeck) {
-            //Emerald's Forge: basic lands are bought like every other card, so the land sets offered are the ones
-            //whose basics you own, most first
+            if (!forge.adventure.util.EmeraldPrices.cash())
+                return freeLandSets();
+            //Emerald's Forge, Modern world: basic lands are bought like every other card, so the land sets offered
+            //are the ones whose basics you own, most first
             Map<CardEdition, Integer> owned = new HashMap<>();
             for (Map.Entry<PaperCard, Integer> e : Current.player().getCards()) {
                 PaperCard c = e.getKey();
@@ -119,6 +122,51 @@ public class AdventureDeckEditor extends FDeckEditor {
             List<CardEdition> sets = new ArrayList<>(owned.keySet());
             sets.sort((a, b) -> owned.get(b) - owned.get(a));
             return sets;
+        }
+
+        /** The fantasy Adventure: free basic lands, in the default art and every Landscape Sketchbook you own. */
+        private List<CardEdition> freeLandSets() {
+            List<CardEdition> unlockedEditions = new ArrayList<>();
+
+            // Loop through Landscapes and add them to unlockedEditions
+            Map<String, CardEdition> editionsByName = new HashMap<>();
+            for (CardEdition e : FModel.getMagicDb().getEditions()) {
+                editionsByName.put(e.getName().toLowerCase(), e);
+                editionsByName.put(e.getName().replace(":", "").toLowerCase(), e); //TODO: Proper item migration support. This is just there to fix one typo'd item name
+                editionsByName.put(e.getName().replace("'", "").toLowerCase(), e);
+            }
+            // Older names of renamed items, still present in saved games
+            editionsByName.put("thrones of eldraine", FModel.getMagicDb().getEditions().get("ELD"));
+            editionsByName.put("magic 2021", FModel.getMagicDb().getEditions().get("M21"));
+            editionsByName.put("sixth edition", FModel.getMagicDb().getEditions().get("6ED"));
+
+            String sketchbookPrefix = "landscape sketchbook - ";
+            for (ItemData itemData : AdventurePlayer.current().getItems()) {
+                if (itemData == null)
+                    continue;
+                String itemName = itemData.name;
+                if (!itemName.toLowerCase().startsWith(sketchbookPrefix)) {
+                    continue;
+                }
+
+                // Extract the set name after the prefix
+                String setName = itemName.substring(sketchbookPrefix.length()).trim();
+                CardEdition edition = editionsByName.get(setName.toLowerCase());
+
+                // Add the edition if found and it has basic lands
+                if (edition != null && edition.hasBasicLands()) {
+                    unlockedEditions.add(edition);
+                }
+            }
+
+            // Add the default edition unless it's already unlocked above
+            String defaultArtSetCode = Config.instance().getConfigData().defaultBasicLandSet;
+            CardEdition defaultArtEdition = FModel.getMagicDb().getEditions().get(defaultArtSetCode);
+            if (!unlockedEditions.contains(defaultArtEdition)) {
+                unlockedEditions.add(defaultArtEdition);
+            }
+
+            return unlockedEditions;
         }
     }
 
@@ -315,7 +363,7 @@ public class AdventureDeckEditor extends FDeckEditor {
         @Override
         protected void buildMenu(final FDropDownMenu menu, final PaperCard card) {
             Localizer localizer = Forge.getLocalizer();
-            String label = localizer.getMessage("lblSellFor") + " " + forge.adventure.util.EmeraldPrices.money(Current.player().cardSellPrice(card));
+            String label = localizer.getMessage("lblSellFor") + " " + forge.adventure.util.EmeraldPrices.moneyNumber(Current.player().cardSellPrice(card));
             int sellable = cardManager.getItemCount(card);
             if (sellable <= 0)
                 return;
@@ -370,7 +418,7 @@ public class AdventureDeckEditor extends FDeckEditor {
             if (toSell.isEmpty())
                 return;
 
-            FOptionPane.showConfirmDialog(Forge.getLocalizer().getMessage("lblSellAllConfirm", toSell.countAll(), forge.adventure.util.EmeraldPrices.money(value)), Forge.getLocalizer().getMessage("lblSellCurrentFilters"), Forge.getLocalizer().getMessage("lblSell"), Forge.getLocalizer().getMessage("lblCancel"), false, result -> {
+            FOptionPane.showConfirmDialog(Forge.getLocalizer().getMessage("lblSellAllConfirm", toSell.countAll(), forge.adventure.util.EmeraldPrices.moneyPlain(value)), Forge.getLocalizer().getMessage("lblSellCurrentFilters"), Forge.getLocalizer().getMessage("lblSell"), Forge.getLocalizer().getMessage("lblCancel"), false, result -> {
                 if (result) {
                     Current.player().doBulkSell(toSell);
                     refresh();
@@ -590,7 +638,7 @@ public class AdventureDeckEditor extends FDeckEditor {
             Localizer localizer = Forge.getLocalizer();
             AdventurePlayer player = Current.player();
             if (isShop()) {
-                String label = localizer.getMessage("lblSellFor") + " " + forge.adventure.util.EmeraldPrices.money(player.cardSellPrice(card));
+                String label = localizer.getMessage("lblSellFor") + " " + forge.adventure.util.EmeraldPrices.moneyNumber(player.cardSellPrice(card));
                 int sellable = cardManager.getItemCount(card);
                 if (sellable <= 0)
                     return;
@@ -975,7 +1023,7 @@ public class AdventureDeckEditor extends FDeckEditor {
 
     @Override
     protected void showAddBasicLandsDialog() {
-        if (!isLimitedEditor() && ownedBasicsAvailable() == 0) {
+        if (!isLimitedEditor() && forge.adventure.util.EmeraldPrices.cash() && ownedBasicsAvailable() == 0) {
             forge.toolbox.FOptionPane.showMessageDialog("You don't have any basic lands to add.\n\n" + NO_FREE_LANDS, "Basic Lands");
             return;
         }
@@ -986,6 +1034,10 @@ public class AdventureDeckEditor extends FDeckEditor {
     protected void addChosenBasicLands(CardPool landsToAdd) {
         if (isLimitedEditor()) {
             super.addChosenBasicLands(landsToAdd); //events hand out lands, like a real land station
+            return;
+        }
+        if (!forge.adventure.util.EmeraldPrices.cash()) {
+            addFreeBasicLands(landsToAdd); //the fantasy Adventure: lands are free, as in Forge
             return;
         }
         //Emerald's Forge: only lands you own. The art you picked first, then your other printings of that land.
@@ -1030,6 +1082,41 @@ public class AdventureDeckEditor extends FDeckEditor {
         }
     }
 
+    /** Forge's own way: the lands you own first, free unsellable copies for the rest. */
+    private void addFreeBasicLands(CardPool landsToAdd) {
+        //Take the basic lands from the player's collection if they have them. If they need more, create unsellable copies.
+        CatalogPage catalog = getCatalogPage();
+        if (catalog != null) { // TODO find out why this is null on some devices since it shouldn't be null
+            CardPool requiredNewLands = new CardPool();
+            CardPool landsToMove = new CardPool();
+            ItemPool<PaperCard> availablePool = catalog.getCardPool();
+            for (Map.Entry<PaperCard, Integer> entry : landsToAdd) {
+                int needed = entry.getValue();
+                PaperCard card = entry.getKey();
+                int moveableSellable = Math.min(availablePool.count(card), needed);
+                landsToMove.add(card, moveableSellable);
+                needed -= moveableSellable;
+                if (needed <= 0)
+                    continue;
+                // the copies made here are new cards for the player, so they follow the exclusions
+                PaperCard allowed = CardUtil.allowedPrint(card);
+                if (allowed == null)
+                    continue;
+                PaperCard unsellable = allowed.getNoSellVersion();
+                //It'd probably be better to do some kind of fuzzy search that matches prints but ignores flags.
+                //But for now, unsellable is the only one that should matter here.
+                int moveableUnsellable = Math.min(availablePool.count(unsellable), needed);
+                landsToMove.add(unsellable, needed); //We'll acquire the rest later.
+                if (needed > moveableUnsellable)
+                    requiredNewLands.add(unsellable, needed - moveableUnsellable);
+            }
+            if (!requiredNewLands.isEmpty())
+                Current.player().addCards(requiredNewLands);
+            catalog.refresh();
+            catalog.moveCards(landsToMove, getMainDeckPage());
+        }
+    }
+
     /** The printing asked for first, then the same set, then anything. */
     private static int rank(PaperCard c, PaperCard want) {
         boolean sameSet = c.getEdition().equals(want.getEdition());
@@ -1038,8 +1125,8 @@ public class AdventureDeckEditor extends FDeckEditor {
 
     @Override
     protected PaperCard supplyPrintForImporter(PaperCard missingCard) {
-        if (!isLimitedEditor())
-            return null; //Emerald's Forge: no free basic lands from a pasted decklist either
+        if (!isLimitedEditor() && forge.adventure.util.EmeraldPrices.cash())
+            return null; //Emerald's Forge, Modern world: no free basic lands from a pasted decklist either
         PaperCard out = super.supplyPrintForImporter(missingCard);
         if (out != null)
             out = CardUtil.allowedPrint(out);
@@ -1078,7 +1165,7 @@ public class AdventureDeckEditor extends FDeckEditor {
     private static final Function<Map.Entry<InventoryItem, Integer>, Comparable<?>> fnDeckCompare = from -> decksUsingMyCards.count(from.getKey());
     private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnDeckGet = from -> Integer.valueOf(decksUsingMyCards.count(from.getKey())).toString();
     private static final Function<Map.Entry<InventoryItem, Integer>, Comparable<?>> fnPriceCompare = from -> Current.player().cardSellPrice((PaperCard) from.getKey());
-    private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnPriceGet = from -> forge.adventure.util.EmeraldPrices.money(Current.player().cardSellPrice((PaperCard) from.getKey()));
+    private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnPriceGet = from -> forge.adventure.util.EmeraldPrices.cash() ? forge.adventure.util.EmeraldPrices.money(Current.player().cardSellPrice((PaperCard) from.getKey())) : (Object) Current.player().cardSellPrice((PaperCard) from.getKey());
     private static final Function<Map.Entry<InventoryItem, Integer>, Comparable<?>> fnFavoriteCompare = from -> Current.player().favoriteCards.contains((PaperCard) from.getKey());
     private static final Function<Map.Entry<? extends InventoryItem, Integer>, Object> fnFavoriteGet = from -> Current.player().favoriteCards.contains((PaperCard) from.getKey()) ? 1 : 0;
 
@@ -1213,7 +1300,7 @@ public class AdventureDeckEditor extends FDeckEditor {
 
                         String priceStr = priceStringsMap.get(priceRawVal);
                         if (priceStr == null) {
-                            priceStr = forge.adventure.util.EmeraldPrices.money(priceRawVal);
+                            priceStr = forge.adventure.util.EmeraldPrices.moneyNumber(priceRawVal);
                             priceStringsMap.put(priceRawVal, priceStr);
                         }
 
@@ -1221,7 +1308,11 @@ public class AdventureDeckEditor extends FDeckEditor {
                         float drawY = y + totalHeight - priceHeight - FList.PADDING;
 
                         g.fillRect(backColor, x - FList.PADDING, drawY, cardArtWidth, priceHeight);
-                        float offset = 0f; //Emerald's Forge: dollars, no gold coins
+                        float offset = 0f; //Emerald's Forge: dollars in the Modern world, gold coins in the fantasy Adventure
+                        if (!forge.adventure.util.EmeraldPrices.cash()) {
+                            g.drawImage(FSkinImage.QUEST_COINSTACK, x, drawY, priceHeight, priceHeight);
+                            offset = priceHeight * 1.1f;
+                        }
 
                         g.drawText(priceStr, font, foreColor, x + offset, drawY, cardArtWidth - offset - 2 * FList.PADDING, priceHeight, false, Align.left, true);
                     }
@@ -1237,8 +1328,11 @@ public class AdventureDeckEditor extends FDeckEditor {
 
         protected AdventureDeckHeader() {
             super();
-            //Emerald's Forge: cash in dollars, no coin icon
-            this.lblGold = new FLabel.Builder().text("$0.00").font(FSkinFont.get(16)).insets(new Vector2(Utils.scale(5), 0)).build();
+            //Emerald's Forge: cash in dollars in the Modern world, gold with its coin in the fantasy Adventure
+            FLabel.Builder gold = new FLabel.Builder().text("0").font(FSkinFont.get(16)).insets(new Vector2(Utils.scale(5), 0));
+            if (!forge.adventure.util.EmeraldPrices.cash())
+                gold.icon(Forge.getAssets().getTexture(sellIconFile) == null ? FSkinImage.QUEST_COINSTACK : fImageSellIcon);
+            this.lblGold = gold.build();
             this.add(lblGold);
         }
 
@@ -1253,7 +1347,7 @@ public class AdventureDeckEditor extends FDeckEditor {
         }
 
         public void updateGold() {
-            lblGold.setText(forge.adventure.util.EmeraldPrices.money(Current.player().getGold()));
+            lblGold.setText(forge.adventure.util.EmeraldPrices.moneyNumber(Current.player().getGold()));
         }
 
         @Override

@@ -245,7 +245,17 @@ public final class EmeraldPrices {
 
     /** A Forge gold amount as cents of cash. */
     public static int scaled(final int gold) {
-        return gold * SCALE;
+        return gold * scale();
+    }
+
+    /** True in the Modern world (dollars and cents); the fantasy Adventure plays in gold. */
+    public static boolean cash() {
+        return EmeraldMode.modern();
+    }
+
+    /** {@link #SCALE} in the Modern world, 1 (plain gold) in the fantasy Adventure. */
+    public static int scale() {
+        return cash() ? SCALE : 1;
     }
 
     private static final java.util.Random CHANGE = new java.util.Random();
@@ -255,6 +265,9 @@ public final class EmeraldPrices {
         if (gold <= 0) {
             return 0;
         }
+        if (!cash()) {
+            return gold; //the fantasy Adventure: plain gold
+        }
         return scaled(gold) + CHANGE.nextInt(100);
     }
 
@@ -263,7 +276,17 @@ public final class EmeraldPrices {
 
     /** 123456 cents -> "$1,234.56", always with the cents like a real balance ("$47.00"). */
     public static String money(final long cents) {
-        return moneyExact(cents);
+        return cash() ? moneyExact(cents) : "[+GoldCoin] " + cents; //gold, with the coin, in the fantasy Adventure
+    }
+
+    /** Money in words with no picture: "$12.50", or "1250 gold" in the fantasy Adventure. */
+    public static String moneyPlain(final long cents) {
+        return cash() ? moneyExact(cents) : cents + " gold";
+    }
+
+    /** Money as a bare figure: "$12.50", or "1250" in the fantasy Adventure (next to a coin icon). */
+    public static String moneyNumber(final long cents) {
+        return cash() ? moneyExact(cents) : String.valueOf(cents);
     }
 
     /** Always with cents: "$5.00". */

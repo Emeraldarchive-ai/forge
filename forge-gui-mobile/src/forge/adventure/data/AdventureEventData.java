@@ -875,7 +875,7 @@ public class AdventureEventData implements Serializable {
             description += "Competition Style: " + participants.length + " players, matches played as best of " + eventRules.gamesPerMatch + ", " + (eventRules.getPairingDescription()) + "\n\n";
 
             if (eventStatus == AdventureEventController.EventStatus.Available) {
-                description += String.format("Pay 1 Entry Fee\n- Cash %s[BLACK]\n- Mana Shards %d[][+Shards][BLACK]\n", forge.adventure.util.EmeraldPrices.money(forge.adventure.util.EmeraldPrices.SCALE * Math.round(eventRules.goldToEnter * townPriceModifier)), Math.round(eventRules.shardsToEnter * townPriceModifier));
+                description += entryFeeText(Math.round(eventRules.goldToEnter * townPriceModifier), Math.round(eventRules.shardsToEnter * townPriceModifier));
                 if (eventRules.acceptsBronzeChallengeCoin) {
                     description += "- Bronze Challenge Coin [][+BronzeChallengeCoin][BLACK]\n\n";
                 } else if (eventRules.acceptsSilverChallengeCoin) {
@@ -891,7 +891,7 @@ public class AdventureEventData implements Serializable {
             description = "Event Type: Jumpstart\n";
             description += "Block: " + getCardBlock() + "\n";
             description += "Competition Style: " + participants.length + " players, matches played as best of " + eventRules.gamesPerMatch + ", " + (eventRules.getPairingDescription()) + "\n\n";
-            description += String.format("Pay 1 Entry Fee\n- Cash %s[BLACK]\n- Mana Shards %d[][+Shards][BLACK]\n", forge.adventure.util.EmeraldPrices.money(forge.adventure.util.EmeraldPrices.SCALE * Math.round(eventRules.goldToEnter * townPriceModifier)), Math.round(eventRules.shardsToEnter * townPriceModifier));
+            description += entryFeeText(Math.round(eventRules.goldToEnter * townPriceModifier), Math.round(eventRules.shardsToEnter * townPriceModifier));
             if (eventRules.acceptsBronzeChallengeCoin) {
                 description += "- Bronze Challenge Coin [][+BronzeChallengeCoin][BLACK]\n\n";
             } else if (eventRules.acceptsSilverChallengeCoin) {
@@ -912,9 +912,7 @@ public class AdventureEventData implements Serializable {
                     eventRules.gamesPerMatch + ", " + (eventRules.getPairingDescription()) + "\n\n";
 
             if (eventStatus == AdventureEventController.EventStatus.Available) {
-                description += String.format("Pay 1 Entry Fee\n- Cash %s[BLACK]\n- Mana Shards %d[][+Shards][BLACK]\n",
-                        forge.adventure.util.EmeraldPrices.money(forge.adventure.util.EmeraldPrices.SCALE * Math.round(eventRules.goldToEnter * townPriceModifier)),
-                        Math.round(eventRules.shardsToEnter * townPriceModifier));
+                description += entryFeeText(Math.round(eventRules.goldToEnter * townPriceModifier), Math.round(eventRules.shardsToEnter * townPriceModifier));
 
                 if (eventRules.acceptsSilverChallengeCoin) {
                     description += "- Silver Challenge Coin [][+SilverChallengeCoin][BLACK]\n\n";
@@ -1129,5 +1127,12 @@ public class AdventureEventData implements Serializable {
         Swiss,
         SwissWithCut,
         RoundRobin
+    }
+
+    /** The entry fee line: gold in the fantasy Adventure, dollars in the Modern world. */
+    private static String entryFeeText(long gold, long shards) {
+        if (forge.adventure.util.EmeraldPrices.cash())
+            return String.format("Pay 1 Entry Fee\n- Cash %s[BLACK]\n- Mana Shards %d[][+Shards][BLACK]\n", forge.adventure.util.EmeraldPrices.money(forge.adventure.util.EmeraldPrices.scaled((int) gold)), shards);
+        return String.format("Pay 1 Entry Fee\n- Gold %d[][+Gold][BLACK]\n- Mana Shards %d[][+Shards][BLACK]\n", gold, shards);
     }
 }

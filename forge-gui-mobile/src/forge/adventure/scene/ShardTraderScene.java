@@ -32,9 +32,9 @@ public class ShardTraderScene extends UIScene {
 
     int shardsToBuy = 5;
 
-    int shardPrice = Math.round(100 * forge.adventure.util.EmeraldPrices.SCALE * Current.player().getDifficulty().shardSellRatio);
+    int shardPrice = Math.round(100 * forge.adventure.util.EmeraldPrices.scale() * Current.player().getDifficulty().shardSellRatio);
 
-    int shardCost = 100 * forge.adventure.util.EmeraldPrices.SCALE;
+    int shardCost = 100 * forge.adventure.util.EmeraldPrices.scale();
 
     private ShardTraderScene() {
         super(Forge.isLandscapeMode() ? "ui/shardtrader.json" : "ui/shardtrader_portrait.json");
@@ -87,7 +87,7 @@ public class ShardTraderScene extends UIScene {
         int currentGold = Current.player().getGold();
         int currentShards = Current.player().getShards();
 
-        shardPrice = Math.round(100 * forge.adventure.util.EmeraldPrices.SCALE * Current.player().getDifficulty().shardSellRatio);
+        shardPrice = Math.round(100 * forge.adventure.util.EmeraldPrices.scale() * Current.player().getDifficulty().shardSellRatio);
 
         sellShardsQuantity.setDisabled(currentShards < shardsToSell || Current.player().getGoldRoom() < shardPrice);
         buyShardsCost.setDisabled(currentGold < shardCost);

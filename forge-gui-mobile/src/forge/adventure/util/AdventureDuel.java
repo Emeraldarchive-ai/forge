@@ -44,9 +44,9 @@ import java.util.zip.InflaterInputStream;
  */
 public final class AdventureDuel {
     /** Coins for winning a duel match. */
-    public static final int WIN_COINS = 150 * EmeraldPrices.SCALE;
+    public static final int WIN_COINS = 150; //gold; dollars in the Modern world (EmeraldPrices.scaled)
     /** Coins for losing (or drawing) a duel match. */
-    public static final int LOSE_COINS = 25 * EmeraldPrices.SCALE;
+    public static final int LOSE_COINS = 25;
     /** Every deck sent to the lobby is labelled with this, so the host can check both players use Adventure decks. */
     public static final String DECK_PREFIX = "Adventure: ";
 
@@ -328,7 +328,7 @@ public final class AdventureDuel {
         final boolean draw = matchWinner == null;
         //Emerald's Forge: the ante changes hands (not on a draw), and the match goes in the rivalry record
         final int stake = draw ? 0 : ante;
-        final int coins = won ? WIN_COINS + stake : LOSE_COINS - stake;
+        final int coins = won ? EmeraldPrices.scaled(WIN_COINS) + stake : EmeraldPrices.scaled(LOSE_COINS) - stake;
         String opponent = null;
         for (PlayerView pv : game.getPlayers()) {
             if (me == null || !me.equals(pv.getName())) {

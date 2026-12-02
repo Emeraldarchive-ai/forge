@@ -134,7 +134,9 @@ public class GameHUD extends Stage {
         referenceX = menuActor.getX();
         logbookActor = ui.findActor("logbook");
         inventoryActor = ui.findActor("inventory");
-        storeActor = ui.findActor("store");
+        storeActor = forge.adventure.util.EmeraldPrices.cash() ? ui.findActor("store") : null; //the Store is the Modern world's
+        if (!forge.adventure.util.EmeraldPrices.cash() && ui.findActor("store") != null)
+            ui.findActor("store").remove();
         gamehud = ui.findActor("gamehud");
         exitToWorldMapActor = ui.findActor("exittoworldmap");
         bookmarkActor = ui.findActor("bookmark");
@@ -177,7 +179,7 @@ public class GameHUD extends Stage {
         money = ui.findActor("money");
         money.skipToTheEnd();
         shards.setText("[%95][+Shards]");
-        money.setText("[%95]$");
+        money.setText(forge.adventure.util.EmeraldPrices.cash() ? "[%95]$" : "[%95][+Gold]");
         lifePoints.setText("[%95][+Life]");
         enemyCounterText = Controls.newTypingLabel(Forge.getLocalizer().getMessage("lblRemainingEnemies", String.valueOf(0)));
         enemyCounterText.setColor(Color.BLACK);
@@ -207,7 +209,7 @@ public class GameHUD extends Stage {
             lifePoints.restart("[%95]" + heartbeat + "[+Life]" + lifepointsTextColor + effect + " " + AdventurePlayer.current().getLife() + effectEnd + "/" + AdventurePlayer.current().getMaxLife());
         });
         AdventurePlayer.current().onShardsChange(() -> shards.restart("[%95][+Shards]{EMERGE} " + AdventurePlayer.current().getShards() + "{ENDEMERGE}"));
-        AdventurePlayer.current().onGoldChange(() -> money.restart("[%95]{EMERGE}" + forge.adventure.util.EmeraldPrices.money(AdventurePlayer.current().getGold()) + "{ENDEMERGE}"));
+        AdventurePlayer.current().onGoldChange(() -> money.restart(forge.adventure.util.EmeraldPrices.cash() ? "[%95]{EMERGE}" + forge.adventure.util.EmeraldPrices.money(AdventurePlayer.current().getGold()) + "{ENDEMERGE}" : "[%95][+Gold]{EMERGE} " + AdventurePlayer.current().getGold() + "{ENDEMERGE}"));
         AdventurePlayer.current().onEquipmentChanged(this::updateAbility);
         addActor(ui);
         addActor(miniMapPlayer);

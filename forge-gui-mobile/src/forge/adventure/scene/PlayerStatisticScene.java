@@ -215,7 +215,7 @@ public class PlayerStatisticScene extends UIScene {
             AdventurePlayer.current().onLifeChange(() -> life.setText("[+Life] [BLACK]" + AdventurePlayer.current().getLife() + "/" + AdventurePlayer.current().getMaxLife()));
         }
         if (money != null) {
-            WorldSave.getCurrentSave().getPlayer().onGoldChange(() -> money.setText("[BLACK]" + forge.adventure.util.EmeraldPrices.money(AdventurePlayer.current().getGold())));
+            WorldSave.getCurrentSave().getPlayer().onGoldChange(() -> money.setText(forge.adventure.util.EmeraldPrices.cash() ? "[BLACK]" + forge.adventure.util.EmeraldPrices.money(AdventurePlayer.current().getGold()) : "[+Gold] [BLACK]" + AdventurePlayer.current().getGold()));
         }
         if (shards != null) {
             WorldSave.getCurrentSave().getPlayer().onShardsChange(() -> shards.setText("[+Shards] [BLACK]" + AdventurePlayer.current().getShards()));
